@@ -19,8 +19,8 @@ makes the hook look for the unversioned `libsqlite3.so`, which OE ships only
 in `libsqlite3-dev`.
 
 The example comes from `flatpak-minimal-appstream-dart-flathub-catalog` in
-meta-flatpak-minimal. That recipe injects the same block with its own
-`do_inject_user_defines` task today, and is the first to move to the variable.
+meta-flatpak-minimal, the first recipe to use the variable. It carried its own
+`do_inject_user_defines` task until meta-flatpak-minimal 8c08a67e.
 
 The variable is not specific to `sqlite3`. It takes settings for any number
 of packages, direct or transitive dependencies, and passes them through
@@ -67,11 +67,12 @@ into the source tree being worked on.
 
 - `pubspec.yaml` must not already have a `hooks:` section. A recipe whose
   upstream pubspec has one edits that section itself. The one exception
-  exists only to migrate meta-flatpak-minimal's
-  `flatpak-minimal-appstream-dart-flathub-catalog` off its
-  `do_inject_user_defines`, which this variable replaces: the unmarked
-  `sqlite3: source: system` block that task appends is removed and rewritten
-  as the marked block.
+  covers trees unpacked before meta-flatpak-minimal 8c08a67e deleted
+  `flatpak-minimal-appstream-dart-flathub-catalog`'s
+  `do_inject_user_defines`: the unmarked `sqlite3: source: system` block that
+  task appended is removed and rewritten as the marked block. `do_unpack`
+  does not rerun when the recipe changes, so the stale edit outlives the
+  task. Drop the exception once both runners have had a tmp wipe.
 - `${FLUTTER_PUB_ROOT}` must be the pub workspace root. Flutter reads
   user defines only from the root's `pubspec.yaml`; a member's
   (`resolution: workspace`) are ignored, so the task fails instead of

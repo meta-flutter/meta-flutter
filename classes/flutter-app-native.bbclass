@@ -122,10 +122,11 @@ python do_configure_native_hooks() {
         if re.search(r'^resolution\s*:\s*["\']?workspace["\']?\s*(#.*)?$', source, re.MULTILINE):
             bb.fatal('%s is a pub workspace member, whose hooks.user_defines are '
                      'ignored; point FLUTTER_PUB_ROOT at the workspace root' % pubspec)
-        # Only for migrating the flathub-catalog recipe off its
-        # do_inject_user_defines, which this variable replaces: that task
-        # appends this block unmarked. The edit survives in S while the
+        # Guards trees unpacked before meta-flatpak-minimal 8c08a67e deleted
+        # the flathub-catalog recipe's do_inject_user_defines: that task
+        # appended this block unmarked, and the edit survives in S while the
         # do_unpack stamp stays valid, so replace it rather than fail on it.
+        # Dead once both runners have had a tmp wipe.
         legacy = '\nhooks:\n  user_defines:\n    sqlite3:\n      source: system\n'
         if source.endswith(legacy):
             source = source[:-len(legacy)]
