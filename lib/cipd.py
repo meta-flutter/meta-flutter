@@ -29,7 +29,6 @@ from   bb.fetch2 import FetchError
 from   bb.fetch2 import UnpackError
 from   bb.fetch2 import logger
 from   bb.fetch2 import runfetchcmd
-from   bb.fetch2 import subprocess_setup
 
 class CIPD(FetchMethod):
     """Class to fetch cipd packages using depot_tools 'cipd'"""
@@ -99,7 +98,7 @@ class CIPD(FetchMethod):
         logger.debug2("Unpacking CIPD package %s to %s" % (ud.localpath, dest_dir))
         logger.debug2("%s" % (cmd))
         try:
-            subprocess.check_output(cmd, preexec_fn=subprocess_setup, shell=True, cwd=dest_dir, 
+            subprocess.check_output(cmd, shell=True, cwd=unpackdir,
                                     stderr=subprocess.STDOUT, universal_newlines=True)
         except subprocess.CalledProcessError as e:
             raise UnpackError("Unpack command %s failed with return value %s\n%s" % (cmd, e.returncode, e.stdout), ud.url)
