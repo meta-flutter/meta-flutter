@@ -531,6 +531,30 @@ jobs:
             exit 1
           fi
 
+      # CBuilder native-assets hook coverage (meta-flutter#801). The FFI apps
+      # above drive cmake or cargo from their hooks; this one compiles C and
+      # C++ through native_toolchain_c's CBuilder, which is the path the
+      # FLUTTER_HOOK_* wrappers and flutter_tools patch serve.
+      #
+      # Scoped to qemuarm64: poseidon is parked (#1297) so the matrix runs
+      # serial on one runner, qemuarm is off for app steps (#1268), and a
+      # cross-arch target catches a broken hook toolchain rather than falling
+      # back to host clang the way qemux86-64 would.
+      - name: Build cbuilder-hook-test
+        if: ${{ !cancelled() && steps.base.outcome == 'success' && matrix.machine == 'qemuarm64' }}
+        shell: bash
+        working-directory: ../wrynose-linux-dummy
+        run: |
+          . ./openembedded-core/oe-init-build-env
+          bitbake cbuilder-hook-test
+          # Both hook libraries have to reach the package, not just build.
+          for lib in libcbuilder_hook_test_c.so libcbuilder_hook_test_cpp.so; do
+            if ! oe-pkgdata-util list-pkg-files cbuilder-hook-test | grep -q "/${lib}$"; then
+              echo "::error::${lib} is not in the cbuilder-hook-test package"
+              exit 1
+            fi
+          done
+
       # Only reached when every step above succeeded; a failed or cancelled run
       # leaves the marker behind for the next one to act on.
       - name: Mark the build complete

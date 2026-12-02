@@ -3,10 +3,12 @@
 # during a Flutter app build.
 #
 # For apps whose Dart packages carry a native-assets build hook
-# (hook/build.dart) that drives CMake. The hook runs inside `flutter build`, so
-# it cannot see OE's cross environment; this class puts a cmake wrapper on PATH
-# that injects the toolchain file and pkg-config settings, then installs the
-# resulting libraries into the app bundle.
+# (hook/build.dart) that drives CMake, or that compiles through
+# native_toolchain_c's CBuilder. The hook runs inside `flutter build`, so it
+# cannot see OE's cross environment; this class puts a cmake wrapper on PATH
+# that injects the toolchain file and pkg-config settings, hands the flutter
+# tool compiler wrappers that carry OE's flags, then installs the resulting
+# libraries into the app bundle.
 #
 # Inherit this INSTEAD OF flutter-app.
 #
@@ -191,7 +193,136 @@ inherit cmake pkgconfig
 
 # Skip cmake do_configure
 do_configure[noexec] = "1"
-do_compile[prefuncs] += "flutter_native_cmake_setup flutter_native_path_setup"
+do_compile[prefuncs] += "flutter_native_cmake_setup flutter_native_toolchain_setup flutter_native_toolchain_env flutter_native_path_setup"
+
+# Tell the code-asset hooks which toolchain to use.
+#
+# This is for a hook that compiles through native_toolchain_c's CBuilder rather
+# than by running cmake. CBuilder takes its compiler from the hook's input, and
+# a hook built through `flutter build bundle` is given none: on Linux the
+# flutter tool reads one only from the app's CMake cache, and a bundle build
+# has no CMake app project. native_toolchain_c then looks on the build host --
+# for clang when host and target architecture match, for <arch>-linux-gnu-gcc
+# when they do not -- and whatever it finds there knows nothing of OE's sysroot
+# or flags. See meta-flutter#801.
+#
+# The patched SDK reads FLUTTER_HOOK_CC / _AR / _LD, but CCompilerConfig carries
+# only paths, with nowhere to put --sysroot or the rest of OE's flags. So point
+# it at wrappers, the same trick the cmake wrapper below uses.
+#
+# The file names are not free. native_toolchain_c decides what a tool is from
+# its path (native_toolchain/recognizer.dart): a compiler has to end in "clang"
+# and an archiver in "llvm-ar" to be taken for what this class's toolchain is,
+# and a path it cannot place is "not recognized", which ends the hook.
+flutter_native_toolchain_setup() {
+
+    # CBuilder drives compiling and linking through this one binary and never
+    # execs a linker, so the link flags have to be here too. On a -c call they
+    # are unused, as is the -fuse-ld=lld in CFLAGS, and clang warns about each
+    # one. A hook built with -Werror turns that into a failure, hence
+    # -Qunused-arguments, at the cost of also hiding genuine mistakes in a
+    # hook's own flags.
+    #
+    # C++ comes through here as `clang -x c++`, and on Linux CBuilder passes
+    # `-l stdc++` by default. To hold the flutter-clang-libcxx.inc ABI contract
+    # that cmake and cargo hooks follow (meta-flutter#1300), switch to CXXFLAGS
+    # (which carries -stdlib=libc++) when -x c++ is passed and rewrite
+    # `-l stdc++` / `-lstdc++` to libc++.
+    cat > ${WORKDIR}/flutter-hook-clang <<HOOK_CC_EOF
+#!/bin/sh
+is_cxx=0
+expect_x=0
+expect_l=0
+n=\$#
+i=0
+while [ "\$i" -lt "\$n" ]; do
+    arg=\$1
+    shift
+    i=\$((i + 1))
+    if [ "\$expect_x" -eq 1 ]; then
+        expect_x=0
+        case "\$arg" in
+            c++|c++-*) is_cxx=1 ;;
+        esac
+        set -- "\$@" "\$arg"
+        continue
+    fi
+    if [ "\$expect_l" -eq 1 ]; then
+        expect_l=0
+        if [ "\$arg" = "stdc++" ]; then
+            arg="c++"
+            is_cxx=1
+        fi
+        set -- "\$@" "\$arg"
+        continue
+    fi
+    case "\$arg" in
+        -x)
+            expect_x=1
+            set -- "\$@" "\$arg"
+            ;;
+        -xc++|-xc++-*)
+            is_cxx=1
+            set -- "\$@" "\$arg"
+            ;;
+        -l)
+            expect_l=1
+            set -- "\$@" "\$arg"
+            ;;
+        -lstdc++)
+            set -- "\$@" "-lc++"
+            is_cxx=1
+            ;;
+        *)
+            set -- "\$@" "\$arg"
+            ;;
+    esac
+done
+if [ "\$is_cxx" -eq 1 ]; then
+    exec ${CC} -Qunused-arguments ${CXXFLAGS} ${LDFLAGS} "\$@"
+fi
+exec ${CC} -Qunused-arguments ${CFLAGS} ${LDFLAGS} "\$@"
+HOOK_CC_EOF
+
+    # Invoked directly as `ar rc <lib> <objects>`.
+    cat > ${WORKDIR}/flutter-hook-llvm-ar <<HOOK_AR_EOF
+#!/bin/sh
+exec ${AR} "\$@"
+HOOK_AR_EOF
+
+    chmod +x ${WORKDIR}/flutter-hook-clang ${WORKDIR}/flutter-hook-llvm-ar
+}
+
+FLUTTER_HOOK_CC = "${WORKDIR}/flutter-hook-clang"
+FLUTTER_HOOK_AR = "${WORKDIR}/flutter-hook-llvm-ar"
+# CCompilerConfig requires a linker path that exists even though
+# native_toolchain_c links through the compiler driver (both CBuilder and
+# CLinker run the compiler, never a bare linker). Point at the clang wrapper
+# rather than bare ${LD}, which lacks crt files and driver flags if anything
+# ever execs it.
+FLUTTER_HOOK_LD = "${WORKDIR}/flutter-hook-clang"
+
+# flutter_native_toolchain_env reads these by string literal inside a loop, so
+# bitbake's dependency scanner does not see them automatically.
+do_compile[vardeps] += "FLUTTER_HOOK_CC FLUTTER_HOOK_AR FLUTTER_HOOK_LD"
+
+# Put them where the flutter invocation will see them.
+#
+# It is the flutter tool that reads these, not the hook. The tool writes the
+# paths into the hook's input, and the hook itself runs with a filtered
+# environment that would not carry them.
+#
+# common.inc's do_compile is a python task that seeds its subprocess
+# environment from os.environ. bitbake's `export` only populates the
+# environment of shell tasks, so exporting these would set them for nothing.
+# Prefuncs run in the same interpreter as the python task body, so mutating
+# os.environ here reaches it.
+python flutter_native_toolchain_env() {
+    for var in ('FLUTTER_HOOK_CC', 'FLUTTER_HOOK_AR', 'FLUTTER_HOOK_LD'):
+        value = d.getVar(var)
+        if value:
+            os.environ[var] = value
+}
 
 flutter_native_cmake_setup() {
     # Create cmake wrapper to insert OE environment options
