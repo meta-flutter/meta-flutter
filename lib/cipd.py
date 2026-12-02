@@ -98,7 +98,7 @@ class CIPD(FetchMethod):
         logger.debug2("Unpacking CIPD package %s to %s" % (ud.localpath, dest_dir))
         logger.debug2("%s" % (cmd))
         try:
-            subprocess.check_output(cmd, shell=True, cwd=unpackdir,
+            subprocess.check_output(cmd, shell=True, cwd=dest_dir,
                                     stderr=subprocess.STDOUT, universal_newlines=True)
         except subprocess.CalledProcessError as e:
             raise UnpackError("Unpack command %s failed with return value %s\n%s" % (cmd, e.returncode, e.stdout), ud.url)
