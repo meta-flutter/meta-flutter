@@ -444,7 +444,7 @@ python do_restore_pub_cache() {
         f'mv .project/pubspec.lock {pub_root}/ | true; ' \
         'rm -rf .project'
     bb.note(f'Running [{cmd}] in {unpackdir}')
-    ret = subprocess.call(cmd, preexec_fn=subprocess_setup, shell=True, cwd=unpackdir)
+    ret = subprocess.call(cmd, shell=True, cwd=unpackdir)
 
     if ret != 0:
         raise UnpackError(f'Restore .dart_tool command {cmd} failed with return value {ret}', localpath)
