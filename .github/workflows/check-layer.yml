@@ -11,11 +11,10 @@ on:
   pull_request:
     types: [ opened, synchronize, reopened ]
     paths:
-      - 'conf/**'
-      - 'classes/**'
-      - 'lib/**'
-      - 'recipes-*/**'
-      - 'dynamic-layers/**'
+      - 'meta-flutter/conf/**'
+      - 'meta-flutter/classes/**'
+      - 'meta-flutter/lib/**'
+      - 'meta-flutter/recipes-*/**'
       - 'meta-flutter-apps/**'
       - 'README.md'
       - 'SECURITY.md'
@@ -195,7 +194,7 @@ jobs:
                  ../meta-openembedded/meta-python
                  ../meta-yocto/meta-poky"
           rc=0
-          yocto-check-layer ../meta-flutter ../meta-flutter/meta-flutter-apps -n \
+          yocto-check-layer ../meta-flutter/meta-flutter ../meta-flutter/meta-flutter-apps -n \
               --no-auto-dependency \
               --dependency ../meta-openembedded/meta-oe $stack \
               --additional-layers $stack 2>&1 | tee check-layer.log || rc=$?
