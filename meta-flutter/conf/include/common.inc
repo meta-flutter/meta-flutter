@@ -33,6 +33,9 @@ FLUTTER_APPLICATION_INSTALL_PREFIX ??= "${datadir}/flutter"
 FLUTTER_APPLICATION_INSTALL_SUFFIX ??= "${PUBSPEC_APPNAME}"
 FLUTTER_INSTALL_DIR = "${FLUTTER_APPLICATION_INSTALL_PREFIX}/${FLUTTER_APPLICATION_INSTALL_SUFFIX}"
 
+# Where build_app keeps each runtime mode's output for do_install.
+FLUTTER_APP_MODES_DIR = "${WORKDIR}/flutter-app-modes"
+
 PUB_CACHE = "${WORKDIR}/pub_cache"
 PUB_CACHE_ARCHIVE = ""
 
@@ -796,3 +799,10 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
                 {flutter_app_output_dill}'
             run_command(d, cmd, source_root, env)
 
+        # The next mode's flutter clean deletes this mode's output.
+        mode_dir = os.path.join(d.getVar('FLUTTER_APP_MODES_DIR'), runtime_mode)
+        shutil.rmtree(mode_dir, ignore_errors=True)
+        shutil.copytree(os.path.join(source_root, 'build', 'flutter_assets'),
+                        os.path.join(mode_dir, 'flutter_assets'))
+        if runtime_mode == 'release' or runtime_mode == 'profile':
+            shutil.copy(os.path.join(source_root, 'libapp.so'), mode_dir)
