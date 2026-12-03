@@ -82,7 +82,7 @@
             ]
         },
         "output_folder": {
-            "packages/file_selector/file_selector_linux/example": "dynamic-layers/gnome-layer/recipes-graphics/flutter-apps"
+            "packages/file_selector/file_selector_linux/example": "dynamic-recipes/meta-oe-gnome/recipes-graphics/flutter-apps"
         }
     },
     {
@@ -376,7 +376,7 @@
             ]
         },
         "output_folder": {
-            "packages/flatpak/example": "dynamic-layers/gnome-layer/recipes-graphics/flutter-apps"
+            "packages/flatpak/example": "dynamic-recipes/meta-oe-gnome/recipes-graphics/flutter-apps"
         }
 
     },
@@ -403,7 +403,7 @@
             "example/text_classification"
         ],
         "output_folder": {
-            "example/live_object_detection_ssd_mobilenet": "dynamic-layers/meta-tensorflow/recipes-graphics/flutter-apps"
+            "example/live_object_detection_ssd_mobilenet": "dynamic-recipes/meta-tensorflow/recipes-graphics/flutter-apps"
         },
         "src_files": {
             "example/live_object_detection_ssd_mobilenet": [

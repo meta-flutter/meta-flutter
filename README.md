@@ -58,9 +58,9 @@ pin, what those tools read, and what a bitbake task can see at all -- is in
 * jit_release
 
 ## Required Layers
-* core
-* meta-python
-* openembedded-layer
+* oe-core
+* meta-oe
+* meta-oe-python
 
 ## Recommended Layers
 * clang-layer
@@ -69,7 +69,7 @@ pin, what those tools read, and what a bitbake task can see at all -- is in
 
 * clang-layer
 
-* gnome-layer
+* meta-oe-gnome
   
 Zenity is used for fileselector plugin on ivi-homescreen.  To enable this add meta-gnome to your layers.
 

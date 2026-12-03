@@ -178,7 +178,7 @@ jobs:
           #
           # -n disables auto layer discovery, so the layers under test are named
           # rather than found. Both are tested: meta-flutter-apps is a layer of
-          # its own, and its LAYERDEPENDS on flutter-layer resolves because the
+          # its own, and its LAYERDEPENDS on meta-flutter resolves because the
           # layers under test join the dependency pool.
           #
           # --no-auto-dependency: test this layer, not the stack under it.
