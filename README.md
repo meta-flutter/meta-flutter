@@ -62,16 +62,15 @@ pin, what those tools read, and what a bitbake task can see at all -- is in
 * meta-oe
 * meta-oe-python
 
-## Recommended Layers
-* clang-layer
-
 ## Dynamic Layers
-
-* clang-layer
 
 * meta-oe-gnome
   
 Zenity is used for fileselector plugin on ivi-homescreen.  To enable this add meta-gnome to your layers.
+
+* meta-tensorflow
+
+A tflite live object detection example is built when this layer is present.
 
 ## Overview
 
