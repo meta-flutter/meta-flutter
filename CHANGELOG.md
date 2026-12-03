@@ -1,5 +1,19 @@
 # Changelog
 
+December 3, 2026
+1. gn, cipd, common: the subprocess_setup preexec_fn is gone
+   - bitbake f15f5ca8a3b9 removed subprocess_setup.  The whole body was
+     one signal.signal(SIGPIPE, SIG_DFL) call, redundant since Popen's
+     restore_signals default arrived in Python 3.2
+   - lib/gn.py and lib/cipd.py imported it at module level, so master did
+     not parse at all against current bitbake and neither fetcher class
+     would load
+   - master-build only runs on pull requests, so nothing exercised it
+     between #1285 merging on November 25 and the bitbake commit landing
+     the next day
+   - every release branch bitbake still defines subprocess_setup, 2.18
+     through 1.46, so the change parses on all five branches
+
 November 23, 2026
 1. README: port the three sections master carries
    - gesture responsiveness on custom touch controllers, the LICENSE
