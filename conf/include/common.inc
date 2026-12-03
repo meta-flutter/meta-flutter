@@ -402,7 +402,6 @@ python do_restore_pub_cache() {
     import multiprocessing
     import shutil
     import subprocess
-    from   bb.fetch2 import subprocess_setup
     from   bb.fetch2 import UnpackError
 
     app_root = os.path.join(d.getVar("S"), d.getVar("FLUTTER_APPLICATION_PATH"))
@@ -426,7 +425,7 @@ python do_restore_pub_cache() {
     path = d.getVar('PATH')
     if path: cmd = f'PATH=\"{path}\" {cmd}'
     bb.note(f'Running [{cmd}] in {unpackdir}')
-    ret = subprocess.call(cmd, preexec_fn=subprocess_setup, shell=True, cwd=unpackdir)
+    ret = subprocess.call(cmd, shell=True, cwd=unpackdir)
 
     if ret != 0:
         raise UnpackError(f'Unpack command {cmd} failed with return value {ret}', localpath)
@@ -443,7 +442,7 @@ python do_restore_pub_cache() {
         f'mv .project/pubspec.lock {pub_root}/ | true; ' \
         'rm -rf .project'
     bb.note(f'Running [{cmd}] in {unpackdir}')
-    ret = subprocess.call(cmd, preexec_fn=subprocess_setup, shell=True, cwd=unpackdir)
+    ret = subprocess.call(cmd, shell=True, cwd=unpackdir)
 
     if ret != 0:
         raise UnpackError(f'Restore .dart_tool command {cmd} failed with return value {ret}', localpath)
