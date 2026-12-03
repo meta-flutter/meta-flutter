@@ -141,7 +141,7 @@ jobs:
           echo "MACHINE ??= \"${{ env.MACHINE }}\"" >> ./conf/local.conf
           echo '***************************************'
           # Include CI build configuration to disable SPDX
-          echo 'require ../../meta-flutter/conf/distro/include/ci-build.inc' >> ./conf/local.conf
+          echo 'require ../../meta-flutter/meta-flutter/conf/distro/include/ci-build.inc' >> ./conf/local.conf
           echo '********** ./conf/local.conf **********'
           cat ./conf/local.conf
           echo '***************************************'
@@ -158,7 +158,7 @@ jobs:
               ../meta-openembedded/meta-python \
               ../meta-drm \
               ../meta-vulkan \
-              ../../meta-flutter \
+              ../../meta-flutter/meta-flutter \
               ../../meta-flutter/meta-flutter-apps
           bitbake-layers show-layers
           echo '***************************************'

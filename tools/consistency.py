@@ -150,6 +150,19 @@ def dangling_packagegroup_rdepends(root):
     return sorted(set(dangling))
 
 
+def _layer_root(root):
+    """Where the layer lives inside the repo.
+
+    master keeps the layer in meta-flutter/ because bitbake no longer permits
+    nested layers and meta-flutter-apps sits beside it. The release branches
+    still have the layer at the repo root, and this script runs on all of
+    them, so detect the layout instead of assuming one.
+    """
+    if os.path.isdir(os.path.join(root, 'meta-flutter', 'conf')):
+        return os.path.join(root, 'meta-flutter')
+    return root
+
+
 def override_style(root):
     """Which override syntax this branch's own metadata uses.
 
@@ -158,8 +171,9 @@ def override_style(root):
     needs 'old'; carrying 'new' there emits fragments its bitbake cannot parse.
     """
     new = old = 0
+    layer = _layer_root(root)
     for sub in ('conf', 'classes'):
-        d = os.path.join(root, sub)
+        d = os.path.join(layer, sub)
         if not os.path.isdir(d):
             continue
         for path in _walk(d, _RECIPE_SUFFIX):
@@ -237,9 +251,11 @@ def stale_pub_cache_fragment(root):
     by checking PUBSPEC_LOCK_SHA256 against the archive, but the tag is right
     here in the tree and costs nothing to compare.
     """
-    fragment = os.path.join(root, 'recipes-graphics', 'flutter-sdk',
+    layer = _layer_root(root)
+    fragment = os.path.join(layer, 'recipes-graphics', 'flutter-sdk',
                             'flutter-sdk-pubcache.inc')
-    version_inc = os.path.join(root, 'conf', 'include', 'flutter-version.inc')
+    version_inc = os.path.join(layer, 'conf', 'include',
+                               'flutter-version.inc')
     if not os.path.exists(fragment) or not os.path.exists(version_inc):
         return []
 

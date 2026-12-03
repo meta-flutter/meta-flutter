@@ -512,7 +512,14 @@ def main():
     if not os.path.exists(args.path):
         make_sure_path_exists(args.path)
 
-    include_path = os.path.join(args.path, 'conf', 'include')
+    #
+    # --path is the repo root. The layer is a subdirectory of it, so anything
+    # the layer owns resolves against layer_path while meta-flutter-apps,
+    # tools/ and the scratch dirs stay on args.path.
+    #
+    layer_path = os.path.join(args.path, 'meta-flutter')
+
+    include_path = os.path.join(layer_path, 'conf', 'include')
 
     print_banner(f'Rolling meta-flutter')
 
@@ -537,11 +544,11 @@ def main():
     if args.version is not None:
         flutter_sdk_version = args.version
     else:
-        current_release = get_current_release(args.path)
+        current_release = get_current_release(layer_path)
         if args.channel not in current_release:
             sys.exit(f'Channel [{args.channel}] not found in current release')
 
-        release = get_release(args.path, current_release[args.channel])
+        release = get_release(layer_path, current_release[args.channel])
         if 'version' not in release:
             sys.exit(f'Unable to determine channel version for {args.channel}')
 
@@ -552,17 +559,17 @@ def main():
     update_flutter_version_inc(include_path, flutter_sdk_version)
 
     print_banner('Updating flutter-sdk pub cache fragment')
-    update_pub_cache_fragment(args.path, flutter_sdk_version)
+    update_pub_cache_fragment(layer_path, flutter_sdk_version)
 
     print_banner(f'Updating dart-sdk recipe')
-    update_dart_recipe(args.path, flutter_sdk_version)
+    update_dart_recipe(layer_path, flutter_sdk_version)
 
     # After update_version_files() above, which is what puts this version's
     # engine revision in engine-revision.json. The archives are keyed by that
     # revision, so there is nothing to hash before it lands. See #1233.
     print_banner('Recording host SDK hashes')
     from host_sdk_hashes import update as update_host_sdk_hashes
-    update_host_sdk_hashes(args.path, flutter_sdk_version)
+    update_host_sdk_hashes(layer_path, flutter_sdk_version)
 
     #
     # The apps the SDK itself ships. These have no manifest entry and no
@@ -573,13 +580,14 @@ def main():
     #
     print_banner('Updating Flutter SDK app recipes')
     from sdk_apps import roll_sdk_apps
-    roll_sdk_apps(args.path)
+    roll_sdk_apps(layer_path)
 
     print_banner(f'Updating meta-flutter-apps from {args.json}')
     repos = get_flutter_apps(args.json)
 
-    # scratch dir belongs beside the tree being rolled, matching .dart in
-    # update_dart_recipe(), rather than wherever the script happened to be run
+    # scratch dir belongs beside the tree being rolled rather than wherever
+    # the script happened to be run. update_dart_recipe()'s .dart sits under
+    # the layer now, since that is the root it is given; both are gitignored.
     repo_path = os.path.join(args.path, '.flutter-apps')
     clear_folder(repo_path)
     make_sure_path_exists(repo_path)

@@ -15,11 +15,10 @@ on:
       - '.github/workflows/tools-tests.yml'
       # the consistency job reads recipes, so it has to run when they change.
       # These are cheap GitHub-hosted jobs; they do not touch the build runner.
-      - 'recipes-*/**'
+      - 'meta-flutter/recipes-*/**'
       - 'meta-flutter-apps/**'
-      - 'classes/**'
-      - 'conf/**'
-      - 'dynamic-layers/**'
+      - 'meta-flutter/classes/**'
+      - 'meta-flutter/conf/**'
   workflow_dispatch:
 
 jobs:

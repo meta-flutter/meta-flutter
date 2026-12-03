@@ -187,7 +187,10 @@ def pinned_versions(layer_root=None):
     import json
 
     if layer_root is None:
-        layer_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        # tools/ stays at the repo root and the layer is a subdirectory of it,
+        # so the layer root is one level below this file's grandparent.
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        layer_root = os.path.join(repo_root, 'meta-flutter')
     include = os.path.join(layer_root, 'conf', 'include')
 
     flutter = None
