@@ -22,7 +22,6 @@ from   bb.fetch2 import FetchError
 from   bb.fetch2 import UnpackError
 from   bb.fetch2 import logger
 from   bb.fetch2 import runfetchcmd
-from   bb.fetch2 import subprocess_setup
 
 
 def _to_gclient_dict(d):
@@ -269,7 +268,7 @@ class GN(FetchMethod):
             cmd = f'PATH="{path}" {cmd}'
         bb.note("Unpacking {file} to {unpackdir}")
         try:
-            subprocess.check_output(cmd, preexec_fn=subprocess_setup, shell=True, cwd=unpackdir,
+            subprocess.check_output(cmd, shell=True, cwd=unpackdir,
                                     stderr=subprocess.STDOUT, universal_newlines=True)
         except subprocess.CalledProcessError as e:
             raise UnpackError(f'Unpack command {cmd} failed with return value {e.returncode}\n{e.stdout}', ud.url)
