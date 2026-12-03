@@ -33,23 +33,28 @@ FLUTTER_APPLICATION_INSTALL_PREFIX ??= "${datadir}/flutter"
 FLUTTER_APPLICATION_INSTALL_SUFFIX ??= "${PUBSPEC_APPNAME}"
 FLUTTER_INSTALL_DIR = "${FLUTTER_APPLICATION_INSTALL_PREFIX}/${FLUTTER_APPLICATION_INSTALL_SUFFIX}"
 
-# ??=: pub-cache.bbclass points PUB_CACHE under UNPACKDIR, and a hard
-# assignment here beats it whatever order the recipe inherits in.
-PUB_CACHE ??= "${WORKDIR}/pub_cache"
+# Where build_app keeps each runtime mode's output for do_install.
+FLUTTER_APP_MODES_DIR = "${WORKDIR}/flutter-app-modes"
+
+PUB_CACHE = "${WORKDIR}/pub_cache"
 PUB_CACHE_ARCHIVE = ""
 
 PUBSPEC_IGNORE_LOCKFILE ??= "0"
 
 FLUTTER_SDK = "${STAGING_DIR_NATIVE}/usr/share/flutter/sdk"
 
-# flutter re-runs `pub get` when package_config.json does not look newer than
-# the pubspec beside it, and that resolve carries no --offline: with no network
-# it hangs holding flutter's startup lock, so a second app blocks behind it.
+# The flutter tool re-runs `pub get` on a package whose package_config.json does
+# not look newer than the pubspec beside it. That resolve carries no --offline,
+# so in a task with no network it hangs until something kills it.
 #
-# Stamping in the SDK's do_install is not enough. mtimes only enter a task's
-# output hash for do_package (include_timestamps in oe/sstatesig.py), so hash
-# equivalence hands back the object built before the stamp. Do it here, where
-# it always runs.
+# flutter-sdk stamps the staged SDK so the resolution wins that comparison, but
+# the stamp cannot be relied on to arrive: mtimes are part of a task's output
+# hash only for do_package (see include_timestamps in oe/sstatesig.py), so an
+# mtime-only change to the SDK's do_install produces an identical output hash,
+# hash equivalence calls the task equivalent, and a builder with warm sstate
+# restores the object built before the stamp existed.
+#
+# So stamp it again here, on the way in, where it always runs.
 python flutter_stamp_sdk_resolution() {
     import os
 
@@ -589,8 +594,17 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
         build_folder = os.path.join(source_root, 'build')
         if os.path.exists(build_folder):
             run_command(d, 'flutter clean -v', source_root, env)
-            # clean drops .dart_tool and the build carries --no-pub without
-            # network, so nothing puts the resolution back. Rebuild path only.
+            # `flutter clean` removes .dart_tool, and the build below carries
+            # --no-pub whenever do_compile has no network, so nothing puts the
+            # resolution back. The snapshot is then handed a package_config.json
+            # that was deleted moments after do_compile resolved it. Resolve
+            # again -- offline, against the cache the earlier get populated.
+            #
+            # Only visible on a rebuild, since a first build has no build/ for
+            # the clean to trigger on. It bites hardest on a pub workspace,
+            # where .dart_tool/pub/workspace_ref.json goes with it and the
+            # snapshot silently falls back to a member package_config.json that
+            # a workspace member never has.
             run_command(d, 'flutter pub get --offline', source_root, env)
 
         if runtime_mode == 'jit_release':
@@ -721,16 +735,6 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
                 dep_path = glob.glob(f'{source_dir}/{flutter_application_path}/.dart_tool/flutter_build/*/kernel_snapshot.d')
             else:
                 dart_runtime    = f'{flutter_sdk}/bin/cache/dart-sdk/bin/dartaotruntime'
-                # The frontend server runs on the build host, so its snapshot has to
-                # match the host, not the target. The copy under
-                # artifacts/engine/linux-<target>/ is built for x86-64 whatever the
-                # directory is named, so on an arm64 host dartaotruntime rejects it:
-                #
-                #   Loading failed: Architecture mismatch.
-                #   VM initialization failed: Invalid vm isolate snapshot seen
-                #
-                # The dart-sdk copy is host-native. Prefer it, and keep the engine one
-                # as the fallback for an SDK that does not ship it. See #575.
                 sdk_snapshot    = f'{flutter_sdk}/bin/cache/dart-sdk/bin/snapshots/frontend_server_aot.dart.snapshot'
                 engine_snapshot = f'{flutter_sdk}/bin/cache/artifacts/engine/linux-{clang_build_arch(d)}/frontend_server_aot.dart.snapshot'
                 frontend_snapshot = sdk_snapshot if os.path.exists(sdk_snapshot) else engine_snapshot
@@ -794,3 +798,11 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
                 {app_gen_snapshot_flags} \
                 {flutter_app_output_dill}'
             run_command(d, cmd, source_root, env)
+
+        # The next mode's flutter clean deletes this mode's output.
+        mode_dir = os.path.join(d.getVar('FLUTTER_APP_MODES_DIR'), runtime_mode)
+        shutil.rmtree(mode_dir, ignore_errors=True)
+        shutil.copytree(os.path.join(source_root, 'build', 'flutter_assets'),
+                        os.path.join(mode_dir, 'flutter_assets'))
+        if runtime_mode == 'release' or runtime_mode == 'profile':
+            shutil.copy(os.path.join(source_root, 'libapp.so'), mode_dir)

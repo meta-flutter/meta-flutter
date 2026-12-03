@@ -249,24 +249,20 @@ python flutter_native_path_setup() {
 # conf/include/flutter-app.inc. FLUTTER_RUNTIME_MODE cannot be used here: it is
 # a shell loop variable in that file's do_install, and this append runs after
 # the loop has exited, so it needs its own loop.
-#
-# One limitation worth knowing: conf/include/common.inc reuses a single build/
-# directory across runtime modes and runs `flutter clean` between them, so at
-# install time the hook output belongs to whichever mode was built last. With
-# more than one mode enabled, each mode therefore gets that same binary.
 do_install:append() {
-    nadir="${S}/${FLUTTER_APPLICATION_PATH}/build/flutter_assets/native_assets/linux"
-
-    if [ ! -d "$nadir" ] || [ -z "$(ls -A "$nadir" 2>/dev/null)" ]; then
-        bbnote "no native-assets output at $nadir; nothing to install"
-        return 0
-    fi
-
+    found=""
     installed=""
     for mode in $(ls ${STAGING_DIR_TARGET}${datadir}/flutter/${FLUTTER_SDK_VERSION}); do
         if ! echo "${FLUTTER_APP_RUNTIME_MODES}" | grep -qw "$mode"; then
             continue
         fi
+        # build_app keeps each mode's output there: the next mode's flutter
+        # clean deletes it from build/.
+        nadir="${FLUTTER_APP_MODES_DIR}/$mode/flutter_assets/native_assets/linux"
+        if [ ! -d "$nadir" ] || [ -z "$(ls -A "$nadir" 2>/dev/null)" ]; then
+            continue
+        fi
+        found=1
         if [ "$mode" != "release" ] && [ "$mode" != "profile" ]; then
             continue
         fi
@@ -283,8 +279,12 @@ do_install:append() {
         installed="$installed $dest"
     done
 
+    if [ -z "$found" ]; then
+        bbnote "no native-assets output in ${FLUTTER_APP_MODES_DIR}; nothing to install"
+        return 0
+    fi
     if [ -z "$installed" ]; then
-        bbwarn "this app has native assets in $nadir but none were installed:" \
+        bbwarn "this app has native assets but none were installed:" \
                "FLUTTER_APP_RUNTIME_MODES is '${FLUTTER_APP_RUNTIME_MODES}' and" \
                "they are only installed for release and profile"
         return 0
