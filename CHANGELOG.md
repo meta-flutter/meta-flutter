@@ -14,6 +14,38 @@ December 3, 2026
    - every release branch bitbake still defines subprocess_setup, 2.18
      through 1.46, so the change parses on all five branches
 
+2. layer: the new bitbake layer format, and the layer moves down a level
+   - oe-core b45a643af8 switched master to bitbake's rewritten layer.conf
+     handling, which is deliberately not backward compatible.  Every
+     layer here failed with "does not set LAYERNAME" and parsing stopped
+   - LAYERNAME is mandatory and replaces the collection name.
+     flutter-layer and flutter-apps-layer become meta-flutter and
+     meta-flutter-apps
+   - LAYERSERIES_COMPAT is garburn, renamed upstream from blacksail in
+     the same commit, so "wrynose blacksail" matched nothing
+   - LAYERDEPENDS follows the upstream renames, core to oe-core and
+     openembedded-layer to meta-oe
+   - BBPATH, BBFILES, BBFILE_COLLECTIONS, BBFILE_PATTERN and
+     BBFILE_PRIORITY are gone.  Layer and file priorities were removed
+     outright; both layers were 12, so no ordering is lost
+   - BBFILES_DYNAMIC is replaced by dynamic-recipes/<layername>, so
+     dynamic-layers/gnome-layer is now dynamic-recipes/meta-oe-gnome
+   - nested layers are a hard error now, so the layer moved to
+     meta-flutter/ beside meta-flutter-apps/.  Consumers change one
+     bblayers.conf path, from .../sources/meta-flutter to
+     .../sources/meta-flutter/meta-flutter
+   - verified against oe-core 09ba457b9f and bitbake d9773f7a: four
+     layers load, 2351 recipes parse with 0 errors, and the gnome
+     dynamic recipes and zenity bbappend resolve
+   - meta-tensorflow has not migrated to the new format, so it cannot be
+     used with oe-core master until it does
+   - tools/ stays at the repo root, so sdk_constraint, roll_meta_flutter
+     and consistency had to stop deriving a layer path from it.
+     consistency detects the layout, since the release branches still
+     keep the layer at the repo root
+   - clang-layer is dropped from README: oe-core carries clang, libcxx
+     and compiler-rt on this branch, not meta-clang
+
 November 15, 2026
 1. ivi-homescreen: roll the v3.0 pin to bf37d028
    - 19 commits on from v3.0.0, all drm-kms rotation: --drm-rotation on the
