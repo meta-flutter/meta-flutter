@@ -33,7 +33,22 @@ INIT_MANAGER = "systemd"
 
 # ***************************************
 DISTRO_FEATURES:remove = "sysvinit usbgadget ptest xen"
-DISTRO_FEATURES:append = " systemd x11 wayland opengl pam polkit pipewire pulseaudio"
+# pulseaudio is deliberately absent.  oe-core dropped the recipe on this
+# branch, so asking for the feature leaves nothing able to provide it and
+# every recipe whose PACKAGECONFIG keys on it becomes unbuildable:
+#
+#   ERROR: Nothing PROVIDES 'pulseaudio' (but gstreamer1.0-plugins-good
+#     DEPENDS on or otherwise requires it)
+#   ERROR: Required build target 'ivi-homescreen' has no buildable providers.
+#
+# pipewire covers it.  Its ${PN}-pulse package is the drop-in PulseAudio
+# replacement and is built either way, since PACKAGECONFIG[pulseaudio] only
+# controls -Dlibpulse, the client library linkage.  Dropping the feature
+# does cost gstreamer1.0-plugins-good its pulse sink and source, and the
+# RRECOMMENDS that would pull pipewire-pulse in; an image wanting the
+# PulseAudio socket API has to install pipewire-pulse itself.  Nothing CI
+# builds here plays audio, so neither matters to this config.
+DISTRO_FEATURES:append = " systemd x11 wayland opengl pam polkit pipewire"
 
 DISTRO_FEATURES_OPTED_OUT = ""
 
