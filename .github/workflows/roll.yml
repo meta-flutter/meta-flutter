@@ -91,7 +91,16 @@ jobs:
             echo "::error::not a version: $want"
             exit 1
           fi
-          have=$(grep -oP '(?<=FLUTTER_SDK_TAG \?\?= ")[^"]+' conf/include/flutter-version.inc)
+          # This workflow always comes from master, while the tree is
+          # whichever branch is being rolled.  master is the only branch with
+          # the layer below the repo root, so detect the layout rather than
+          # assume one.  Same test as tools/consistency.py _layer_root.
+          layer=.
+          if [ -d meta-flutter/conf ]; then
+            layer=meta-flutter
+          fi
+          have=$(grep -oP '(?<=FLUTTER_SDK_TAG \?\?= ")[^"]+' \
+            "$layer/conf/include/flutter-version.inc")
           echo "want=$want" >> "$GITHUB_OUTPUT"
           echo "have=$have" >> "$GITHUB_OUTPUT"
           echo "the layer pins $have; rolling to $want"
