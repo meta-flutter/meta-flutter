@@ -14,7 +14,7 @@ SECTION = "graphics"
 LICENSE = "Apache-2.0"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=3b83ef96387f14655fc854ddc3c6bd57"
 
-SRCREV = "7e22b04c7a255ccf4db2cf649635d7878ea9c28e"
+SRCREV = "0b983a69be452c2c6ca691c17d0619d22f77cbc8"
 SRC_URI = "git://github.com/googleads/googleads-mobile-flutter.git;lfs=0;branch=main;protocol=https"
 
 PUBSPEC_APPNAME = "gma_mediation_maio_example"
