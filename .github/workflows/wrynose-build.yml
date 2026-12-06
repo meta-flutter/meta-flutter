@@ -454,8 +454,7 @@ jobs:
       # "Nothing PROVIDES". The layer's own wrynose branch is still the old
       # format and carries both recipes, so repinning FLATPAK_MINIMAL_BRANCH
       # would bring them back.
-      #
-      # bluez_native: compiles a vendored sdbus-c++ from its own hook.
+
       - name: Build the Flutter SDK example apps
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
         shell: bash
@@ -490,6 +489,7 @@ jobs:
           . ./openembedded-core/oe-init-build-env
           bitbake dart-example-hello
 
+      # bluez_native: compiles a vendored sdbus-c++ from its own hook.
       - name: Build jwinarske-bluez-native-flutter-ble-scanner
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
         shell: bash
