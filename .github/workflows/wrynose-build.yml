@@ -73,9 +73,6 @@ jobs:
       # thing to track there.
       DRM_BRANCH: master
       VULKAN_BRANCH: master
-      # meta-flatpak-minimal has no wrynose branch either. Its master declares
-      # LAYERSERIES_COMPAT wrynose, so that is the branch to track.
-      FLATPAK_MINIMAL_BRANCH: master
 
     runs-on: [self-hosted, linux]
 
@@ -142,7 +139,7 @@ jobs:
           # every layer cloned below must be listed here: this is a persistent
           # self-hosted runner and 'git clone' into an existing directory fails.
           rm -rf poky bitbake openembedded-core meta-yocto \
-                 meta-openembedded meta-drm meta-vulkan meta-flatpak-minimal
+                 meta-openembedded meta-drm meta-vulkan
           # 'wait' with no operands always returns 0, so collect the pids and
           # wait on each to see a failed clone.
           pids=""
@@ -152,8 +149,7 @@ jobs:
               "${{ env.YOCTO_BRANCH }}|https://github.com/yoctoproject/meta-yocto.git" \
               "${{ env.YOCTO_BRANCH }}|https://github.com/openembedded/meta-openembedded.git" \
               "${{ env.DRM_BRANCH }}|https://github.com/jwinarske/meta-drm.git" \
-              "${{ env.VULKAN_BRANCH }}|https://github.com/jwinarske/meta-vulkan.git" \
-              "${{ env.FLATPAK_MINIMAL_BRANCH }}|https://github.com/flatpak-minimal/meta-flatpak-minimal.git" ; do
+              "${{ env.VULKAN_BRANCH }}|https://github.com/jwinarske/meta-vulkan.git" ; do
               branch=${spec%%|*}
               repo=${spec#*|}
               git clone -b "$branch" --single-branch "$repo" &
@@ -234,8 +230,7 @@ jobs:
               ../meta-drm \
               ../meta-vulkan \
               ../../meta-flutter \
-              ../../meta-flutter/meta-flutter-apps \
-              ../meta-flatpak-minimal
+              ../../meta-flutter/meta-flutter-apps
           bitbake-layers show-layers
           echo '***************************************'
           bitbake -e virtual/kernel | grep "^PV"
@@ -443,7 +438,7 @@ jobs:
             exit 1
           fi
 
-      # The FFI applications. All three inherit flutter-app-native, so their
+      # The FFI applications. Each inherits flutter-app-native, so their
       # Dart packages carry hook/build.dart and compile native code during
       # `flutter build bundle` -- the path the integration tests above never
       # reach. They need the flutter_tools patch and the FLUTTER_HOOK_* wrappers
@@ -451,30 +446,15 @@ jobs:
       # hook resolves a host compiler and emits a host-architecture library into
       # a target package (meta-flutter#801).
       #
-      # flatpak_dart: talks to the flatpak system libraries. This recipe and
-      # the appstream_dart one below now live in meta-flatpak-minimal, cloned
-      # above. They stay in this matrix because they are the coverage for
-      # flutter-app-native and the vendored pub cache.
-      - name: Build flatpak-minimal-flatpak-dart-flutter-remote-manager
-        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
-        shell: bash
-        working-directory: ../wrynose-linux-dummy
-        run: |
-          . ./openembedded-core/oe-init-build-env
-          bitbake flatpak-minimal-flatpak-dart-flutter-remote-manager
+      # flatpak_dart and appstream_dart are gone from this matrix. Their
+      # recipes moved to meta-flatpak-minimal, which migrated to the new
+      # bitbake layer format on 2026-12-03. wrynose builds against
+      # openembedded-core wrynose on bitbake 2.18, which does not read that
+      # format: the layer parses to nothing and both targets fail with
+      # "Nothing PROVIDES". The layer's own wrynose branch is still the old
+      # format and carries both recipes, so repinning FLATPAK_MINIMAL_BRANCH
+      # would bring them back.
 
-      #
-      # appstream_dart: resolves a system sqlite3 through a hook user_define.
-      - name: Build flatpak-minimal-appstream-dart-flathub-catalog
-        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
-        shell: bash
-        working-directory: ../wrynose-linux-dummy
-        run: |
-          . ./openembedded-core/oe-init-build-env
-          bitbake flatpak-minimal-appstream-dart-flathub-catalog
-
-      #
-      # bluez_native: compiles a vendored sdbus-c++ from its own hook.
       - name: Build the Flutter SDK example apps
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
         shell: bash
@@ -509,6 +489,7 @@ jobs:
           . ./openembedded-core/oe-init-build-env
           bitbake dart-example-hello
 
+      # bluez_native: compiles a vendored sdbus-c++ from its own hook.
       - name: Build jwinarske-bluez-native-flutter-ble-scanner
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
         shell: bash
