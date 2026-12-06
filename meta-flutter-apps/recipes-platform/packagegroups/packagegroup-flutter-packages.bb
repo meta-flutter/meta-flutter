@@ -28,8 +28,8 @@ RDEPENDS:${PN} += " \
     flutter-packages-google-adsense-google-adsense-example \
     flutter-packages-google-fonts-google-fonts-tester \
     flutter-packages-google-maps-flutter-google-maps-flutter-google-maps-flutter-example \
-    flutter-packages-google-maps-flutter-google-maps-flutter-ios-google-maps-flutter-example \
     flutter-packages-google-maps-flutter-google-maps-flutter-ios-sdk10-google-maps-flutter-example \
+    flutter-packages-google-maps-flutter-google-maps-flutter-ios-sdk11-google-maps-flutter-example \
     flutter-packages-google-maps-flutter-google-maps-flutter-ios-sdk9-google-maps-flutter-example \
     flutter-packages-google-maps-flutter-google-maps-flutter-web-example-3-google-maps-flutter-web-integration-tests \
     flutter-packages-google-maps-flutter-google-maps-flutter-web-example-google-maps-flutter-web-integration-tests \
