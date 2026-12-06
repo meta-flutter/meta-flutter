@@ -1,5 +1,52 @@
 # Changelog
 
+December 2, 2026
+1. flutter-app-native: build CBuilder hooks with the target toolchain
+   - a native-assets hook that compiles through native_toolchain_c's
+     CBuilder gets no compiler from flutter build bundle and looks for one
+     on the build host, clang when host and target architecture match,
+     <arch>-linux-gnu-gcc when they do not. Neither is OE's toolchain. #801
+   - flutter-sdk carries the flutter_tools patch from e6d0024 again, rebased
+     onto 3.50.0 (applies cleanly to 3.50.1). It reads FLUTTER_HOOK_CC,
+     FLUTTER_HOOK_AR and FLUTTER_HOOK_LD and builds the hook's
+     CCompilerConfig from them. Unset, it changes nothing
+   - c120a20 dropped that patch because it never ran, bin/flutter kept using
+     the archive's prebuilt snapshot. do_patch:append rebuilds the snapshot
+     from the patched source now, so a SRC_URI entry is all it took, and
+     do_patch fails if the rebuilt snapshot does not contain the three names
+   - the class points the variables at wrappers in WORKDIR, since the config
+     carries three paths and nothing else: flutter-hook-clang runs ${CC}
+     with ${CFLAGS} (or ${CXXFLAGS} for C++) and ${LDFLAGS}, and
+     flutter-hook-llvm-ar runs ${AR}. FLUTTER_HOOK_LD points at
+     flutter-hook-clang rather than bare ${LD} (which has no crt files),
+     since native_toolchain_c links through the compiler driver. The names
+     are for native_toolchain_c, which identifies a tool from its file name
+     and stops on one it does not know
+   - do_compile[vardeps] tracks FLUTTER_HOOK_CC, FLUTTER_HOOK_AR and
+     FLUTTER_HOOK_LD so changing or emptying them invalidates sstate
+   - -Qunused-arguments in the compiler wrapper. CBuilder compiles and links
+     through the one binary and clang warns about the link flags on a
+     compile, fatally under -Werror (at the cost of also hiding genuine
+     mistakes in a hook's own flags)
+   - C++ sources arrive as clang -x c++ with -l stdc++ on Linux by default.
+     To keep the flutter-clang-libcxx.inc ABI contract (#1300), the compiler
+     wrapper switches to CXXFLAGS (-stdlib=libc++) when -x c++ is passed and
+     rewrites -l stdc++ / -lstdc++ to libc++
+   - recipes-graphics/tests/cbuilder-hook-test_1.0.0.bb: a hand-written test
+     app in meta-flutter proper whose hook runs CBuilder three ways (static
+     archive, C shared library linked against it, C++ shared library), plus
+     a qemuarm64 CI step in wrynose-build.yml
+   - verified on x86-64 host targeting AArch64 (Flutter 3.50.1):
+     flutter-sdk-native do_patch/build passes with assert_tool_hook_toolchain,
+     cbuilder-hook-test parses standalone on qemuarm64 without
+     meta-flutter-apps, emptying FLUTTER_HOOK_CC changes do_compile's hash,
+     and flutter 3.50.1 build bundle through the generated wrappers produces
+     ELF64 AArch64 libraries with libcbuilder_hook_test_cpp.so linking
+     libc++.so.1 (std::__1, no libstdc++.so.6) and fails with "No compiler
+     configured on host 'linux_x64' with target 'linux_arm64'" when
+     FLUTTER_HOOK_CC is unset
+   - not tried: a build host that is not x86-64, a 32-bit arm target
+
 November 23, 2026
 1. README: port the three sections master carries
    - gesture responsiveness on custom touch controllers, the LICENSE
