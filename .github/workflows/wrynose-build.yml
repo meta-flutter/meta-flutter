@@ -512,6 +512,17 @@ jobs:
             exit 1
           fi
 
+      # An app whose only plugin is an FFI plugin: listed, but with no
+      # registrant, which the registrant checks (#908) have to accept.
+      - name: Build ffi-plugin-test
+        # One machine: nothing it checks depends on the target.
+        if: ${{ !cancelled() && steps.base.outcome == 'success' && matrix.machine == 'qemuarm64' }}
+        shell: bash
+        working-directory: ../master-linux-dummy
+        run: |
+          . ./openembedded-core/oe-init-build-env
+          bitbake ffi-plugin-test
+
       # Only reached when every step above succeeded; a failed or cancelled run
       # leaves the marker behind for the next one to act on.
       - name: Mark the build complete

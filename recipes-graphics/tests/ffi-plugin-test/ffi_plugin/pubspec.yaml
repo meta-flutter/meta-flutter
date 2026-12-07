@@ -1,0 +1,20 @@
+name: ffi_plugin
+description: >-
+  An FFI plugin as `flutter create --template=plugin_ffi` makes it: loaded
+  through dart:ffi, so it has no dartPluginClass.
+publish_to: none
+version: 0.0.1
+
+environment:
+  sdk: ^3.5.0
+  flutter: '>=3.3.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      linux:
+        ffiPlugin: true
