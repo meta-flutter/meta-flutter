@@ -4,7 +4,7 @@
 # cache staged by do_unpack. Consume via pub-cache.bbclass, which points
 # PUB_CACHE at it and runs `pub get --offline --enforce-lockfile`.
 #
-# Lockfile: flutter/pubspec.lock at 3.50.1
+# Lockfile: flutter/pubspec.lock at 3.50.2
 
 PUB_CACHE_LOCAL ?= "pub_cache"
 PUBSPEC_LOCK_SHA256 = "9c61653df6b9cb6098b072a28d56ceefe586005a9b2dbd1bb764bb465fb98b15"
