@@ -203,6 +203,39 @@ def get_pub_cache_archive_name(d, app_root):
 
     return pub_cache_archive
 
+def flutter_registered_plugins(plugins_json, platform='linux'):
+    """
+    Returns the plugins listed for platform that need a plugin registrant
+    """
+    import json
+    import re
+
+    if not os.path.isfile(plugins_json):
+        return []
+    with open(plugins_json, 'r') as f:
+        plugins = json.load(f).get('plugins', {}).get(platform, [])
+
+    # flutter build writes dart_plugin_registrant.dart only when a plugin
+    # has a dartPluginClass, on any platform, and deletes it otherwise. A
+    # plugin made with `flutter create --template=plugin_ffi` has none, as
+    # it is loaded through dart:ffi, but it is still listed. Counting every
+    # listed plugin would fail an app whose plugins are all like that.
+    #
+    # The pubspec is searched for the key rather than parsed, so no YAML
+    # parser is needed on the build host. A plugin whose pubspec cannot be
+    # read is counted, which keeps the check as strict as it was.
+    dart_class = re.compile(r'^[^#\n]*\bdartPluginClass\s*:', re.MULTILINE)
+    registered = []
+    for p in plugins:
+        try:
+            with open(os.path.join(p['path'], 'pubspec.yaml'), 'r') as f:
+                if not dart_class.search(f.read()):
+                    continue
+        except (KeyError, OSError, UnicodeDecodeError):
+            pass
+        registered.append(p['name'])
+    return registered
+
 def get_archive_pub_cache_environment(d, pub_cache, flutter_sdk):
     """
     Returns environment to use with archive pub caching
@@ -645,12 +678,13 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
 
             # An app with no plugins gets neither .flutter-plugins-dependencies
             # nor a generated registrant, so an absent registrant is an ordinary
-            # state and leaving the flags below empty is right. An app that has
-            # plugins for this platform and no registrant is not: the snapshot
-            # is built without registration and the image ships with those
-            # plugins inert -- no error, no missing file, just an app whose
-            # plugins do nothing. Nothing downstream reads it either, so the
-            # only place it shows is the artifact.
+            # state and leaving the flags below empty is right. The same holds
+            # for an app with only FFI plugins (see flutter_registered_plugins).
+            # An app that has plugins to register and no registrant is not: the
+            # snapshot is built without registration and the image ships with
+            # those plugins inert -- no error, no missing file, just an app
+            # whose plugins do nothing. Nothing downstream reads it either, so
+            # the only place it shows is the artifact.
             #
             # Both files are written by `flutter build`, which has already run
             # by the time this code executes, so reaching here with a plugin
@@ -659,17 +693,13 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
             # than skipping both.
             plugins_json = f'{flutter_app_dir}/.flutter-plugins-dependencies'
             have_registrant = os.path.isfile(dart_plugin_registrant_file)
-            linux_plugins = []
-            if os.path.isfile(plugins_json):
-                with open(plugins_json, 'r') as f:
-                    linux_plugins = [p['name'] for p in
-                                     json.load(f).get('plugins', {}).get('linux', [])]
+            linux_plugins = flutter_registered_plugins(plugins_json)
 
             if not have_registrant and linux_plugins:
                 bb.fatal(
                     f'{pubspec_appname}: .flutter-plugins-dependencies lists '
-                    f'Linux plugins ({", ".join(linux_plugins)}) but no '
-                    f'registrant was generated at '
+                    f'Linux plugins to register ({", ".join(linux_plugins)}) '
+                    f'but no registrant was generated at '
                     f'{dart_plugin_registrant_file}.\n'
                     f'Building the snapshot without it would ship an image '
                     f'whose plugins are never registered.')
