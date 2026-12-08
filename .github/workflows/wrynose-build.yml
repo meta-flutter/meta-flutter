@@ -527,49 +527,73 @@ jobs:
       # layer compiles itself, since flutter_tools no longer does (#1245). Its
       # own build dir, so the engine PACKAGECONFIG change does not re-sign every
       # app in build/. DL_DIR and SSTATE_DIR are shared as for build-musl. The
-      # packages are uploaded so the kernel can be run on a board.
-      - name: Build a jit_release app
+      # packages are uploaded so the kernels can be run on a board.
+      #
+      # hello_world for the kernel; flatpak_dart for native assets, whose
+      # libraries flutter-app-native installs for jit_release too.
+      - name: Build jit_release apps
         id: jit
         # One machine: arm64, what the boards to run it on are.
         if: ${{ !cancelled() && steps.base.outcome == 'success' && matrix.machine == 'qemuarm64' }}
         shell: bash
         working-directory: ../master-linux-dummy
         run: |
-          app=flutter-sdk-examples-hello-world
+          apps="flutter-sdk-examples-hello-world flatpak-minimal-flatpak-dart-flutter-remote-manager"
+          native_app=flatpak-minimal-flatpak-dart-flutter-remote-manager
           rm -rf build-jit
           mkdir -p build-jit/conf
           cp build/conf/bblayers.conf build/conf/local.conf build-jit/conf/
           {
             echo 'PACKAGECONFIG:remove:pn-flutter-engine = "release"'
             echo 'PACKAGECONFIG:append:pn-flutter-engine = " jit_release"'
-            echo "FLUTTER_APP_RUNTIME_MODES:pn-$app = \"jit_release\""
-            echo "RM_WORK_EXCLUDE += \"$app\""
+            for app in $apps; do
+              echo "FLUTTER_APP_RUNTIME_MODES:pn-$app = \"jit_release\""
+            done
+            echo "RM_WORK_EXCLUDE += \"$apps\""
           } >> build-jit/conf/local.conf
           . ./openembedded-core/oe-init-build-env build-jit > /dev/null
-          bitbake $app
+          bitbake $apps
 
-          mode_dir=$(find tmp/work/*/$app/*/image -type d -name jit_release | head -n1)
-          if [ -z "$mode_dir" ]; then
-            echo "::error::$app installed no jit_release directory"
+          for app in $apps; do
+            image=$(find tmp/work/*/$app/*/image -maxdepth 0 -type d | head -n1)
+            mode_dir=$(find "$image" -type d -name jit_release | head -n1)
+            if [ -z "$mode_dir" ]; then
+              echo "::error::$app installed no jit_release directory"
+              exit 1
+            fi
+            kernel="$mode_dir/data/flutter_assets/kernel_blob.bin"
+            if [ ! -s "$kernel" ]; then
+              echo "::error::$kernel is missing or empty"
+              exit 1
+            fi
+            if find "$mode_dir" -name libapp.so | grep -q .; then
+              echo "::error::$app installed a libapp.so for jit_release"
+              exit 1
+            fi
+            ls -l "$kernel"
+          done
+
+          image=$(find tmp/work/*/$native_app/*/image -maxdepth 0 -type d | head -n1)
+          mode_dir=$(find "$image" -type d -name jit_release | head -n1)
+          if ! find "$mode_dir/lib/native_assets" -name '*.so' 2>/dev/null | grep -q .; then
+            echo "::error::$native_app installed no native assets for jit_release"
             exit 1
           fi
-          kernel="$mode_dir/data/flutter_assets/kernel_blob.bin"
-          if [ ! -s "$kernel" ]; then
-            echo "::error::$kernel is missing or empty"
+          if ! grep -qs '/jit_release/lib/native_assets$' "$image"/etc/ld.so.conf.d/flutter-$native_app.conf; then
+            echo "::error::$native_app has no ld.so.conf.d entry for jit_release"
             exit 1
           fi
-          if find "$mode_dir" -name libapp.so | grep -q .; then
-            echo "::error::jit_release installed a libapp.so"
-            exit 1
-          fi
-          ls -l "$kernel"
+          ls -l "$mode_dir/lib/native_assets"
 
           # upload-artifact takes no '..' in a path, so hand it an absolute one.
           out=$(realpath ..)/jit-release-artifact
           rm -rf "$out"
           mkdir -p "$out"
-          find tmp/deploy \( -name "$app[-_]*" -o -name 'flutter-engine_*' \
-            -o -name 'flutter-engine-jit-release[-_]*' \) -type f -exec cp {} "$out"/ \;
+          for app in $apps; do
+            find tmp/deploy -name "$app[-_]*" -type f -exec cp {} "$out"/ \;
+          done
+          find tmp/deploy \( -name 'flutter-engine_*' -o -name 'flutter-engine-jit-release[-_]*' \) \
+            -type f -exec cp {} "$out"/ \;
           ls -l "$out"
           echo "dir=$out" >> "$GITHUB_OUTPUT"
 
