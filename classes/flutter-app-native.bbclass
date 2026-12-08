@@ -245,10 +245,11 @@ python flutter_native_path_setup() {
 # that adding it to the search path does not also make libapp.so and the
 # libflutter_engine.so symlink globally resolvable by name.
 #
-# Only release and profile get them, matching the AOT install in
-# conf/include/flutter-app.inc. FLUTTER_RUNTIME_MODE cannot be used here: it is
-# a shell loop variable in that file's do_install, and this append runs after
-# the loop has exited, so it needs its own loop.
+# release, profile and jit_release get them, the modes whose kernel build_app
+# in conf/include/common.inc compiles with --native-assets. debug is left out
+# as before. FLUTTER_RUNTIME_MODE cannot be used here: it is a shell loop
+# variable in conf/include/flutter-app.inc's do_install, and this append runs
+# after the loop has exited, so it needs its own loop.
 do_install:append() {
     found=""
     installed=""
@@ -263,9 +264,10 @@ do_install:append() {
             continue
         fi
         found=1
-        if [ "$mode" != "release" ] && [ "$mode" != "profile" ]; then
-            continue
-        fi
+        case "$mode" in
+            release|profile|jit_release) ;;
+            *) continue ;;
+        esac
         dest="${FLUTTER_INSTALL_DIR}/${FLUTTER_SDK_VERSION}/$mode/lib/native_assets"
         install -d ${D}$dest
         # cp -r, not cp -a: -a preserves the source ownership, and the hook
@@ -286,7 +288,7 @@ do_install:append() {
     if [ -z "$installed" ]; then
         bbwarn "this app has native assets but none were installed:" \
                "FLUTTER_APP_RUNTIME_MODES is '${FLUTTER_APP_RUNTIME_MODES}' and" \
-               "they are only installed for release and profile"
+               "they are only installed for release, profile and jit_release"
         return 0
     fi
 
