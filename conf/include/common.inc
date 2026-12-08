@@ -666,7 +666,10 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
         # compiles nothing, and buildModeOptions() throws on the mode. The
         # bundle built above is a debug one, so its kernel_blob.bin carries
         # asserts and the non-product platform.
-        if runtime_mode in ('release', 'profile', 'jit_release'):
+        #
+        # debug is rebuilt too. flutter_tools' kernel names every library by
+        # file URI, so TMPDIR lands in kernel_blob.bin. See #1246.
+        if runtime_mode in ('debug', 'release', 'profile', 'jit_release'):
 
             bb.note(f'kernel_snapshot_{runtime_mode}: Starting')
 
@@ -685,7 +688,7 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
                 flutter_app_vm_product = "true"
 
             flutter_app_compile_flags = '--aot --tfa --target-os linux'
-            if runtime_mode == 'jit_release':
+            if runtime_mode in ('debug', 'jit_release'):
                 flutter_app_compile_flags = '--no-link-platform'
 
             flutter_app_profile_flags = ''
@@ -699,7 +702,7 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
             bb.note(f'{dill_path}')
             flutter_app_output_dill = dill_path[0]
             if runtime_mode == 'debug':
-                flutter_app_debug_flags = '--enable-asserts'
+                flutter_app_debug_flags = '--enable-asserts --track-widget-creation'
 
             flutter_source_file = ''
             flutter_source_package = ''
@@ -736,12 +739,15 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
                     f'Building the snapshot without it would ship an image '
                     f'whose plugins are never registered.')
 
-            # A JIT kernel keeps the file URI of every library, so for
-            # jit_release the packages are named through the scheme below
-            # too, from a root that holds them all.
+            # A JIT kernel keeps the file URI of every library, and so does
+            # a profile AOT image: non-product keeps script URIs, and
+            # --track-widget-creation records source locations. Name the
+            # packages through the scheme below too, from a root that holds
+            # them all. release is product and needs none of it.
             filesystem_scheme = 'org-dartlang-root'
             filesystem_root = flutter_app_dir
-            if runtime_mode == 'jit_release':
+            rooted = runtime_mode in ('debug', 'profile', 'jit_release')
+            if rooted:
                 filesystem_root = d.getVar('WORKDIR')
                 flutter_filesystem = f'--filesystem-root {filesystem_root}' \
                     f' --filesystem-scheme {filesystem_scheme}'
@@ -797,8 +803,8 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
                     workspace_ref_json_content = json.load(f)
                     package_config_json = f'{os.path.dirname(workspace_ref_json)}/{workspace_ref_json_content["workspaceRoot"]}/.dart_tool/package_config.json'
 
-            if runtime_mode == 'jit_release':
-                rooted_config = f'{flutter_app_dir}/.dart_tool/package_config_jit_release.json'
+            if rooted:
+                rooted_config = f'{flutter_app_dir}/.dart_tool/package_config_{runtime_mode}.json'
                 flutter_rooted_package_config(package_config_json, rooted_config,
                                               filesystem_root, filesystem_scheme)
                 package_config_json = rooted_config
@@ -839,8 +845,9 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
 
             bb.note(f'kernel_snapshot_{runtime_mode}: Complete')
 
-        if runtime_mode == 'jit_release':
-            # The jit_release engine runs kernel, so this dill is the app.
+        if runtime_mode in ('debug', 'jit_release'):
+            # The debug and jit_release engines run kernel, so this dill is
+            # the app.
             shutil.copyfile(flutter_app_output_dill,
                             os.path.join(source_root, 'build', 'flutter_assets', 'kernel_blob.bin'))
 
