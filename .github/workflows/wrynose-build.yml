@@ -554,36 +554,43 @@ jobs:
           . ./openembedded-core/oe-init-build-env build-jit > /dev/null
           bitbake $apps
 
+          # Checked in the packages, not image/: a recipe restored from sstate
+          # has no image directory. Listings go to a variable first, as a
+          # grep -q that exits early fails the pipe under pipefail.
+          ipk_data() {
+            local ipk
+            ipk=$(find tmp/deploy/ipk -name "$1_*.ipk" | head -n1)
+            if [ -z "$ipk" ]; then
+              echo "::error::no package for $1 in tmp/deploy/ipk" >&2
+              return 1
+            fi
+            ar p "$ipk" data.tar.zst | zstd -dc
+          }
+
           for app in $apps; do
-            image=$(find tmp/work/*/$app/*/image -maxdepth 0 -type d | head -n1)
-            mode_dir=$(find "$image" -type d -name jit_release | head -n1)
-            if [ -z "$mode_dir" ]; then
-              echo "::error::$app installed no jit_release directory"
+            list=$(ipk_data $app | tar tv)
+            if ! awk '$3 > 0 && $NF ~ /\/jit_release\/data\/flutter_assets\/kernel_blob\.bin$/' <<< "$list" | grep -q .; then
+              echo "::error::$app has no jit_release kernel_blob.bin, or an empty one"
               exit 1
             fi
-            kernel="$mode_dir/data/flutter_assets/kernel_blob.bin"
-            if [ ! -s "$kernel" ]; then
-              echo "::error::$kernel is missing or empty"
-              exit 1
-            fi
-            if find "$mode_dir" -name libapp.so | grep -q .; then
+            if grep -q '/jit_release/lib/libapp\.so$' <<< "$list"; then
               echo "::error::$app installed a libapp.so for jit_release"
               exit 1
             fi
-            ls -l "$kernel"
+            grep 'jit_release/data/flutter_assets/kernel_blob\.bin$' <<< "$list"
           done
 
-          image=$(find tmp/work/*/$native_app/*/image -maxdepth 0 -type d | head -n1)
-          mode_dir=$(find "$image" -type d -name jit_release | head -n1)
-          if ! find "$mode_dir/lib/native_assets" -name '*.so' 2>/dev/null | grep -q .; then
+          list=$(ipk_data $native_app | tar tv)
+          if ! grep -qE '/jit_release/lib/native_assets/[^/]+\.so$' <<< "$list"; then
             echo "::error::$native_app installed no native assets for jit_release"
             exit 1
           fi
-          if ! grep -qs '/jit_release/lib/native_assets$' "$image"/etc/ld.so.conf.d/flutter-$native_app.conf; then
+          conf=$(ipk_data $native_app | tar xO ./etc/ld.so.conf.d/flutter-$native_app.conf)
+          if ! grep -q '/jit_release/lib/native_assets$' <<< "$conf"; then
             echo "::error::$native_app has no ld.so.conf.d entry for jit_release"
             exit 1
           fi
-          ls -l "$mode_dir/lib/native_assets"
+          grep -E '/jit_release/lib/native_assets/' <<< "$list"
 
           # upload-artifact takes no '..' in a path, so hand it an absolute one.
           out=$(realpath ..)/jit-release-artifact
