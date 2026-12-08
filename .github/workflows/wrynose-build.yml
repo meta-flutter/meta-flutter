@@ -523,6 +523,65 @@ jobs:
           . ./openembedded-core/oe-init-build-env
           bitbake ffi-plugin-test
 
+      # jit_release: an engine mode no other step builds, and an app kernel the
+      # layer compiles itself, since flutter_tools no longer does (#1245). Its
+      # own build dir, so the engine PACKAGECONFIG change does not re-sign every
+      # app in build/. DL_DIR and SSTATE_DIR are shared as for build-musl. The
+      # packages are uploaded so the kernel can be run on a board.
+      - name: Build a jit_release app
+        id: jit
+        # One machine: arm64, what the boards to run it on are.
+        if: ${{ !cancelled() && steps.base.outcome == 'success' && matrix.machine == 'qemuarm64' }}
+        shell: bash
+        working-directory: ../master-linux-dummy
+        run: |
+          app=flutter-sdk-examples-hello-world
+          rm -rf build-jit
+          mkdir -p build-jit/conf
+          cp build/conf/bblayers.conf build/conf/local.conf build-jit/conf/
+          {
+            echo 'PACKAGECONFIG:remove:pn-flutter-engine = "release"'
+            echo 'PACKAGECONFIG:append:pn-flutter-engine = " jit_release"'
+            echo "FLUTTER_APP_RUNTIME_MODES:pn-$app = \"jit_release\""
+            echo "RM_WORK_EXCLUDE += \"$app\""
+          } >> build-jit/conf/local.conf
+          . ./openembedded-core/oe-init-build-env build-jit > /dev/null
+          bitbake $app
+
+          mode_dir=$(find tmp/work/*/$app/*/image -type d -name jit_release | head -n1)
+          if [ -z "$mode_dir" ]; then
+            echo "::error::$app installed no jit_release directory"
+            exit 1
+          fi
+          kernel="$mode_dir/data/flutter_assets/kernel_blob.bin"
+          if [ ! -s "$kernel" ]; then
+            echo "::error::$kernel is missing or empty"
+            exit 1
+          fi
+          if find "$mode_dir" -name libapp.so | grep -q .; then
+            echo "::error::jit_release installed a libapp.so"
+            exit 1
+          fi
+          ls -l "$kernel"
+
+          # upload-artifact takes no '..' in a path, so hand it an absolute one.
+          out=$(realpath ..)/jit-release-artifact
+          rm -rf "$out"
+          mkdir -p "$out"
+          find tmp/deploy \( -name "$app[-_]*" -o -name 'flutter-engine_*' \
+            -o -name 'flutter-engine-jit-release[-_]*' \) -type f -exec cp {} "$out"/ \;
+          ls -l "$out"
+          echo "dir=$out" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the jit_release packages
+        if: ${{ !cancelled() && steps.jit.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: jit-release-qemuarm64
+          path: ${{ steps.jit.outputs.dir }}
+          if-no-files-found: error
+          retention-days: 14
+
       # Only reached when every step above succeeded; a failed or cancelled run
       # leaves the marker behind for the next one to act on.
       - name: Mark the build complete
