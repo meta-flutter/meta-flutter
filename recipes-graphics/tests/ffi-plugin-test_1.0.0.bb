@@ -30,6 +30,11 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 # .flutter-plugins-dependencies but writes no dart_plugin_registrant.dart,
 # so the registrant checks in common.inc and flutter-app.inc have to tell it
 # apart from a plugin whose registration went missing.
+#
+# ffi_plugin_test/pubspec.lock pins the framework's pub dependencies, so a
+# roll does not resolve them afresh (#1313). The roll does not regenerate
+# it: when Flutter changes those dependencies, --enforce-lockfile fails, and
+# `flutter pub get` in ffi_plugin_test with the new SDK rewrites it.
 SRC_URI = " \
     file://ffi_plugin_test \
     file://ffi_plugin \
