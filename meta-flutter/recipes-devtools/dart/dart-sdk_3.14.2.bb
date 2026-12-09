@@ -31,6 +31,7 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 SRC_URI = " \
     gn://github.com/dart-lang/sdk.git;gn_name=sdk \
     file://gcc_toolchain.gni.in \
+    file://0001-build-config-target-sysroot-for-the-target-half-only.patch;patchdir=${S}/sdk \
 "
 
 require conf/include/flutter-clang-toolchain.inc
@@ -98,13 +99,45 @@ GN_HOST_ARCH = "${@gn_host_arch_name(d)}"
 
 # --arm-float-abi [soft,softfp,hard]
 
-GN_ARGS:append:armv7 = " -a arm_${GN_HOST_ARCH} --arm-float-abi ${TARGET_FPU}"
-GN_ARGS:append:armv7a = " -a arm_${GN_HOST_ARCH} --arm-float-abi ${TARGET_FPU}"
-GN_ARGS:append:armv7ve = " -a arm_${GN_HOST_ARCH} --arm-float-abi ${TARGET_FPU}"
-GN_ARGS:append:aarch64 = " -a arm64_${GN_HOST_ARCH}"
-GN_ARGS:append:x86-64 = " -a x64_${GN_HOST_ARCH}"
-GN_ARGS:append:riscv32 = " -a riscv32_${GN_HOST_ARCH}"
-GN_ARGS:append:riscv64 = " -a riscv64_${GN_HOST_ARCH}"
+# The whole -a value, "<target>_<host>" for a cross build. Also the key
+# DART_USE_SYSROOT has to carry below, so it lives in one place.
+DART_GN_ARCH:armv7 = "arm_${GN_HOST_ARCH}"
+DART_GN_ARCH:armv7a = "arm_${GN_HOST_ARCH}"
+DART_GN_ARCH:armv7ve = "arm_${GN_HOST_ARCH}"
+DART_GN_ARCH:aarch64 = "arm64_${GN_HOST_ARCH}"
+DART_GN_ARCH:x86-64 = "x64_${GN_HOST_ARCH}"
+DART_GN_ARCH:riscv32 = "riscv32_${GN_HOST_ARCH}"
+DART_GN_ARCH:riscv64 = "riscv64_${GN_HOST_ARCH}"
+
+GN_ARGS:append:armv7 = " -a ${DART_GN_ARCH} --arm-float-abi ${TARGET_FPU}"
+GN_ARGS:append:armv7a = " -a ${DART_GN_ARCH} --arm-float-abi ${TARGET_FPU}"
+GN_ARGS:append:armv7ve = " -a ${DART_GN_ARCH} --arm-float-abi ${TARGET_FPU}"
+GN_ARGS:append:aarch64 = " -a ${DART_GN_ARCH}"
+GN_ARGS:append:x86-64 = " -a ${DART_GN_ARCH}"
+GN_ARGS:append:riscv32 = " -a ${DART_GN_ARCH}"
+GN_ARGS:append:riscv64 = " -a ${DART_GN_ARCH}"
+
+# gn.py reads DART_USE_SYSROOT as an arch-keyed map, "<arch>=<path>", and
+# drops anything else. It used to carry TARGET_SYSROOT, which OE does not
+# define, so the build took Dart's bundled sysroot. See #1283.
+#
+# Cross builds only. With host and target on one cpu, do_deploy hands the
+# mode-root gen_snapshot to dart-sdk-tools to run on the build machine, and
+# against this release's glibc it would not. Those builds, native and
+# nativesdk included, keep the bundled sysroot.
+#
+# One gn arg cannot cover both halves of a cross build; the sysroot.gni
+# patch keeps the target sysroot off the host half.
+#
+# DART_USE_TOOLCHAIN is inert: gn.py keys it by plain cpu name, and the
+# clang toolchains it picks ignore the prefix regardless.
+dart_gn_env() {
+    gn_arch="${DART_GN_ARCH}"
+    if [ -n "$gn_arch" ] && [ "${gn_arch%%_*}" != "${GN_HOST_ARCH}" ]; then
+        export DART_USE_SYSROOT="${DART_GN_ARCH}=${STAGING_DIR_TARGET}"
+    fi
+    export DART_USE_TOOLCHAIN="${STAGING_DIR_NATIVE}/usr/bin"
+}
 
 OUT_DIR = "${S}/sdk/out"
 
@@ -119,8 +152,7 @@ do_configure() {
     # we only build one mode type
     rm -rf "${OUT_DIR}" || true
 
-    export DART_USE_SYSROOT="${TARGET_SYSROOT}"
-    export DART_USE_TOOLCHAIN="${STAGING_DIR_NATIVE}/usr/bin"
+    dart_gn_env
 
     #
     # additional flags that may be useful:
@@ -139,8 +171,7 @@ do_compile() {
 
     cd ${S}/sdk
 
-    export DART_USE_SYSROOT="${TARGET_SYSROOT}"
-    export DART_USE_TOOLCHAIN="${STAGING_DIR_NATIVE}/usr/bin"
+    dart_gn_env
 
     BUILD_DIR="${OUT_DIR}/$(ls ${OUT_DIR})"
 
