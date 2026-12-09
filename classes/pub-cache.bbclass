@@ -126,7 +126,8 @@ python do_seed_pub_cache() {
             added += 1
     bb.note("seeded %d files from the SDK pub cache" % added)
 }
-addtask seed_pub_cache after do_unpack do_patch before do_pub_get_offline
+# FLUTTER_SDK is in the native sysroot, so order after it is prepared.
+addtask seed_pub_cache after do_unpack do_patch do_prepare_recipe_sysroot before do_pub_get_offline
 
 python do_check_pubspec_lock() {
     import hashlib, os
