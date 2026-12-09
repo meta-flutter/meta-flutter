@@ -129,14 +129,15 @@ GN_ARGS:append:riscv64 = " -a ${DART_GN_ARCH}"
 # One gn arg cannot cover both halves of a cross build; the sysroot.gni
 # patch keeps the target sysroot off the host half.
 #
-# DART_USE_TOOLCHAIN is inert: gn.py keys it by plain cpu name, and the
-# clang toolchains it picks ignore the prefix regardless.
+# No DART_USE_TOOLCHAIN. gn.py turns it into <cpu>_toolchain_prefix, which
+# only the is_clang = false suites in build/toolchain/linux/BUILD.gn read,
+# and GN_ARGS passes --clang. The bare path it used to carry matched no
+# key besides, so it never set anything.
 dart_gn_env() {
     gn_arch="${DART_GN_ARCH}"
     if [ -n "$gn_arch" ] && [ "${gn_arch%%_*}" != "${GN_HOST_ARCH}" ]; then
         export DART_USE_SYSROOT="${DART_GN_ARCH}=${STAGING_DIR_TARGET}"
     fi
-    export DART_USE_TOOLCHAIN="${STAGING_DIR_NATIVE}/usr/bin"
 }
 
 OUT_DIR = "${S}/sdk/out"
