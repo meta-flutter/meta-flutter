@@ -271,7 +271,49 @@ class GN(FetchMethod):
             subprocess.check_output(cmd, shell=True, cwd=unpackdir,
                                     stderr=subprocess.STDOUT, universal_newlines=True)
         except subprocess.CalledProcessError as e:
-            raise UnpackError(f'Unpack command {cmd} failed with return value {e.returncode}\n{e.stdout}', ud.url)
+            msg = f'Unpack command {cmd} failed with return value {e.returncode}\n{e.stdout}'
+            if self._drop_if_corrupt(ud, d, bb_number_threads):
+                msg += f'\n{file} failed its integrity test and was removed;' \
+                    ' the next build fetches it again'
+            raise UnpackError(msg, ud.url)
+
+    def _drop_if_corrupt(self, ud, d, threads):
+        # download() trusts any readable tarball in DL_DIR, and each host
+        # packs its own, so there is no checksum to catch a damaged one.
+        # Without this a bad file fails do_unpack on every build until
+        # someone runs cleanall. Test only after a failed unpack, so the
+        # happy path costs nothing, and remove only on a failed test: a
+        # full disk or a missing tool must not cost a good 2-5 GB tarball.
+        # See #1276.
+        file = ud.localpath
+        if not os.path.isfile(file):
+            return False
+        cmd = f'pbzip2 -t -p{threads} {file}'
+        path = d.getVar('PATH')
+        if path:
+            cmd = f'PATH="{path}" {cmd}'
+        try:
+            subprocess.check_output(cmd, shell=True, stderr=subprocess.STDOUT,
+                                    universal_newlines=True)
+            return False
+        except subprocess.CalledProcessError as e:
+            # pbzip2 exits 2 on a bad archive. Anything else, such as 127
+            # for a missing pbzip2, says nothing about the file.
+            if e.returncode != 2:
+                return False
+        lf = bb.utils.lockfile(ud.lockfile)
+        try:
+            bb.utils.remove(file)
+            bb.utils.remove(ud.donestamp)
+        finally:
+            bb.utils.unlockfile(lf)
+        # do_fetch's stamp is still valid, so the next build would rerun only
+        # do_unpack and find no file. Drop the stamp, as do_clean does; the
+        # task hash stays the same, so sstate is unaffected.
+        stamp = d.getVar('STAMP')
+        if stamp:
+            bb.utils.remove(f'{stamp}.do_fetch.*')
+        return True
 
 
     def clean(self, ud, d):
