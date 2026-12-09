@@ -180,7 +180,7 @@ jobs:
           # line ends the block scalar.
           git commit \
             -m "$b: roll to Flutter $v" \
-            -m "Rolled by .github/workflows/roll.yml. The job log carries what the roll reported: repositories that failed, apps skipped because the pinned SDK is outside their declared environment, and where each vendored lockfile came from."
+            -m "Rolled by .github/workflows/roll.yml. The job log carries what the roll reported: repositories that failed, apps skipped because the pinned SDK is outside their declared environment, apps whose shipped lockfile the new SDK invalidates, and where each vendored lockfile came from."
           git push -f origin "auto/roll-$v-$b"
           echo "staged=true" >> "$GITHUB_OUTPUT"
 
@@ -206,6 +206,7 @@ jobs:
             "" \
             "- repositories that failed to roll — the roll exits non-zero on those, so reaching this point means none did" \
             "- apps skipped because the pinned SDK is outside their declared environment, each with a reason" \
+            "- apps whose shipped pubspec.lock does not hold against the new SDK, with what it would have to change; each fails do_archive_pub_cache until fixed (README, pubspec.lock section)" \
             "- where each vendored lockfile came from" \
             "" \
             "Mark ready when it has been looked at.")
