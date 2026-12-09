@@ -216,6 +216,22 @@ This file is the origin of truth for all of the Flutter Applications present, an
 
 roll_meta_flutter.py autogenerates all of the flutter application recipes.
 
+### An app's pubspec.lock belongs to the SDK it was resolved under
+
+The Flutter SDK pins some packages exactly -- flutter_test pins test_api -- and
+adds dependencies between releases. A pubspec.lock resolved under one SDK can
+fail `flutter pub get --enforce-lockfile` under the next, and that is what
+do_archive_pub_cache runs, so an SDK roll can break an app whose source did not
+change. An app that ships no pubspec.lock is unaffected: the build resolves one.
+
+`--resolve-all`, which the roll workflow passes, lists each such app at the end
+of the roll with what the lockfile would have to change. Either the app's
+upstream regenerates its lockfiles under the new SDK and the recipe's SRCREV
+moves to that revision, in the same roll, or the app's entry sets
+`"pubvendor": true` so the roll ships a lockfile it resolved itself. A
+regenerated lockfile does not resolve under the previous SDK either, so the
+SRCREV bump cannot land on a branch ahead of that branch's roll.
+
 ### The LICENSE operator differs between master and the release branches
 
 A `license_type` naming more than one license joins them with **`AND` on
