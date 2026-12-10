@@ -34,6 +34,7 @@ SRC_URI = " \
     gn://github.com/dart-lang/sdk.git;gn_name=sdk \
     file://gcc_toolchain.gni.in \
     file://0001-build-config-target-sysroot-for-the-target-half-only.patch;patchdir=${S}/sdk \
+    file://0002-ddc-omit-the-dart2js-memory-summary.patch;patchdir=${S}/sdk \
 "
 
 inherit gn-fetcher pkgconfig deploy
