@@ -53,7 +53,11 @@ do_fetch[vardeps] += " \
 # override this; recipes that build outside it can set it empty.
 GN_PACK_EXCLUDES ??= "./out"
 
-do_configure[network] = "1"
+# configure and compile run without the network: everything they read is in
+# the fetched tree or the depot-tools-native sysroot. depot_tools' vpython3
+# wrapper would otherwise run "cipd selfupdate" and fetch wheels from CIPD on
+# every call, and the engine's .gn makes vpython3 its script_executable.
+# VPYTHON_BYPASS makes it exec python3 from PATH, which is depot_tools' own.
 do_configure:prepend() {
     export http_proxy=${http_proxy}
     export https_proxy=${https_proxy}
@@ -63,9 +67,9 @@ do_configure:prepend() {
     export PATH=${DEPOT_TOOLS}/${PYTHON3_PATH}:${DEPOT_TOOLS}:${PATH}
     export DEPOT_TOOLS_UPDATE=0
     export VPYTHON_VIRTUALENV_ROOT=${VPYTHON_VIRTUALENV_ROOT}
+    export VPYTHON_BYPASS="manually managed python not supported by chrome operations"
 }
 
-do_compile[network] = "1"
 do_compile:prepend() {
     export http_proxy=${http_proxy}
     export https_proxy=${https_proxy}
@@ -75,4 +79,5 @@ do_compile:prepend() {
     export PATH=${DEPOT_TOOLS}/${PYTHON3_PATH}:${DEPOT_TOOLS}:${PATH}
     export DEPOT_TOOLS_UPDATE=0
     export VPYTHON_VIRTUALENV_ROOT=${VPYTHON_VIRTUALENV_ROOT}
+    export VPYTHON_BYPASS="manually managed python not supported by chrome operations"
 }
