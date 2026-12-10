@@ -35,7 +35,7 @@ LIC_FILES_CHKSUM = "\
 # hook declares it as a second asset, so libsdbus-c++.so.2 installs alongside
 # libbluez_nc.so and is resolved from there -- by $ORIGIN in the library's
 # RUNPATH, and by the ld.so.conf.d fragment flutter-app-native writes.
-SRCREV = "042ea604aff8a863e2fddcb26f95bb6f70d476f5"
+SRCREV = "3655dc75016c41057d5b67e436b2e4eb15fe91da"
 SRC_URI = "gitsm://github.com/jwinarske/bluez_native.git;branch=main;protocol=https"
 
 # The vendored sdbus-c++ needs an sd-bus implementation at configure time.
