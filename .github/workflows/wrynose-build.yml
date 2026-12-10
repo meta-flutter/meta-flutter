@@ -518,7 +518,7 @@ jobs:
         # One machine: nothing it checks depends on the target.
         if: ${{ !cancelled() && steps.base.outcome == 'success' && matrix.machine == 'qemuarm64' }}
         shell: bash
-        working-directory: ../master-linux-dummy
+        working-directory: ../wrynose-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
           bitbake ffi-plugin-test
@@ -529,17 +529,17 @@ jobs:
       # app in build/. DL_DIR and SSTATE_DIR are shared as for build-musl. The
       # packages are uploaded so the kernels can be run on a board.
       #
-      # hello_world for the kernel; flatpak_dart for native assets, whose
+      # hello_world for the kernel; bluez_native for native assets, whose
       # libraries flutter-app-native installs for jit_release too.
       - name: Build jit_release apps
         id: jit
         # One machine: arm64, what the boards to run it on are.
         if: ${{ !cancelled() && steps.base.outcome == 'success' && matrix.machine == 'qemuarm64' }}
         shell: bash
-        working-directory: ../master-linux-dummy
+        working-directory: ../wrynose-linux-dummy
         run: |
-          apps="flutter-sdk-examples-hello-world flatpak-minimal-flatpak-dart-flutter-remote-manager"
-          native_app=flatpak-minimal-flatpak-dart-flutter-remote-manager
+          apps="flutter-sdk-examples-hello-world jwinarske-bluez-native-flutter-ble-scanner"
+          native_app=jwinarske-bluez-native-flutter-ble-scanner
           rm -rf build-jit
           mkdir -p build-jit/conf
           cp build/conf/bblayers.conf build/conf/local.conf build-jit/conf/
