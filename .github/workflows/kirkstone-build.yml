@@ -51,7 +51,10 @@ jobs:
       DRM_BRANCH: kirkstone
       VULKAN_BRANCH: kirkstone
 
-    runs-on: [self-hosted, linux]
+    # X64 pins this to the x86-64 runner. A Linux arm64 runner also carries
+    # self-hosted and Linux (built-in labels cannot be removed), so without an
+    # arch label it would pick these jobs up too. See #1286.
+    runs-on: [self-hosted, linux, X64]
 
     # The default is 360 and qemuarm needs more than that on the slower
     # runner: a measured run reached step 23 of 29 at exactly 6h00m00s and
