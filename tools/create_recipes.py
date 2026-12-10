@@ -907,9 +907,13 @@ def create_yocto_recipes(directory,
         if recipe != '':
             recipes.append([recipe, flutter_application_path])
 
-    create_package_group(org, unit, recipes,
-                         output_path_override_list,
-                         package_output_path)
+    # No recipes, no packagegroup. A hand-written repo would otherwise get
+    # one with an empty RDEPENDS, named for the repo rather than for any
+    # recipe that exists.
+    if generate_recipes:
+        create_package_group(org, unit, recipes,
+                             output_path_override_list,
+                             package_output_path)
 
     if incompatible:
         print(f'\n{len(incompatible)} app(s) skipped: the pinned SDK is '
