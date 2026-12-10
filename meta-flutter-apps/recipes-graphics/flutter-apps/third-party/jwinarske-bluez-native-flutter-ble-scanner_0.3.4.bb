@@ -50,6 +50,28 @@ FLUTTER_APPLICATION_INSTALL_SUFFIX = "bluez-native-example-flutter-ble-scanner"
 
 inherit flutter-app-native
 
+# The pub cache is vendored: every package the app resolves is in SRC_URI with
+# a checksum, and the build resolves offline against the lockfile beside this
+# recipe. That pins the hook's own dependencies too, hooks and code_assets, so
+# what drives the native build moves only when the lockfile does.
+#
+# The roll writes both files, from the bluez_native entry in
+# meta-flutter-apps/conf/flutter-apps.json. The entry's rev has to match
+# SRCREV above, or the lockfile describes a different pubspec than the one
+# fetched. The files carry the generator's name for this app, which has an
+# "example" this recipe's name does not.
+#
+# After `inherit flutter-app-native`, which pulls in flutter-app: inheriting
+# pub-cache first lets common.inc's PUB_CACHE assignment win. See
+# flutter-sdk-app.inc.
+PUBVENDOR_NAME = "jwinarske-bluez-native-example-flutter-ble-scanner"
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://${PUBVENDOR_NAME}-pubspec.lock"
+require ${PUBVENDOR_NAME}-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}/${FLUTTER_APPLICATION_PATH}"
+PUBSPEC_LOCK_FILE = "${PUBVENDOR_NAME}-pubspec.lock"
+
 # Both bundled libraries are private to this app, and shlib tracking has to be
 # told so.
 #
