@@ -55,7 +55,10 @@ jobs:
     # job bind-mounts _work/_actions, which only exists once a workflow has
     # used an action. Running natively on the runner avoids that entirely and
     # is already the uid that owns the tree.
-    runs-on: [self-hosted, linux]
+    # X64 pins this to the x86-64 runner. A Linux arm64 runner also carries
+    # self-hosted and Linux (built-in labels cannot be removed), so without an
+    # arch label it would pick these jobs up too. See #1286.
+    runs-on: [self-hosted, linux, X64]
 
     steps:
 
