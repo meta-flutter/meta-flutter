@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Joel Winarske <joel.winarske@linux.com>
+Date: Wed, 9 Dec 2026 15:30:00 -0800
+Subject: [PATCH] ddc: omit the dart2js memory summary
+
+dart2js ends a compile by reporting heap capacity.  It gets the number
+from its own VM service: ram_usage.dart starts the service on 127.0.0.1
+and connects to it over a websocket.
+
+bitbake runs tasks without [network] in their own network namespace and,
+since 2.20, under a Landlock ruleset that denies TCP bind and connect,
+loopback included.  The service never comes up and dart2js waits on it
+for good.  stack_trace_mapper is the only dart2js action in the build,
+and both dart-sdk and flutter-engine stall on it in do_compile, a few
+ninja steps from the end.
+
+--omit-memory-summary skips the query.  The summary is a log line; the
+output is unchanged.
+
+Upstream-Status: Inappropriate [oe-specific build sandbox]
+Signed-off-by: Joel Winarske <joel.winarske@linux.com>
+---
+--- a/utils/ddc/BUILD.gn
++++ b/utils/ddc/BUILD.gn
+@@ -83,6 +83,7 @@
+       "--invoker=gn_build",
+       "-o$rebased_output",
+       "--no-source-maps",
++      "--omit-memory-summary",
+       "--platform-binaries=" + rebase_path("$root_out_dir", root_build_dir),
+     ]
+   }
