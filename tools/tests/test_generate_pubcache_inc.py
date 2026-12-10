@@ -138,6 +138,41 @@ def test_vendor_only_leaves_the_recipe_alone(app, monkeypatch, tmp_path):
     assert list(out.rglob('*-pubspec.lock')), 'the lockfile was not shipped'
 
 
+def test_vendor_only_writes_no_packagegroup(app, tmp_path):
+    """A repo with no generated recipes gets no packagegroup either.
+
+    It used to get one anyway, with an empty RDEPENDS and named for the repo,
+    which no recipe in the layer matches.
+    """
+    import subprocess
+    app_dir, out = app
+    repo = tmp_path / 'repo'
+    (repo / 'example' / 'lib').mkdir(parents=True)
+    (repo / 'example' / 'pubspec.yaml').write_text('name: probe\nversion: 1.0.0\n')
+    (repo / 'example' / 'lib' / 'main.dart').write_text('void main() {}\n')
+    for cmd in (['git', 'init', '-q', '-b', 'main'],
+                ['git', 'remote', 'add', 'origin', 'https://example.invalid/o/u.git'],
+                ['git', 'add', '.'],
+                ['git', '-c', 'user.name=t', '-c', 'user.email=t@example.invalid',
+                 'commit', '-q', '-m', 'x']):
+        subprocess.run(cmd, cwd=repo, check=True)
+    groups = tmp_path / 'groups'
+    groups.mkdir()
+
+    create_recipes.create_yocto_recipes(
+        directory=str(repo),
+        license_file=None, license_type='CLOSED', license_md5='',
+        author='x', recipe_folder='third-party', output_path=str(out),
+        package_output_path=str(groups),
+        ignore_list=None, rdepends_list=None, output_path_override_list=None,
+        compiler_requires_network_list=None, src_folder=None, src_files=None,
+        entry_files=None, variables=None, patch_dir=None,
+        pubvendor=True, generate_recipes=False)
+
+    assert list(out.rglob('*-pubcache.inc')), 'the fragment was not vendored'
+    assert not list(groups.iterdir()), 'a packagegroup was written for no recipes'
+
+
 def test_the_recipe_carries_the_branch_s(app, monkeypatch):
     """S follows common.GIT_S, whichever way this branch declares it.
 
