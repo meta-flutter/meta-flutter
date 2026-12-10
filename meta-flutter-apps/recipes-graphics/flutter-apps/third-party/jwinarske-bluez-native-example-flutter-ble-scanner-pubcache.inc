@@ -7,7 +7,7 @@
 # Lockfile: created by the roll; none is shipped
 
 PUB_CACHE_LOCAL ?= "pub_cache"
-PUBSPEC_LOCK_SHA256 = "c37b555acfad081345cecd7f55d34add478fc6b10ebdf3667458670a59ca3f10"
+PUBSPEC_LOCK_SHA256 = "c6f714e48f659558f814349a246cf5947352e50a7d331b9371668c3c7a5c3419"
 
 # Hosted packages
 SRC_URI:append = " https://pub.dev/api/archives/async-2.13.1.tar.gz;name=async;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/async-2.13.1;downloadfilename=pub-cache/async-2.13.1.tar.gz"
@@ -24,6 +24,8 @@ SRC_URI:append = " https://pub.dev/api/archives/collection-1.19.1.tar.gz;name=co
 SRC_URI[collection.sha256sum] = "2f5709ae4d3d59dd8f7cd309b4e023046b57d8a6c82130785d2b0e5868084e76"
 SRC_URI:append = " https://pub.dev/api/archives/crypto-3.0.8.tar.gz;name=crypto;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/crypto-3.0.8;downloadfilename=pub-cache/crypto-3.0.8.tar.gz"
 SRC_URI[crypto.sha256sum] = "e3626ae6270383c9e3a549f34c9e4cd26c09ae6a9adaab2bf4737a00340efdc4"
+SRC_URI:append = " https://pub.dev/api/archives/cupertino_ui-1.1.8.tar.gz;name=cupertino_ui;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/cupertino_ui-1.1.8;downloadfilename=pub-cache/cupertino_ui-1.1.8.tar.gz"
+SRC_URI[cupertino_ui.sha256sum] = "97e193a476a8aae209594f9378dfffe4912ab9a4fe9616a8caacdcb788a8133f"
 SRC_URI:append = " https://pub.dev/api/archives/fake_async-1.3.3.tar.gz;name=fake_async;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/fake_async-1.3.3;downloadfilename=pub-cache/fake_async-1.3.3.tar.gz"
 SRC_URI[fake_async.sha256sum] = "5368f224a74523e8d2e7399ea1638b37aecfca824a3cc4dfdf77bf1fa905ac44"
 SRC_URI:append = " https://pub.dev/api/archives/ffi-2.2.0.tar.gz;name=ffi;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/ffi-2.2.0;downloadfilename=pub-cache/ffi-2.2.0.tar.gz"
@@ -32,6 +34,8 @@ SRC_URI:append = " https://pub.dev/api/archives/flutter_lints-4.0.0.tar.gz;name=
 SRC_URI[flutter_lints.sha256sum] = "3f41d009ba7172d5ff9be5f6e6e6abb4300e263aab8866d2a0842ed2a70f8f0c"
 SRC_URI:append = " https://pub.dev/api/archives/hooks-2.2.0.tar.gz;name=hooks;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/hooks-2.2.0;downloadfilename=pub-cache/hooks-2.2.0.tar.gz"
 SRC_URI[hooks.sha256sum] = "eaac480a35ec0814146c2c48d96aaa829e0e44a7662c88ae84c9edf4bc35651f"
+SRC_URI:append = " https://pub.dev/api/archives/intl-0.20.3.tar.gz;name=intl;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/intl-0.20.3;downloadfilename=pub-cache/intl-0.20.3.tar.gz"
+SRC_URI[intl.sha256sum] = "1ca20c894b1717686a2319b8548763d812bc0aabdac580420a44c5178c57a867"
 SRC_URI:append = " https://pub.dev/api/archives/leak_tracker-11.0.2.tar.gz;name=leak_tracker;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/leak_tracker-11.0.2;downloadfilename=pub-cache/leak_tracker-11.0.2.tar.gz"
 SRC_URI[leak_tracker.sha256sum] = "33e2e26bdd85a0112ec15400c8cbffea70d0f9c3407491f672a2fad47915e2de"
 SRC_URI:append = " https://pub.dev/api/archives/leak_tracker_flutter_testing-3.0.10.tar.gz;name=leak_tracker_flutter_testing;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/leak_tracker_flutter_testing-3.0.10;downloadfilename=pub-cache/leak_tracker_flutter_testing-3.0.10.tar.gz"
@@ -48,6 +52,8 @@ SRC_URI:append = " https://pub.dev/api/archives/matcher-0.12.20.tar.gz;name=matc
 SRC_URI[matcher.sha256sum] = "31bd099b47c10cd1aeb55146a2d46ce0277630ecef3f7dae54ad7873f36696cd"
 SRC_URI:append = " https://pub.dev/api/archives/material_color_utilities-0.13.0.tar.gz;name=material_color_utilities;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/material_color_utilities-0.13.0;downloadfilename=pub-cache/material_color_utilities-0.13.0.tar.gz"
 SRC_URI[material_color_utilities.sha256sum] = "9c337007e82b1889149c82ed242ed1cb24a66044e30979c44912381e9be4c48b"
+SRC_URI:append = " https://pub.dev/api/archives/material_ui-1.13.0.tar.gz;name=material_ui;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/material_ui-1.13.0;downloadfilename=pub-cache/material_ui-1.13.0.tar.gz"
+SRC_URI[material_ui.sha256sum] = "a18af9f26adffed477925df0217e9a34e0ec932c5a67cc5588a7fa1e21e1cad7"
 SRC_URI:append = " https://pub.dev/api/archives/meta-1.19.0.tar.gz;name=meta;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/meta-1.19.0;downloadfilename=pub-cache/meta-1.19.0.tar.gz"
 SRC_URI[meta.sha256sum] = "307249ce4ff29d58a18e97f6345f539382eb9c9c29ecda628900f31de0443dd9"
 SRC_URI:append = " https://pub.dev/api/archives/path-1.9.1.tar.gz;name=path;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/path-1.9.1;downloadfilename=pub-cache/path-1.9.1.tar.gz"
@@ -75,4 +81,4 @@ SRC_URI[vm_service.sha256sum] = "89b11d62e1040ee681af3b4f1c97a803ecbf010c6e8b9c5
 SRC_URI:append = " https://pub.dev/api/archives/yaml-3.1.4.tar.gz;name=yaml;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/yaml-3.1.4;downloadfilename=pub-cache/yaml-3.1.4.tar.gz"
 SRC_URI[yaml.sha256sum] = "f67cdd8e07d3c6329146aaef1ba043542b3134c12489f553ca9a7435d1068aea"
 
-# Skipped (not fetched): bluez_native (path), flutter (sdk), flutter_test (sdk), sky_engine (sdk)
+# Skipped (not fetched): bluez_native (path), flutter (sdk), flutter_localizations (sdk), flutter_test (sdk), sky_engine (sdk)

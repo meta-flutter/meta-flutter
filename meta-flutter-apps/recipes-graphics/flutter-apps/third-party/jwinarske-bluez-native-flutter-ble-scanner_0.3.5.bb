@@ -33,11 +33,9 @@ LIC_FILES_CHKSUM = "\
 # gitsm: native/third_party/sdbus-cpp is a submodule, add_subdirectory'd by the
 # native build hook. From 0.3.4 it is built shared rather than static, and the
 # hook declares it as a second asset, so libsdbus-c++.so.2 installs alongside
-# libbluez_nc.so and is resolved from there by $ORIGIN in the library's
-# RUNPATH. Newer branches also get an ld.so.conf.d fragment from
-# flutter-app-native; this one does not, and does not need one for the
-# sibling link.
-SRCREV = "042ea604aff8a863e2fddcb26f95bb6f70d476f5"
+# libbluez_nc.so and is resolved from there -- by $ORIGIN in the library's
+# RUNPATH, and by the ld.so.conf.d fragment flutter-app-native writes.
+SRCREV = "3655dc75016c41057d5b67e436b2e4eb15fe91da"
 SRC_URI = "gitsm://github.com/jwinarske/bluez_native.git;branch=main;protocol=https"
 
 # The vendored sdbus-c++ needs an sd-bus implementation at configure time.
@@ -80,21 +78,26 @@ PUBSPEC_APP_DIR = "${S}/${FLUTTER_APPLICATION_PATH}"
 PUBSPEC_LOCK_FILE = "${PUBVENDOR_NAME}-pubspec.lock"
 
 # Both bundled libraries are private to this app, and shlib tracking has to be
-# told so. Neither is something this package offers to others:
-# libbluez_nc.so is an app asset the engine dlopens by bare name, and
-# libsdbus-c++.so.2 is resolved beside it by $ORIGIN in RUNPATH, not by a
-# package dependency. Without this, a recipe elsewhere needing
-# libsdbus-c++.so.2 could pick up a dependency on this app package.
+# told so.
 #
-# On master this line was also a fix: that branch's flutter-app-native
-# installs the native assets twice, inside the Flutter bundle and again on
-# the linker search path, so one soname registered as two shlib providers
-# and do_package failed with "Multiple shlib providers for
-# libsdbus-c++.so.2". This branch's class still copies from
-# build/native_assets/linux, a path the flutter tool stopped writing, so
-# the second copy does not happen here and the failure does not either --
-# see #870. The line is still the accurate statement, and it keeps the
-# recipe the same across branches for when that block is fixed.
+# flutter-app-native installs the native assets twice: once inside the Flutter
+# bundle, at data/flutter_assets/native_assets/linux, because flutter-app.inc
+# copies the whole bundle, and once at lib/native_assets, which is the copy the
+# class puts on the linker search path through ld.so.conf.d. Two directories,
+# one soname, so each library registers as two shlib providers -- and when
+# libbluez_nc.so's NEEDED libsdbus-c++.so.2 is resolved, both match and
+# do_package fails with "Multiple shlib providers".
+#
+# libbluez_nc.so has always been installed twice as well. It never tripped this
+# because it is dlopened by bare name rather than linked, so nothing resolves a
+# NEEDED against it. 0.3.4 is the first version to bundle a library that is
+# both duplicated and actually linked.
+#
+# PRIVATE_LIBS is the right answer rather than a workaround: neither library is
+# something this package offers to others. libbluez_nc.so is an app asset the
+# engine dlopens, and libsdbus-c++.so.2 is resolved beside it by $ORIGIN and by
+# the ld.so.conf.d fragment, not by a package dependency. Any native-assets app
+# that bundles a versioned library will need the same.
 PRIVATE_LIBS:${PN} = "libbluez_nc.so libsdbus-c++.so.2"
 
 # bluez_nc talks to BlueZ over D-Bus; the daemon must be on the image.
