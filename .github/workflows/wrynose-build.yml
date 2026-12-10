@@ -512,6 +512,107 @@ jobs:
             exit 1
           fi
 
+      # An app whose only plugin is an FFI plugin: listed, but with no
+      # registrant, which the registrant checks (#908) have to accept.
+      - name: Build ffi-plugin-test
+        # One machine: nothing it checks depends on the target.
+        if: ${{ !cancelled() && steps.base.outcome == 'success' && matrix.machine == 'qemuarm64' }}
+        shell: bash
+        working-directory: ../wrynose-linux-dummy
+        run: |
+          . ./openembedded-core/oe-init-build-env
+          bitbake ffi-plugin-test
+
+      # jit_release: an engine mode no other step builds, and an app kernel the
+      # layer compiles itself, since flutter_tools no longer does (#1245). Its
+      # own build dir, so the engine PACKAGECONFIG change does not re-sign every
+      # app in build/. DL_DIR and SSTATE_DIR are shared as for build-musl. The
+      # packages are uploaded so the kernels can be run on a board.
+      #
+      # hello_world for the kernel; bluez_native for native assets, whose
+      # libraries flutter-app-native installs for jit_release too.
+      - name: Build jit_release apps
+        id: jit
+        # One machine: arm64, what the boards to run it on are.
+        if: ${{ !cancelled() && steps.base.outcome == 'success' && matrix.machine == 'qemuarm64' }}
+        shell: bash
+        working-directory: ../wrynose-linux-dummy
+        run: |
+          apps="flutter-sdk-examples-hello-world jwinarske-bluez-native-flutter-ble-scanner"
+          native_app=jwinarske-bluez-native-flutter-ble-scanner
+          rm -rf build-jit
+          mkdir -p build-jit/conf
+          cp build/conf/bblayers.conf build/conf/local.conf build-jit/conf/
+          {
+            echo 'PACKAGECONFIG:remove:pn-flutter-engine = "release"'
+            echo 'PACKAGECONFIG:append:pn-flutter-engine = " jit_release"'
+            for app in $apps; do
+              echo "FLUTTER_APP_RUNTIME_MODES:pn-$app = \"jit_release\""
+            done
+            echo "RM_WORK_EXCLUDE += \"$apps\""
+          } >> build-jit/conf/local.conf
+          . ./openembedded-core/oe-init-build-env build-jit > /dev/null
+          bitbake $apps
+
+          # Checked in the packages, not image/: a recipe restored from sstate
+          # has no image directory. Listings go to a variable first, as a
+          # grep -q that exits early fails the pipe under pipefail.
+          ipk_data() {
+            local ipk
+            ipk=$(find tmp/deploy/ipk -name "$1_*.ipk" | head -n1)
+            if [ -z "$ipk" ]; then
+              echo "::error::no package for $1 in tmp/deploy/ipk" >&2
+              return 1
+            fi
+            ar p "$ipk" data.tar.zst | zstd -dc
+          }
+
+          for app in $apps; do
+            list=$(ipk_data $app | tar tv)
+            if ! awk '$3 > 0 && $NF ~ /\/jit_release\/data\/flutter_assets\/kernel_blob\.bin$/' <<< "$list" | grep -q .; then
+              echo "::error::$app has no jit_release kernel_blob.bin, or an empty one"
+              exit 1
+            fi
+            if grep -q '/jit_release/lib/libapp\.so$' <<< "$list"; then
+              echo "::error::$app installed a libapp.so for jit_release"
+              exit 1
+            fi
+            grep 'jit_release/data/flutter_assets/kernel_blob\.bin$' <<< "$list"
+          done
+
+          list=$(ipk_data $native_app | tar tv)
+          if ! grep -qE '/jit_release/lib/native_assets/[^/]+\.so$' <<< "$list"; then
+            echo "::error::$native_app installed no native assets for jit_release"
+            exit 1
+          fi
+          conf=$(ipk_data $native_app | tar xO ./etc/ld.so.conf.d/flutter-$native_app.conf)
+          if ! grep -q '/jit_release/lib/native_assets$' <<< "$conf"; then
+            echo "::error::$native_app has no ld.so.conf.d entry for jit_release"
+            exit 1
+          fi
+          grep -E '/jit_release/lib/native_assets/' <<< "$list"
+
+          # upload-artifact takes no '..' in a path, so hand it an absolute one.
+          out=$(realpath ..)/jit-release-artifact
+          rm -rf "$out"
+          mkdir -p "$out"
+          for app in $apps; do
+            find tmp/deploy -name "$app[-_]*" -type f -exec cp {} "$out"/ \;
+          done
+          find tmp/deploy \( -name 'flutter-engine_*' -o -name 'flutter-engine-jit-release[-_]*' \) \
+            -type f -exec cp {} "$out"/ \;
+          ls -l "$out"
+          echo "dir=$out" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the jit_release packages
+        if: ${{ !cancelled() && steps.jit.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: jit-release-qemuarm64
+          path: ${{ steps.jit.outputs.dir }}
+          if-no-files-found: error
+          retention-days: 14
+
       # Only reached when every step above succeeded; a failed or cancelled run
       # leaves the marker behind for the next one to act on.
       - name: Mark the build complete

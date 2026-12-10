@@ -19,6 +19,18 @@ Supported SRC_URI options are:
 
 - destsuffix
     The location where CIPD gets extracted to.
+
+- downloadfilename
+    The name of the package file in DL_DIR/cipd, in place of one derived
+    from the package and version.
+
+- unpack
+    "0" copies the package file into destsuffix as is, for a later
+    "cipd pkg-deploy", rather than unzipping it.
+
+CIPD_CLIENT, if set, is the cipd client binary to fetch with, in place of
+depot_tools' cipd wrapper on PATH. depot-tools-native fetches its own
+payload this way, before any depot_tools is staged.
 """
 
 import os
@@ -29,7 +41,6 @@ from   bb.fetch2 import FetchError
 from   bb.fetch2 import UnpackError
 from   bb.fetch2 import logger
 from   bb.fetch2 import runfetchcmd
-from   bb.fetch2 import subprocess_setup
 
 class CIPD(FetchMethod):
     """Class to fetch cipd packages using depot_tools 'cipd'"""
@@ -49,7 +60,8 @@ class CIPD(FetchMethod):
         ud.dlpath = os.path.join(d.getVar("DL_DIR"),"cipd")
         cipd_package = ud.url.split(";")[0].replace("cipd://", "")
         filename = cipd_package + "_" + version + ".zip"
-        ud.localfile = filename.replace(":", "").replace("/", "_")
+        ud.localfile = ud.parm.get("downloadfilename",
+                                   filename.replace(":", "").replace("/", "_"))
 
     def localpath(self, ud, d):
         """Return the local filename of a cip url"""
@@ -66,6 +78,25 @@ class CIPD(FetchMethod):
         bb.utils.mkdirhier(ud.dlpath)
         os.chdir(ud.dlpath)
 
+        client = d.getVar("CIPD_CLIENT")
+        if client:
+            # The client arrives through the wget fetcher, which does not
+            # keep the mode, so run a copy rather than chmod a DL_DIR file.
+            exe = os.path.join(d.getVar("WORKDIR"), "cipd-client")
+            if not os.access(exe, os.X_OK):
+                bb.utils.mkdirhier(os.path.dirname(exe))
+                bb.utils.copyfile(client, exe)
+                os.chmod(exe, 0o755)
+            ud.basecmd = "export XDG_CONFIG_HOME=%s; %s pkg-fetch %s -version %s -out %s" % (
+                d.getVar("DEPOT_TOOLS_XDG_CONFIG_HOME") or d.getVar("WORKDIR"),
+                exe,
+                ud.url.split(";")[0].replace("cipd://", ""),
+                ud.parm["version"],
+                ud.localpath)
+            logger.debug2("Fetching %s using command '%s'" % (ud.url, ud.basecmd))
+            runfetchcmd(ud.basecmd, d, False, workdir=None)
+            return self._check(ud, uri)
+
         ud.basecmd = "export PATH=\"%s:${PATH}\"; \
             export XDG_CONFIG_HOME=%s; \
             export DEPOT_TOOLS_UPDATE=0; \
@@ -80,7 +111,9 @@ class CIPD(FetchMethod):
 
         logger.debug2("Fetching %s using command '%s'" % (ud.url, ud.basecmd))
         runfetchcmd(ud.basecmd, d, False, workdir=None)
+        return self._check(ud, uri)
 
+    def _check(self, ud, uri):
         if not os.path.exists(ud.localpath):
             raise FetchError("The fetch command returned success for url %s but %s doesn't exist?!" % (uri, ud.localpath), uri)
 
@@ -95,11 +128,15 @@ class CIPD(FetchMethod):
         dest_dir = os.path.join(workdir, ud.destsuffix)
         bb.utils.mkdirhier(dest_dir)
 
+        if ud.parm.get("unpack", "1") == "0":
+            bb.utils.copyfile(ud.localpath, os.path.join(dest_dir, ud.localfile))
+            return
+
         cmd = 'unzip -o %s -d %s' % (ud.localpath, dest_dir)
         logger.debug2("Unpacking CIPD package %s to %s" % (ud.localpath, dest_dir))
         logger.debug2("%s" % (cmd))
         try:
-            subprocess.check_output(cmd, preexec_fn=subprocess_setup, shell=True, cwd=dest_dir, 
+            subprocess.check_output(cmd, shell=True, cwd=dest_dir,
                                     stderr=subprocess.STDOUT, universal_newlines=True)
         except subprocess.CalledProcessError as e:
             raise UnpackError("Unpack command %s failed with return value %s\n%s" % (cmd, e.returncode, e.stdout), ud.url)

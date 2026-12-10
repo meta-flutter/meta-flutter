@@ -1,5 +1,33 @@
 # Changelog
 
+December 9, 2026
+1. port master #1302 through #1327, less #1304 and the 3.50.2 roll
+   - #1304 is the new bitbake layer format. bitbake 2.18 does not read
+     it, so wrynose keeps the layer at the repo root
+   - dart-sdk takes master's dart_gn_env over this branch's two inline
+     copies of the sysroot export. Same patch, same keying
+   - the roll lockfile report lands in tools/ and the README only.
+     roll.yml lives on master
+   - the jit_release native assets check builds bluez_native, not
+     flatpak_dart, which this workflow no longer builds
+   - #1326 and #1327 are for bitbake 2.20's Landlock sandbox. 2.18 has
+     none, so here they only take do_configure and do_compile off the
+     network and fetch depot_tools' CIPD payload in do_fetch
+
+December 3, 2026
+1. gn, cipd, common: the subprocess_setup preexec_fn is gone
+   - bitbake f15f5ca8a3b9 removed subprocess_setup.  The whole body was
+     one signal.signal(SIGPIPE, SIG_DFL) call, redundant since Popen's
+     restore_signals default arrived in Python 3.2
+   - lib/gn.py and lib/cipd.py imported it at module level, so master did
+     not parse at all against current bitbake and neither fetcher class
+     would load
+   - master-build only runs on pull requests, so nothing exercised it
+     between #1285 merging on November 25 and the bitbake commit landing
+     the next day
+   - every release branch bitbake still defines subprocess_setup, 2.18
+     through 1.46, so the change parses on all five branches
+
 November 23, 2026
 1. README: port the three sections master carries
    - gesture responsiveness on custom touch controllers, the LICENSE

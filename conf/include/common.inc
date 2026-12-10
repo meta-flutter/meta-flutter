@@ -33,6 +33,9 @@ FLUTTER_APPLICATION_INSTALL_PREFIX ??= "${datadir}/flutter"
 FLUTTER_APPLICATION_INSTALL_SUFFIX ??= "${PUBSPEC_APPNAME}"
 FLUTTER_INSTALL_DIR = "${FLUTTER_APPLICATION_INSTALL_PREFIX}/${FLUTTER_APPLICATION_INSTALL_SUFFIX}"
 
+# Where build_app keeps each runtime mode's output for do_install.
+FLUTTER_APP_MODES_DIR = "${WORKDIR}/flutter-app-modes"
+
 # ??=: pub-cache.bbclass points PUB_CACHE under UNPACKDIR, and a hard
 # assignment here beats it whatever order the recipe inherits in.
 PUB_CACHE ??= "${WORKDIR}/pub_cache"
@@ -200,6 +203,66 @@ def get_pub_cache_archive_name(d, app_root):
         f.write(pub_cache_archive)
 
     return pub_cache_archive
+
+def flutter_registered_plugins(plugins_json, platform='linux'):
+    """
+    Returns the plugins listed for platform that need a plugin registrant
+    """
+    import json
+    import re
+
+    if not os.path.isfile(plugins_json):
+        return []
+    with open(plugins_json, 'r') as f:
+        plugins = json.load(f).get('plugins', {}).get(platform, [])
+
+    # flutter build writes dart_plugin_registrant.dart only when a plugin
+    # has a dartPluginClass, on any platform, and deletes it otherwise. A
+    # plugin made with `flutter create --template=plugin_ffi` has none, as
+    # it is loaded through dart:ffi, but it is still listed. Counting every
+    # listed plugin would fail an app whose plugins are all like that.
+    #
+    # The pubspec is searched for the key rather than parsed, so no YAML
+    # parser is needed on the build host. A plugin whose pubspec cannot be
+    # read is counted, which keeps the check as strict as it was.
+    dart_class = re.compile(r'^[^#\n]*\bdartPluginClass\s*:', re.MULTILINE)
+    registered = []
+    for p in plugins:
+        try:
+            with open(os.path.join(p['path'], 'pubspec.yaml'), 'r') as f:
+                if not dart_class.search(f.read()):
+                    continue
+        except (KeyError, OSError, UnicodeDecodeError):
+            pass
+        registered.append(p['name'])
+    return registered
+
+def flutter_rooted_package_config(src, dst, root, scheme):
+    """
+    Writes src to dst with every package root under root renamed to
+    scheme:///<path relative to root>
+    """
+    import json
+    import pathlib
+    import urllib.parse
+
+    with open(src, 'r') as f:
+        config = json.load(f)
+
+    # rootUri is absolute or relative to the config file.
+    base = pathlib.Path(os.path.abspath(src)).as_uri()
+    for p in config.get('packages', []):
+        uri = urllib.parse.urlparse(urllib.parse.urljoin(base, p['rootUri']))
+        if uri.scheme != 'file':
+            continue
+        rel = os.path.relpath(urllib.parse.unquote(uri.path), root)
+        if rel == '..' or rel.startswith('../'):
+            continue
+        rel = '' if rel == '.' else urllib.parse.quote(rel) + '/'
+        p['rootUri'] = f'{scheme}:///{rel}'
+
+    with open(dst, 'w') as f:
+        json.dump(config, f, indent=2)
 
 def get_archive_pub_cache_environment(d, pub_cache, flutter_sdk):
     """
@@ -402,7 +465,6 @@ python do_restore_pub_cache() {
     import multiprocessing
     import shutil
     import subprocess
-    from   bb.fetch2 import subprocess_setup
     from   bb.fetch2 import UnpackError
 
     app_root = os.path.join(d.getVar("S"), d.getVar("FLUTTER_APPLICATION_PATH"))
@@ -426,7 +488,7 @@ python do_restore_pub_cache() {
     path = d.getVar('PATH')
     if path: cmd = f'PATH=\"{path}\" {cmd}'
     bb.note(f'Running [{cmd}] in {unpackdir}')
-    ret = subprocess.call(cmd, preexec_fn=subprocess_setup, shell=True, cwd=unpackdir)
+    ret = subprocess.call(cmd, shell=True, cwd=unpackdir)
 
     if ret != 0:
         raise UnpackError(f'Unpack command {cmd} failed with return value {ret}', localpath)
@@ -443,7 +505,7 @@ python do_restore_pub_cache() {
         f'mv .project/pubspec.lock {pub_root}/ | true; ' \
         'rm -rf .project'
     bb.note(f'Running [{cmd}] in {unpackdir}')
-    ret = subprocess.call(cmd, preexec_fn=subprocess_setup, shell=True, cwd=unpackdir)
+    ret = subprocess.call(cmd, shell=True, cwd=unpackdir)
 
     if ret != 0:
         raise UnpackError(f'Restore .dart_tool command {cmd} failed with return value {ret}', localpath)
@@ -594,16 +656,20 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
             # network, so nothing puts the resolution back. Rebuild path only.
             run_command(d, 'flutter pub get --offline', source_root, env)
 
-        if runtime_mode == 'jit_release':
-            cmd = (f'flutter build {flutter_build_args} --local-engine -v')
-            run_command(cmd, source_root, env)
-        else:
-            cmd = f'flutter build {flutter_build_args} -v'
-            run_command(d, cmd, source_root, env)
+        cmd = f'flutter build {flutter_build_args} -v'
+        run_command(d, cmd, source_root, env)
 
         bb.note(f'[{runtime_mode}] flutter build {flutter_build_args}: Completed')
 
-        if runtime_mode == 'release' or runtime_mode == 'profile':
+        # jit_release gets its kernel here too. flutter_tools has no JIT
+        # release kernel: build bundle --jit-release copies assets and
+        # compiles nothing, and buildModeOptions() throws on the mode. The
+        # bundle built above is a debug one, so its kernel_blob.bin carries
+        # asserts and the non-product platform.
+        #
+        # debug is rebuilt too. flutter_tools' kernel names every library by
+        # file URI, so TMPDIR lands in kernel_blob.bin. See #1246.
+        if runtime_mode in ('debug', 'release', 'profile', 'jit_release'):
 
             bb.note(f'kernel_snapshot_{runtime_mode}: Starting')
 
@@ -612,6 +678,18 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
             if runtime_mode == 'release':
                 flutter_app_sdk_root = f'{flutter_sdk}/bin/cache/artifacts/engine/common/flutter_patched_sdk_product/'
                 flutter_app_vm_product = "true"
+            if runtime_mode == 'jit_release':
+                # A JIT kernel is not linked with the platform; the VM brings
+                # its own, built product for this mode. Compile against that
+                # one where flutter-engine installed it.
+                flutter_app_sdk_root = f'{staging_dir_target}{datadir}/flutter/{flutter_sdk_version}/jit_release/sdk/flutter_patched_sdk/'
+                if not os.path.isfile(f'{flutter_app_sdk_root}platform_strong.dill'):
+                    flutter_app_sdk_root = f'{flutter_sdk}/bin/cache/artifacts/engine/common/flutter_patched_sdk_product/'
+                flutter_app_vm_product = "true"
+
+            flutter_app_compile_flags = '--aot --tfa --target-os linux'
+            if runtime_mode in ('debug', 'jit_release'):
+                flutter_app_compile_flags = '--no-link-platform'
 
             flutter_app_profile_flags = ''
             flutter_app_vm_profile = 'false'
@@ -624,7 +702,7 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
             bb.note(f'{dill_path}')
             flutter_app_output_dill = dill_path[0]
             if runtime_mode == 'debug':
-                flutter_app_debug_flags = '--enable-asserts'
+                flutter_app_debug_flags = '--enable-asserts --track-widget-creation'
 
             flutter_source_file = ''
             flutter_source_package = ''
@@ -635,12 +713,13 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
 
             # An app with no plugins gets neither .flutter-plugins-dependencies
             # nor a generated registrant, so an absent registrant is an ordinary
-            # state and leaving the flags below empty is right. An app that has
-            # plugins for this platform and no registrant is not: the snapshot
-            # is built without registration and the image ships with those
-            # plugins inert -- no error, no missing file, just an app whose
-            # plugins do nothing. Nothing downstream reads it either, so the
-            # only place it shows is the artifact.
+            # state and leaving the flags below empty is right. The same holds
+            # for an app with only FFI plugins (see flutter_registered_plugins).
+            # An app that has plugins to register and no registrant is not: the
+            # snapshot is built without registration and the image ships with
+            # those plugins inert -- no error, no missing file, just an app
+            # whose plugins do nothing. Nothing downstream reads it either, so
+            # the only place it shows is the artifact.
             #
             # Both files are written by `flutter build`, which has already run
             # by the time this code executes, so reaching here with a plugin
@@ -649,20 +728,29 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
             # than skipping both.
             plugins_json = f'{flutter_app_dir}/.flutter-plugins-dependencies'
             have_registrant = os.path.isfile(dart_plugin_registrant_file)
-            linux_plugins = []
-            if os.path.isfile(plugins_json):
-                with open(plugins_json, 'r') as f:
-                    linux_plugins = [p['name'] for p in
-                                     json.load(f).get('plugins', {}).get('linux', [])]
+            linux_plugins = flutter_registered_plugins(plugins_json)
 
             if not have_registrant and linux_plugins:
                 bb.fatal(
                     f'{pubspec_appname}: .flutter-plugins-dependencies lists '
-                    f'Linux plugins ({", ".join(linux_plugins)}) but no '
-                    f'registrant was generated at '
+                    f'Linux plugins to register ({", ".join(linux_plugins)}) '
+                    f'but no registrant was generated at '
                     f'{dart_plugin_registrant_file}.\n'
                     f'Building the snapshot without it would ship an image '
                     f'whose plugins are never registered.')
+
+            # A JIT kernel keeps the file URI of every library, and so does
+            # a profile AOT image: non-product keeps script URIs, and
+            # --track-widget-creation records source locations. Name the
+            # packages through the scheme below too, from a root that holds
+            # them all. release is product and needs none of it.
+            filesystem_scheme = 'org-dartlang-root'
+            filesystem_root = flutter_app_dir
+            rooted = runtime_mode in ('debug', 'profile', 'jit_release')
+            if rooted:
+                filesystem_root = d.getVar('WORKDIR')
+                flutter_filesystem = f'--filesystem-root {filesystem_root}' \
+                    f' --filesystem-scheme {filesystem_scheme}'
 
             if os.path.isfile(dart_plugin_registrant_file):
                 # The registrant is the one library with no package: URI, so it
@@ -674,11 +762,10 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
                 # canonicalizes it back to an absolute file URI. Only a scheme
                 # with no absolute form does, so declare the app as a filesystem
                 # root and name the registrant against it. See #819.
-                registrant_scheme = 'org-dartlang-root'
-                registrant_uri = f'{registrant_scheme}:///' \
-                    f'{os.path.relpath(dart_plugin_registrant_file, flutter_app_dir)}'
-                flutter_filesystem = f'--filesystem-root {flutter_app_dir}' \
-                    f' --filesystem-scheme {registrant_scheme}'
+                registrant_uri = f'{filesystem_scheme}:///' \
+                    f'{os.path.relpath(dart_plugin_registrant_file, filesystem_root)}'
+                flutter_filesystem = f'--filesystem-root {filesystem_root}' \
+                    f' --filesystem-scheme {filesystem_scheme}'
                 flutter_source_file = f'--source {registrant_uri}'
                 flutter_source_package = '--source package:flutter/src/dart_plugin_registrant.dart'
                 flutter_source_defines = f'-Dflutter.dart_plugin_registrant={registrant_uri}'
@@ -716,6 +803,12 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
                     workspace_ref_json_content = json.load(f)
                     package_config_json = f'{os.path.dirname(workspace_ref_json)}/{workspace_ref_json_content["workspaceRoot"]}/.dart_tool/package_config.json'
 
+            if rooted:
+                rooted_config = f'{flutter_app_dir}/.dart_tool/package_config_{runtime_mode}.json'
+                flutter_rooted_package_config(package_config_json, rooted_config,
+                                              filesystem_root, filesystem_scheme)
+                package_config_json = rooted_config
+
             if not new_build_scheme:
                 dart_runtime = f'{flutter_sdk}/bin/cache/dart-sdk/bin/dart'
                 frontend_snapshot = f'{flutter_sdk}/bin/cache/artifacts/engine/linux-{clang_build_arch(d)}/frontend_server.dart.snapshot'
@@ -736,9 +829,7 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
                 {app_aot_extra} \
                 {flutter_app_debug_flags} \
                 {flutter_app_profile_flags} \
-                --aot \
-                --tfa \
-                --target-os linux \
+                {flutter_app_compile_flags} \
                 {flutter_filesystem} \
                 --packages {package_config_json} \
                 --output-dill {flutter_app_output_dill} \
@@ -753,6 +844,14 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
             run_command(d, cmd, source_root, env)
 
             bb.note(f'kernel_snapshot_{runtime_mode}: Complete')
+
+        if runtime_mode in ('debug', 'jit_release'):
+            # The debug and jit_release engines run kernel, so this dill is
+            # the app.
+            shutil.copyfile(flutter_app_output_dill,
+                            os.path.join(source_root, 'build', 'flutter_assets', 'kernel_blob.bin'))
+
+        if runtime_mode == 'release' or runtime_mode == 'profile':
 
             # remove kernel_blob.bin to save space
             try:
@@ -785,3 +884,11 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
                 {app_gen_snapshot_flags} \
                 {flutter_app_output_dill}'
             run_command(d, cmd, source_root, env)
+
+        # The next mode's flutter clean deletes this mode's output.
+        mode_dir = os.path.join(d.getVar('FLUTTER_APP_MODES_DIR'), runtime_mode)
+        shutil.rmtree(mode_dir, ignore_errors=True)
+        shutil.copytree(os.path.join(source_root, 'build', 'flutter_assets'),
+                        os.path.join(mode_dir, 'flutter_assets'))
+        if runtime_mode == 'release' or runtime_mode == 'profile':
+            shutil.copy(os.path.join(source_root, 'libapp.so'), mode_dir)

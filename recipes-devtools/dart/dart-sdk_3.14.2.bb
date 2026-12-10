@@ -32,6 +32,7 @@ SRC_URI = " \
     gn://github.com/dart-lang/sdk.git;gn_name=sdk \
     file://gcc_toolchain.gni.in \
     file://0001-build-config-target-sysroot-for-the-target-half-only.patch;patchdir=${S}/sdk \
+    file://0002-ddc-omit-the-dart2js-memory-summary.patch;patchdir=${S}/sdk \
 "
 
 require conf/include/flutter-clang-toolchain.inc
@@ -117,6 +118,29 @@ GN_ARGS:append:x86-64 = " -a ${DART_GN_ARCH}"
 GN_ARGS:append:riscv32 = " -a ${DART_GN_ARCH}"
 GN_ARGS:append:riscv64 = " -a ${DART_GN_ARCH}"
 
+# gn.py reads DART_USE_SYSROOT as an arch-keyed map, "<arch>=<path>", and
+# drops anything else. It used to carry TARGET_SYSROOT, which OE does not
+# define, so the build took Dart's bundled sysroot. See #1283.
+#
+# Cross builds only. With host and target on one cpu, do_deploy hands the
+# mode-root gen_snapshot to dart-sdk-tools to run on the build machine, and
+# against this release's glibc it would not. Those builds, native and
+# nativesdk included, keep the bundled sysroot.
+#
+# One gn arg cannot cover both halves of a cross build; the sysroot.gni
+# patch keeps the target sysroot off the host half.
+#
+# No DART_USE_TOOLCHAIN. gn.py turns it into <cpu>_toolchain_prefix, which
+# only the is_clang = false suites in build/toolchain/linux/BUILD.gn read,
+# and GN_ARGS passes --clang. The bare path it used to carry matched no
+# key besides, so it never set anything.
+dart_gn_env() {
+    gn_arch="${DART_GN_ARCH}"
+    if [ -n "$gn_arch" ] && [ "${gn_arch%%_*}" != "${GN_HOST_ARCH}" ]; then
+        export DART_USE_SYSROOT="${DART_GN_ARCH}=${STAGING_DIR_TARGET}"
+    fi
+}
+
 OUT_DIR = "${S}/sdk/out"
 
 do_configure() {
@@ -130,30 +154,7 @@ do_configure() {
     # we only build one mode type
     rm -rf "${OUT_DIR}" || true
 
-    # gn.py reads this as an arch-keyed map, "<arch>=<path>", and drops
-    # anything that does not parse as one. TARGET_SYSROOT is not a variable
-    # this release defines, so what went out before was empty, gn.py decided
-    # no sysroot had been given, and the build took Dart's own bundled one.
-    # Skip it on a machine with no DART_GN_ARCH rather than send a bare "=".
-    # Cross only. One gn arg cannot cover both halves of a cross build, so
-    # the sysroot.gni patch is what keeps this off the host toolchain. A
-    # native build has one toolchain for both halves, nothing for the patch
-    # to separate, so the sysroot reaches the tools gn runs during the build
-    # and gen_snapshot links against a glibc ld.so will not hand it:
-    #
-    #   gen_snapshot: /lib/x86_64-linux-gnu/libm.so.6: version `GLIBC_2.43'
-    #     not found
-    #
-    # x64 gives nothing up by sitting out. 3.14.0 leaves it on
-    # //buildtools/sysroot/linux, a glibc 2.18 floor, under every branch
-    # here, and the jammy 2.34 floor this is about lands on the other cpus.
-    if [ -n "${DART_GN_ARCH}" ] && \
-       [ "${DART_GN_ARCH}" != "${GN_HOST_ARCH}_${GN_HOST_ARCH}" ]; then
-        export DART_USE_SYSROOT="${DART_GN_ARCH}=${STAGING_DIR_TARGET}"
-    fi
-    # Inert, and left that way for now: gn.py keys this one by plain cpu
-    # name, and the clang toolchains it picks ignore the prefix regardless.
-    export DART_USE_TOOLCHAIN="${STAGING_DIR_NATIVE}/usr/bin"
+    dart_gn_env
 
     #
     # additional flags that may be useful:
@@ -172,13 +173,7 @@ do_compile() {
 
     cd ${S}/sdk
 
-    # Keyed, cross only and guarded as in do_configure, since ninja re-runs
-    # gn when the args change.
-    if [ -n "${DART_GN_ARCH}" ] && \
-       [ "${DART_GN_ARCH}" != "${GN_HOST_ARCH}_${GN_HOST_ARCH}" ]; then
-        export DART_USE_SYSROOT="${DART_GN_ARCH}=${STAGING_DIR_TARGET}"
-    fi
-    export DART_USE_TOOLCHAIN="${STAGING_DIR_NATIVE}/usr/bin"
+    dart_gn_env
 
     BUILD_DIR="${OUT_DIR}/$(ls ${OUT_DIR})"
 

@@ -274,10 +274,17 @@ def resolve_check(app_dir, recipe_name, timeout=300):
 
     if shutil.which('flutter') is None:
         return None
+    # Plain pub get rewrites a stale lockfile, or writes one where none is
+    # shipped. Put it back: lockfile_check() and generate_pubcache_inc() run
+    # after this and ask what the project ships, not what this resolve made.
+    # --no-example: pub otherwise resolves example/ too and rewrites its
+    # lockfile, which is outside what is put back. example/ gets its own turn.
     try:
-        r = subprocess.run(['flutter', '--suppress-analytics', 'pub', 'get'],
-                           cwd=app_dir, capture_output=True, text=True,
-                           timeout=timeout)
+        with _lockfile_preserved(app_dir):
+            r = subprocess.run(['flutter', '--suppress-analytics', 'pub', 'get',
+                                '--no-example'],
+                               cwd=app_dir, capture_output=True, text=True,
+                               timeout=timeout)
     except (subprocess.TimeoutExpired, OSError) as e:
         print(f'NOTE: {recipe_name}: could not resolve ({e}); not treating that '
               f'as incompatible')
@@ -297,6 +304,80 @@ def resolve_check(app_dir, recipe_name, timeout=300):
     print(f'NOTE: {recipe_name}: pub get failed but said nothing about solving; '
           f'not treating that as incompatible\n{r.stderr.strip()[:300]}')
     return None
+
+
+class _lockfile_preserved:
+    """Restore the pub root's pubspec.lock on exit, or remove one pub wrote."""
+
+    def __init__(self, app_dir):
+        root = workspace_root_for(app_dir) or app_dir
+        self.lock = os.path.join(root, 'pubspec.lock')
+
+    def __enter__(self):
+        self.saved = None
+        if os.path.exists(self.lock):
+            with open(self.lock, 'rb') as f:
+                self.saved = f.read()
+        return self
+
+    def __exit__(self, *exc):
+        if self.saved is not None:
+            with open(self.lock, 'wb') as f:
+                f.write(self.saved)
+        elif os.path.exists(self.lock):
+            os.remove(self.lock)
+        return False
+
+
+def lockfile_check(app_dir, recipe_name, timeout=300):
+    """Does the lockfile this app ships still hold against the pinned SDK?
+
+    An SDK roll moves the versions the SDK pins -- flutter_test pins test_api
+    exactly -- so a lockfile resolved under the previous SDK can fail
+    `pub get --enforce-lockfile` under the new one, and that is what
+    do_archive_pub_cache runs. resolve_check() cannot see it: plain pub get
+    rewrites the lockfile and succeeds. See #1288.
+
+    Returns pub's reason when the shipped lockfile does not hold, and None
+    otherwise: no lockfile (the build resolves one), no flutter, or a failure
+    that is not about the lockfile. Not a reason to skip the app -- the fix is
+    upstream, or "pubvendor" -- so the caller reports it and generates anyway.
+    """
+    import shutil
+    import subprocess
+
+    root = workspace_root_for(app_dir) or app_dir
+    if not os.path.exists(os.path.join(root, 'pubspec.lock')):
+        return None
+    if shutil.which('flutter') is None:
+        return None
+    try:
+        with _lockfile_preserved(app_dir):
+            r = subprocess.run(['flutter', '--suppress-analytics', 'pub', 'get',
+                                '--enforce-lockfile', '--no-example'],
+                               cwd=app_dir, capture_output=True, text=True,
+                               timeout=timeout)
+    except (subprocess.TimeoutExpired, OSError) as e:
+        print(f'NOTE: {recipe_name}: could not check its lockfile ({e})')
+        return None
+    if r.returncode == 0:
+        return None
+
+    out = f'{r.stdout}\n{r.stderr}'
+    if any(m in out.lower() for m in _CANNOT_TELL):
+        print(f'NOTE: {recipe_name}: lockfile check failed for a reason that is '
+              f'not the lockfile')
+        return None
+    # pub marks what the lockfile would have to change: + added, > upgraded,
+    # < downgraded, - removed. Those lines are the diagnosis; drop the
+    # "(x available)" noise. ! is a path override and changes nothing.
+    import re
+    changes = [re.sub(r'\s*\(\S+ available\)$', '', l.strip())
+               for l in r.stdout.splitlines() if re.match(r'[+<>-] \S', l)]
+    if changes:
+        return 'would change ' + ', '.join(changes)
+    first = next((l.strip() for l in r.stderr.splitlines() if l.strip()), '')
+    return first or f'pub get --enforce-lockfile exited {r.returncode}'
 
 
 def workspace_root_for(app_dir):
@@ -727,6 +808,7 @@ def create_yocto_recipes(directory,
     # disappearing from the layer with no trace is the thing to avoid. See #850.
     pinned_flutter, pinned_dart = sdk_constraint.pinned_versions()
     incompatible = []
+    stale_locks = []
 
     # sorted: iglob returns directory order, which is the filesystem's and not
     # stable between machines or after a re-clone. Recipe content does not
@@ -794,6 +876,15 @@ def create_yocto_recipes(directory,
             print(f'Ignoring: {flutter_application_path}')
             continue
 
+        if resolve_all and not pubvendor:
+            # Here rather than beside resolve_check(): only what gets a recipe
+            # is worth reporting. A vendored app needs no report either --
+            # generate_pubcache_inc() replaces a lockfile that does not hold.
+            stale = lockfile_check(os.path.dirname(filename),
+                                   os.path.relpath(filename, directory))
+            if stale:
+                stale_locks.append((os.path.relpath(filename, directory), stale))
+
         recipe = create_recipe(directory=directory,
                                pubspec_yaml=filename,
                                flutter_application_path=flutter_application_path,
@@ -825,6 +916,14 @@ def create_yocto_recipes(directory,
               f'outside their declared environment')
         for rel, reason in sorted(incompatible):
             print(f'  {os.path.dirname(rel) or "."}: {reason}')
+
+    if stale_locks:
+        print(f'\n{len(stale_locks)} app(s) ship a pubspec.lock that does not '
+              f'hold against Flutter {pinned_flutter}; do_archive_pub_cache '
+              f'fails on each until upstream regenerates it under this SDK, or '
+              f'"pubvendor" is set in flutter-apps.json')
+        for rel, why in sorted(stale_locks):
+            print(f'  {os.path.dirname(rel) or "."}: {why}')
 
     print_banner("Creating Yocto Recipes done.")
 

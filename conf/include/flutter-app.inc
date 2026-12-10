@@ -71,7 +71,7 @@ do_install() {
                 ${D}${FLUTTER_INSTALL_DIR}/${FLUTTER_SDK_VERSION}/${FLUTTER_RUNTIME_MODE}/config.toml
         fi
 
-        cp -r ${S}/${FLUTTER_APPLICATION_PATH}/build/flutter_assets/* \
+        cp -r ${FLUTTER_APP_MODES_DIR}/${FLUTTER_RUNTIME_MODE}/flutter_assets/* \
             ${D}${FLUTTER_INSTALL_DIR}/${FLUTTER_SDK_VERSION}/${FLUTTER_RUNTIME_MODE}/data/flutter_assets/
 
         if [ "${FLUTTER_RUNTIME_MODE}" = "release" ] || [ "${FLUTTER_RUNTIME_MODE}" = "profile" ]; then
@@ -79,7 +79,7 @@ do_install() {
             bbnote "[${FLUTTER_RUNTIME_MODE}] Flutter AOT: Installing ${FLUTTER_RUNTIME_MODE}"
 
             install -d ${D}${FLUTTER_INSTALL_DIR}/${FLUTTER_SDK_VERSION}/${FLUTTER_RUNTIME_MODE}/lib
-            cp ${S}/${FLUTTER_APPLICATION_PATH}/libapp.so \
+            cp ${FLUTTER_APP_MODES_DIR}/${FLUTTER_RUNTIME_MODE}/libapp.so \
                 ${D}${FLUTTER_INSTALL_DIR}/${FLUTTER_SDK_VERSION}/${FLUTTER_RUNTIME_MODE}/lib/
         fi
 
@@ -114,12 +114,12 @@ RDEPENDS:${PN} = "flutter-engine"
 # nothing. The generated registrant is the only library an app links that has
 # no package: URI, so nothing downstream records whether it made it.
 #
-# Check the packaged image, which is what ships. Apps with no Linux plugins
-# legitimately have no registrant, so the plugin list decides whether its
-# absence is a fault -- the same test conf/include/common.inc applies before
+# Check the packaged image, which is what ships. Apps with no Linux plugins,
+# or only FFI plugins, legitimately have no registrant, so the plugin list
+# decides whether its absence is a fault -- the same test, through the same
+# flutter_registered_plugins, that conf/include/common.inc applies before
 # building the snapshot.
 python flutter_check_packaged_registrant() {
-    import json
     import os
 
     pkgdest = d.getVar('PKGDEST')
@@ -129,11 +129,7 @@ python flutter_check_packaged_registrant() {
     app_dir = os.path.join(d.getVar('S'),
                            d.getVar('FLUTTER_APPLICATION_PATH') or '')
     plugins_json = os.path.join(app_dir, '.flutter-plugins-dependencies')
-    linux_plugins = []
-    if os.path.isfile(plugins_json):
-        with open(plugins_json, 'r') as f:
-            linux_plugins = [p['name'] for p in
-                             json.load(f).get('plugins', {}).get('linux', [])]
+    linux_plugins = flutter_registered_plugins(plugins_json)
 
     for dirpath, _, files in os.walk(pkgdest):
         if 'libapp.so' not in files:
@@ -147,7 +143,7 @@ python flutter_check_packaged_registrant() {
         if linux_plugins and not count:
             bb.fatal(
                 f'{rel} carries no plugin registrant, but this app declares '
-                f'Linux plugins ({", ".join(linux_plugins)}).\n'
+                f'Linux plugins to register ({", ".join(linux_plugins)}).\n'
                 f'It would install and run with those plugins silently inert.')
         bb.note(f'plugin registrant in {rel}: {count}')
 }

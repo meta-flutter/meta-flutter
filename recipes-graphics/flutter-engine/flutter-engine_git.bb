@@ -50,6 +50,7 @@ SRC_URI = "\
     file://0006-fml-fixes-text_input-compiler-warnings.patch \
     file://0009-build-config-do-not-treat-warnings-as-errors.patch \
     file://0001-flutter-third_party-swiftshader-pointer-cast-to-void.patch \
+    file://0002-ddc-omit-the-dart2js-memory-summary.patch;patchdir=engine/src/flutter/third_party/dart \
     ${SRC_URI_EXTRA} \
     "
 SRCREV_FORMAT .= "_flutter_sdk"
@@ -100,16 +101,14 @@ GN_PACK_EXCLUDES = "./engine/src/out"
 # JDK nothing opens and it ships inside the cached source tarball.
 # The anchors are deliberately quote-free -- this is a plain bitbake "..."
 # variable and bitbake does not unescape \".
-GN_DEPS_SED_PATCHES:pn-flutter-engine:aarch64 = "not (host_os|download_android_deps and not (host_os"
+# DEPS conditions describe the build host, so this and GN_CUSTOM_VARS
+# apply to every target. Keeping them aarch64-only made every other
+# target fetch the JDK and the Fuchsia SDK (13.7 GB unpacked at 3.50.2)
+# into a second tarball. See #1224.
+GN_DEPS_SED_PATCHES:pn-flutter-engine = "not (host_os|download_android_deps and not (host_os"
 
 # For gn.bbclass
 GN_CUSTOM_VARS ?= '\
-{\
-    "download_android_deps": False, \
-    "download_windows_deps": False, \
-    "download_linux_deps": False,   \
-}'
-GN_CUSTOM_VARS:aarch64 ?= '\
 { \
     "download_android_deps": False, \
     "download_windows_deps": False, \

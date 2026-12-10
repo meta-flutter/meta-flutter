@@ -122,10 +122,11 @@ python do_configure_native_hooks() {
         if re.search(r'^resolution\s*:\s*["\']?workspace["\']?\s*(#.*)?$', source, re.MULTILINE):
             bb.fatal('%s is a pub workspace member, whose hooks.user_defines are '
                      'ignored; point FLUTTER_PUB_ROOT at the workspace root' % pubspec)
-        # Only for migrating the flathub-catalog recipe off its
-        # do_inject_user_defines, which this variable replaces: that task
-        # appends this block unmarked. The edit survives in S while the
+        # Guards trees unpacked before meta-flatpak-minimal 8c08a67e deleted
+        # the flathub-catalog recipe's do_inject_user_defines: that task
+        # appended this block unmarked, and the edit survives in S while the
         # do_unpack stamp stays valid, so replace it rather than fail on it.
+        # Dead once both runners have had a tmp wipe.
         legacy = '\nhooks:\n  user_defines:\n    sqlite3:\n      source: system\n'
         if source.endswith(legacy):
             source = source[:-len(legacy)]
@@ -245,31 +246,29 @@ python flutter_native_path_setup() {
 # that adding it to the search path does not also make libapp.so and the
 # libflutter_engine.so symlink globally resolvable by name.
 #
-# Only release and profile get them, matching the AOT install in
-# conf/include/flutter-app.inc. FLUTTER_RUNTIME_MODE cannot be used here: it is
-# a shell loop variable in that file's do_install, and this append runs after
-# the loop has exited, so it needs its own loop.
-#
-# One limitation worth knowing: conf/include/common.inc reuses a single build/
-# directory across runtime modes and runs `flutter clean` between them, so at
-# install time the hook output belongs to whichever mode was built last. With
-# more than one mode enabled, each mode therefore gets that same binary.
+# release, profile and jit_release get them, the modes whose kernel build_app
+# in conf/include/common.inc compiles with --native-assets. debug is left out
+# as before. FLUTTER_RUNTIME_MODE cannot be used here: it is a shell loop
+# variable in conf/include/flutter-app.inc's do_install, and this append runs
+# after the loop has exited, so it needs its own loop.
 do_install:append() {
-    nadir="${S}/${FLUTTER_APPLICATION_PATH}/build/flutter_assets/native_assets/linux"
-
-    if [ ! -d "$nadir" ] || [ -z "$(ls -A "$nadir" 2>/dev/null)" ]; then
-        bbnote "no native-assets output at $nadir; nothing to install"
-        return 0
-    fi
-
+    found=""
     installed=""
     for mode in $(ls ${STAGING_DIR_TARGET}${datadir}/flutter/${FLUTTER_SDK_VERSION}); do
         if ! echo "${FLUTTER_APP_RUNTIME_MODES}" | grep -qw "$mode"; then
             continue
         fi
-        if [ "$mode" != "release" ] && [ "$mode" != "profile" ]; then
+        # build_app keeps each mode's output there: the next mode's flutter
+        # clean deletes it from build/.
+        nadir="${FLUTTER_APP_MODES_DIR}/$mode/flutter_assets/native_assets/linux"
+        if [ ! -d "$nadir" ] || [ -z "$(ls -A "$nadir" 2>/dev/null)" ]; then
             continue
         fi
+        found=1
+        case "$mode" in
+            release|profile|jit_release) ;;
+            *) continue ;;
+        esac
         dest="${FLUTTER_INSTALL_DIR}/${FLUTTER_SDK_VERSION}/$mode/lib/native_assets"
         install -d ${D}$dest
         # cp -r, not cp -a: -a preserves the source ownership, and the hook
@@ -283,10 +282,14 @@ do_install:append() {
         installed="$installed $dest"
     done
 
+    if [ -z "$found" ]; then
+        bbnote "no native-assets output in ${FLUTTER_APP_MODES_DIR}; nothing to install"
+        return 0
+    fi
     if [ -z "$installed" ]; then
-        bbwarn "this app has native assets in $nadir but none were installed:" \
+        bbwarn "this app has native assets but none were installed:" \
                "FLUTTER_APP_RUNTIME_MODES is '${FLUTTER_APP_RUNTIME_MODES}' and" \
-               "they are only installed for release and profile"
+               "they are only installed for release, profile and jit_release"
         return 0
     fi
 
