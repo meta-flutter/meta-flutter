@@ -424,7 +424,7 @@
     {
         "uri": "https://github.com/jwinarske/bluez_native.git",
         "branch": "main",
-        "rev": "042ea604aff8a863e2fddcb26f95bb6f70d476f5",
+        "rev": "3655dc75016c41057d5b67e436b2e4eb15fe91da",
         "license_file": "LICENSE",
         "license_type": "Apache-2.0",
         "author": "Joel Winarske",
