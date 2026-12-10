@@ -1,5 +1,19 @@
 # Changelog
 
+December 9, 2026
+1. port master #1302 through #1327, less #1304 and the 3.50.2 roll
+   - #1304 is the new bitbake layer format. bitbake 2.18 does not read
+     it, so wrynose keeps the layer at the repo root
+   - dart-sdk takes master's dart_gn_env over this branch's two inline
+     copies of the sysroot export. Same patch, same keying
+   - the roll lockfile report lands in tools/ and the README only.
+     roll.yml lives on master
+   - the jit_release native assets check builds bluez_native, not
+     flatpak_dart, which this workflow no longer builds
+   - #1326 and #1327 are for bitbake 2.20's Landlock sandbox. 2.18 has
+     none, so here they only take do_configure and do_compile off the
+     network and fetch depot_tools' CIPD payload in do_fetch
+
 December 3, 2026
 1. gn, cipd, common: the subprocess_setup preexec_fn is gone
    - bitbake f15f5ca8a3b9 removed subprocess_setup.  The whole body was
