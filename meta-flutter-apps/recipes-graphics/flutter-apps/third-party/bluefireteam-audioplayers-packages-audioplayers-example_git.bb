@@ -14,7 +14,7 @@ SECTION = "graphics"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=c40600261a3b45d01ebc98bcb0a6b2d5"
 
-SRCREV = "f93991cf57d5bd1ccd38de0c06b3ff2afc56886b"
+SRCREV = "c0552996fdedc5dd2edf707d62ea5f59b86903f4"
 SRC_URI = "git://github.com/bluefireteam/audioplayers.git;lfs=0;branch=main;protocol=https"
 
 PUBSPEC_APPNAME = "audioplayers_example"
