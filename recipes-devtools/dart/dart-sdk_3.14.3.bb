@@ -27,7 +27,7 @@ RDEPENDS:dart-sdk:libc-musl = "\
 
 S = "${WORKDIR}/gn"
 
-SRCREV = "00891b1a251ec6b56a9819c6e2fedad7a9de5372"
+SRCREV = "a1c36d80a694895d4174b7229251261d7d524d2d"
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
 SRC_URI = " \
