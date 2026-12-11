@@ -108,7 +108,10 @@ class GN(FetchMethod):
         config_key = f"{fetcher_revision}\n{gclient_config}\n{sync_opt}\n{deps_sed_patches}\n{' '.join(pack_excludes)}"
         config_hash = hashlib.sha256(config_key.encode("utf-8")).hexdigest()[:12]
 
-        ud.localfile = d.getVar("PN") + '-' + d.getVar("PV") + "-" + srcrev + "-" + config_hash + ".tar.bz2"
+        # BPN, not PN: dart-sdk, dart-sdk-native and nativesdk-dart-sdk sync
+        # the same tree, and the config hash already tells variants apart when
+        # their gclient config does differ.
+        ud.localfile = d.getVar("BPN") + '-' + d.getVar("PV") + "-" + srcrev + "-" + config_hash + ".tar.bz2"
         ud.localpath = os.path.join(d.getVar("WORKDIR"), ud.localfile)
 
         ud.trying_to_fetch_with_gclient = False
