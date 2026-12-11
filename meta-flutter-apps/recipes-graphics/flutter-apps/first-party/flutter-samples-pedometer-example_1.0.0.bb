@@ -14,7 +14,7 @@ SECTION = "graphics"
 LICENSE = "Apache-2.0 AND BSD-3-Clause AND OFL-1.1"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=b7eeb61b41ae366e94383bca5e113fce"
 
-SRCREV = "a5bccd247163b1017d2eb9320cf3b94a95ccfb5e"
+SRCREV = "6e54d9000b5d39be3e29c4938a248da570579347"
 SRC_URI = "git://github.com/flutter/samples.git;lfs=1;branch=main;protocol=https"
 
 PUBSPEC_APPNAME = "pedometer_example"
