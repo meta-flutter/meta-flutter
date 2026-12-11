@@ -14,7 +14,7 @@ SECTION = "graphics"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=c52243a14a066c83e50525d9ad046678"
 
-SRCREV = "8fd5845bcd10593792e7cc2b814f490bf2f166c9"
+SRCREV = "05f78c2a83f83378245e804bc5d0ec489f6f0fd4"
 SRC_URI = "git://github.com/rive-app/rive-flutter.git;lfs=1;branch=master;protocol=https"
 
 S = "${WORKDIR}/git"
