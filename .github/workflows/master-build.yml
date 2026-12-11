@@ -495,7 +495,12 @@ jobs:
         working-directory: ../master-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
-          bitbake jwinarske-bluez-native-flutter-ble-scanner
+          APP=jwinarske-bluez-native-flutter-ble-scanner
+          # Vendored pub cache, and the first app with a build hook to have
+          # one: fetch, then build with the network off, so a package the
+          # fragment does not declare fails here.
+          bitbake --runall=fetch "$APP"
+          BB_NO_NETWORK=1 bitbake "$APP"
 
       - name: Build jwinarske-firebase-ffi-firebase-ffi-demo
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
