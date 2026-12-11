@@ -14,7 +14,7 @@ SECTION = "graphics"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=eb51e6812edbf587a5462bf17f2692a2"
 
-SRCREV = "aad30732a765f0a475d94790103b08a289b00715"
+SRCREV = "137b9d0a6597ccf480981bf4002ea22306013034"
 SRC_URI = "git://github.com/Baseflow/flutter-geolocator.git;lfs=1;branch=main;protocol=https"
 
 PUBSPEC_APPNAME = "geolocator_linux_example"
