@@ -46,17 +46,32 @@ inherit gn-fetcher pkgconfig
 require conf/include/gn-utils.inc
 
 # For gn.bbclass
-# Trick `gclient sync`. Download some binary in order to satisfy dependencies.
-# Check reasoning at:
-# - https://github.com/meta-flutter/meta-flutter/issues/411#issuecomment-2955621158
-# Keep this workaround while the following issue is unsolved:
-# - https://issues.chromium.org/issues/424205782
-GN_CUSTOM_VARS ?= '\
-{\
-    "reclient_package": "gn/gn/", \
-    "reclient_version": "git_revision:b99a82ca8ee957da829d6313b818b99df8e7ccb8", \
-    "checkout_configuration": "small" \
-}'
+GN_CUSTOM_VARS ?= '{ "checkout_configuration": "small" }'
+
+# Deps and hooks this build does not read, switched off in DEPS:
+#
+# - buildtools/reclient: remote execution client, unconditional, and with no
+#   linux-arm64 package it failed the sync on an arm64 host (#411,
+#   https://issues.chromium.org/issues/424205782). This replaces the
+#   reclient_package workaround, which substituted gn's package for it.
+# - third_party/llvm-build: chromium's clang. This recipe sets is_clang = false.
+# - third_party/rust-toolchain: unconditional, though checkout_rust is False.
+#   build_with_chromium is false, so enable_rust is too and gn never reads it.
+# - the test_fonts hook: fonts for pdfium's tests.
+#
+# About 1.2 GB of the 2.8 GB tree. See #1325.
+def pdfium_deps_sed_patches(d):
+    # One "old|new" replacement per line. A function rather than inline
+    # python: the braces in these strings would end a ${@...} expression.
+    off = "{ 'condition': 'False',"
+    return "\n".join([
+        "'buildtools/reclient': {|'buildtools/reclient': " + off,
+        "'third_party/llvm-build/Release+Asserts': {|'third_party/llvm-build/Release+Asserts': " + off,
+        "'third_party/rust-toolchain': {|'third_party/rust-toolchain': " + off,
+        "'name': 'test_fonts',|'name': 'test_fonts', 'condition': 'False',",
+    ])
+
+GN_DEPS_SED_PATCHES = "${@pdfium_deps_sed_patches(d)}"
 
 EXTRA_GN_SYNC ?= "--shallow --no-history -R -D"
 
