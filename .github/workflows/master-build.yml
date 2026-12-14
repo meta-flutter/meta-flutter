@@ -281,6 +281,16 @@ jobs:
           . ./openembedded-core/oe-init-build-env
           bitbake pdfium
 
+      - name: Build libwebrtc
+        # Temporary: checks the #1324 DEPS prune with a fresh sync and a
+        # compile.  Removed again before merge.
+        if: matrix.machine == 'qemux86-64'
+        shell: bash
+        working-directory: ../master-linux-dummy
+        run: |
+          . ./openembedded-core/oe-init-build-env
+          bitbake libwebrtc
+
       - name: Build sentry
         # sentry asserts a backend that needs a working unwinder, which this
         # release's GCC does not give riscv64, so riscv64 never built it.
