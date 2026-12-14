@@ -100,6 +100,39 @@ require conf/include/gn-utils.inc
 
 EXTRA_GN_SYNC ?= "--shallow --no-history -R -D"
 
+# msan libs, 2.3 GB.  Linux defaults them on.
+GN_CUSTOM_VARS ?= '{ "checkout_instrumented_libraries": False }'
+
+# Deps and hooks this build does not read, switched off in DEPS:
+# - the resources hook: test media, 1.5 GB.  Tests are configured, not
+#   built: do_compile builds only the libwebrtc target.
+# - the sysroot hooks: this recipe sets use_sysroot = false.
+# - buildtools/reclient: remote execution client.
+# - third_party/jdk: checkstyle for chromium_presubmit.
+# - third_party/rust-toolchain: unconditional, but build_with_chromium
+#   is false, so enable_rust is too and gn never reads it.
+#
+# The sysroot hooks and reclient were keyed on the build host's CPU, so
+# x86_64 and arm64 hosts synced different trees under one name.  With
+# them off the tree is the same on both.  See #1324.
+def libwebrtc_deps_sed_patches(d):
+    # One "old|new" replacement per line. A function rather than inline
+    # python: the braces in these strings would end a ${@...} expression.
+    off = "'condition': 'False',"
+    return "\n".join([
+        "'action': ['download_from_google_storage',|" + off + " 'action': ['download_from_google_storage',",
+        "'condition': 'checkout_linux and checkout_arm',|" + off,
+        "'condition': 'checkout_linux and checkout_arm64',|" + off,
+        "'condition': 'checkout_linux and (checkout_x86 or checkout_x64)',|" + off,
+        "'condition': 'checkout_linux and checkout_mips',|" + off,
+        "'condition': 'checkout_linux and checkout_x64',|" + off,
+        "'condition': 'not (host_os == \"linux\" and host_cpu == \"arm64\")',|" + off,
+        "'condition': '(checkout_android or checkout_linux) and non_git_source',|" + off,
+        "'src/third_party/rust-toolchain': {|'src/third_party/rust-toolchain': { " + off,
+    ])
+
+GN_DEPS_SED_PATCHES = "${@libwebrtc_deps_sed_patches(d)}"
+
 #
 # desktop-capture builds libwebrtc's screen/window capture surface. It is NOT
 # independent of pipewire: rtc_desktop_capturer_impl.cc calls
