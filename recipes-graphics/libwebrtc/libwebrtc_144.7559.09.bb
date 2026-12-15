@@ -108,8 +108,7 @@ GN_CUSTOM_VARS ?= '{ "checkout_instrumented_libraries": False }'
 # - the sysroot hooks: this recipe sets use_sysroot = false.
 # - buildtools/reclient: remote execution client.
 # - third_party/jdk: checkstyle for chromium_presubmit.
-# - third_party/rust-toolchain: unconditional, but build_with_chromium
-#   is false, so enable_rust is too and gn never reads it.
+# - third_party/rust-toolchain: GN_ARGS sets enable_rust = false.
 #
 # The sysroot hooks and reclient were keyed on the build host's CPU, so
 # x86_64 and arm64 hosts synced different trees under one name.  With
@@ -222,6 +221,8 @@ LIBWEBRTC_EXTRA_CPPFLAGS += "${@bb.utils.contains('PACKAGECONFIG', 'pipewire', '
 # resolves only with libdrm's own include dir on the path.
 LIBWEBRTC_EXTRA_CPPFLAGS += "${@bb.utils.contains('PACKAGECONFIG', 'desktop-capture', ' -I${STAGING_DIR_TARGET}${includedir}/libdrm', '', d)}"
 
+# webrtc's .gn turns rust on, and gn then reads third_party/rust-toolchain.
+# The one rust source, base64.rs, is off by default (rtc_rusty_base64).
 GN_ARGS = '\
     ${PACKAGECONFIG_CONFARGS} \
     target_os=\"linux\" \
@@ -249,6 +250,9 @@ GN_ARGS = '\
     use_custom_libcxx_for_host=false \
     use_llvm_libatomic=false \
     use_clang_modules=false \
+    enable_rust=false \
+    enable_rust_cxx=false \
+    enable_chromium_prelude=false \
 '
 
 # The two patches the wrapper needs applied to the webrtc tree ship inside the
