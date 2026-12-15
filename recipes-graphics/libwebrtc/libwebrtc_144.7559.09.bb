@@ -91,6 +91,11 @@ B = "${S}/out/Linux-${GN_TARGET_ARCH_NAME}"
 
 inherit gn-fetcher pkgconfig
 
+# gio-2.0.pc has a bare -I${includedir}.  pkgconf prints it without the
+# sysroot, so the class default does not filter it, and gn then puts it
+# ahead of the in-tree libc++.
+PKG_CONFIG_SYSTEM_INCLUDE_PATH = "${STAGING_INCDIR}:${includedir}"
+
 # gn writes its output inside the sync directory; keep it out of the
 # cached tarball, which is also what a mirror would serve.
 GN_PACK_EXCLUDES = "./src/out"
