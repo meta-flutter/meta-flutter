@@ -126,7 +126,16 @@ class GN(FetchMethod):
 
         srcdir = d.getVar("S")
 
+        enter_solution = ""
+        leave_solution = ""
+
         if deps_sed_patches.strip():
+            # gclient checks the solution out at <syncpath>/<gn_name>. The
+            # patch commit exists only locally, so it has to be made there:
+            # made in syncpath, gclient asks the remote for it and fails.
+            if name != ".":
+                enter_solution = f'mkdir -p "{name}" && cd "{name}" && '
+                leave_solution = f'&& cd "{ud.syncpath}" '
             heredoc_cmds = []
             for expr in deps_sed_patches.strip().splitlines():
                 expr = expr.strip()
@@ -164,7 +173,7 @@ class GN(FetchMethod):
                 f"commit -m \"fix: restore DEPS condition for cross-compile host\" "
             )
             # Use HEAD as the gclient revision so it doesn't reset the change.
-            gclient_revision = "$(git rev-parse HEAD)"
+            gclient_revision = f'$(git -C "{name}" rev-parse HEAD)'
         else:
             patch_and_commit = ""
             gclient_revision = srcrev
@@ -177,11 +186,11 @@ class GN(FetchMethod):
             mkdir -p {vpython_virtualenv_root}; \
             export VPYTHON_VIRTUALENV_ROOT="{vpython_virtualenv_root}"; \
             cd "{ud.syncpath}"; \
-            git init . \
+            {enter_solution}git init . \
             && (git remote add origin {uri} || git remote set-url origin {uri}) \
             && git fetch origin {srcrev} --depth=1 --no-tags \
             && git checkout FETCH_HEAD \
-            {patch_and_commit}\
+            {patch_and_commit}{leave_solution}\
             && gclient config --spec \'{gclient_config}\' \
             && gclient sync --force {sync_opt} --revision {gclient_revision} -j {bb_number_threads} -v'
 
