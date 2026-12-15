@@ -71,10 +71,9 @@ SRCREV = "${WEBRTC_SRCREV}"
 # Layout note: the gn fetcher runs `gclient config` with the solution named by
 # gn_name inside gclientdir, so gclient checks the tree out at
 # <gclientdir>/<gn_name> -- i.e. ${UNPACKDIR}/src/src, one level below the
-# directory the tarball unpacks into. ${UNPACKDIR}/src itself holds only the
-# pre-sync shallow clone; the DEPS (build/, third_party/, tools/, buildtools/)
-# exist solely under the solution dir. S must therefore be ${UNPACKDIR}/src/src,
-# and the sibling checkouts have to land beside the DEPS, not beside the husk.
+# directory the tarball unpacks into. The DEPS (build/, third_party/, tools/,
+# buildtools/) exist solely under the solution dir. S must therefore be
+# ${UNPACKDIR}/src/src, and the sibling checkouts have to land beside the DEPS.
 SRC_URI = "\
     gn://github.com/webrtc-sdk/webrtc.git;gn_name=src;branch=${WEBRTC_BRANCH};destdir=${UNPACKDIR}/src;gclientdir=${UNPACKDIR}/src \
     git://github.com/jwinarske/libwebrtc.git;protocol=https;lfs=0;branch=main;destsuffix=src/src/libwebrtc;name=libwebrtc \
