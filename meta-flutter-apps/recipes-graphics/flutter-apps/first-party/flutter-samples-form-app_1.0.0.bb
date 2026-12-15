@@ -24,5 +24,5 @@ FLUTTER_APPLICATION_PATH = "form_app"
 
 inherit flutter-app
 
-do_compile[network] = "1"
+do_compile[network] = True
 

@@ -191,7 +191,7 @@ DEBUG_PREFIX_MAP += "-ffile-prefix-map=${PUB_CACHE}/hosted/pub.dev=${TARGET_DBGS
 inherit cmake pkgconfig
 
 # Skip cmake do_configure
-do_configure[noexec] = "1"
+do_configure[noexec] = True
 do_compile[prefuncs] += "flutter_native_cmake_setup flutter_native_path_setup"
 
 flutter_native_cmake_setup() {

@@ -24,5 +24,5 @@ FLUTTER_APPLICATION_PATH = "desktop_photo_search/material"
 
 inherit flutter-app
 
-do_compile[network] = "1"
+do_compile[network] = True
 

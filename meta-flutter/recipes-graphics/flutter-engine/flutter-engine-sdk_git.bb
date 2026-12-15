@@ -24,11 +24,11 @@ INHIBIT_DEFAULT_DEPS = "1"
 
 # Nothing to fetch or compile: the engine's do_deploy is the source, and
 # do_install below is the whole recipe.
-do_fetch[noexec] = "1"
-do_unpack[noexec] = "1"
-do_patch[noexec] = "1"
-do_configure[noexec] = "1"
-do_compile[noexec] = "1"
+do_fetch[noexec] = True
+do_unpack[noexec] = True
+do_patch[noexec] = True
+do_configure[noexec] = True
+do_compile[noexec] = True
 
 # The engine is built per MACHINE; its host tools are not, but they arrive
 # through a MACHINE-specific build all the same. Tie this recipe's signature to

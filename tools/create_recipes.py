@@ -708,7 +708,7 @@ def create_recipe(directory,
 
         if compiler_requires_network_list and flutter_application_path in compiler_requires_network_list:
             f.write('\n')
-            f.write('do_compile[network] = "1"\n')
+            f.write('do_compile[network] = True\n')
             f.write('\n')
 
         return recipe_name

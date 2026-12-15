@@ -26,8 +26,8 @@ inherit nativesdk
 # pulling a second interpreter into every SDK for it is not a trade worth making.
 INHIBIT_DEFAULT_DEPS = "1"
 
-do_configure[noexec] = "1"
-do_compile[noexec] = "1"
+do_configure[noexec] = True
+do_compile[noexec] = True
 
 do_install() {
     install -d ${D}${bindir}

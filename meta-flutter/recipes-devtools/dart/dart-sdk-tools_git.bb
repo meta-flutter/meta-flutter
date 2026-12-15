@@ -25,11 +25,11 @@ INHIBIT_DEFAULT_DEPS = "1"
 require conf/include/host-tools.inc
 
 # Nothing to fetch or build: dart-sdk's do_deploy is the source.
-do_fetch[noexec] = "1"
-do_unpack[noexec] = "1"
-do_patch[noexec] = "1"
-do_configure[noexec] = "1"
-do_compile[noexec] = "1"
+do_fetch[noexec] = True
+do_unpack[noexec] = True
+do_patch[noexec] = True
+do_configure[noexec] = True
+do_compile[noexec] = True
 
 # The tools are built for one target, so the set staged here is the one
 # dart-sdk built for this machine. MACHINE in the signature keeps sstate from
