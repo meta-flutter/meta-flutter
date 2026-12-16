@@ -313,26 +313,6 @@ jobs:
           . ./openembedded-core/oe-init-build-env
           bitbake dart-sdk
 
-      - name: Build pdfium
-        # Temporary: #1341 merged with pdfium only resolved here, never
-        # built.  Removed again before merge.
-        if: matrix.machine == 'qemux86-64'
-        shell: bash
-        working-directory: ../wrynose-linux-dummy
-        run: |
-          . ./openembedded-core/oe-init-build-env
-          bitbake pdfium
-
-      - name: Build libwebrtc
-        # Temporary: checks the #1324 DEPS prune with a fresh sync and a
-        # compile.  Removed again before merge.
-        if: matrix.machine == 'qemux86-64'
-        shell: bash
-        working-directory: ../wrynose-linux-dummy
-        run: |
-          . ./openembedded-core/oe-init-build-env
-          bitbake libwebrtc
-
       - name: Build sentry
         shell: bash
         working-directory: ../wrynose-linux-dummy
