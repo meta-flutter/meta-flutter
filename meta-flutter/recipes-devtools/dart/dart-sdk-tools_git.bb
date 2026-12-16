@@ -20,7 +20,7 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/BSD-3-Clause;md5=550794465ba0ec
 # SDK's runtime does not work anyway. One dart-sdk per build, one set here.
 PV = "1.0"
 
-INHIBIT_DEFAULT_DEPS = "1"
+INHIBIT_DEFAULT_DEPS = "True"
 
 require conf/include/host-tools.inc
 
