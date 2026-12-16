@@ -29,6 +29,6 @@ FLUTTER_BUILD_ARGS = "bundle --target lib/main_prod.dart --dart-define FLUTTER_A
 APP_AOT_EXTRA = "-DFLUTTER_APP_FLAVOR=prod"
 APP_AOT_ENTRY_FILE = "main_prod.dart"
 
-do_compile[network] = "1"
+do_compile[network] = True
 
 inherit flutter-app

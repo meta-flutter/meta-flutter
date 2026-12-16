@@ -24,5 +24,5 @@ FLUTTER_APPLICATION_PATH = "isolate_example"
 
 inherit flutter-app
 
-do_compile[network] = "1"
+do_compile[network] = True
 
