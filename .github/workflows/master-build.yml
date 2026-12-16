@@ -143,7 +143,17 @@ jobs:
                   rc=1
               fi
           done
-          exit $rc
+          [ $rc -eq 0 ] || exit $rc
+
+          # bitbake master takes only True or False for these flags, and
+          # meta-openembedded has the conversion in master-next only.  Use
+          # that commit until master has it.
+          if git -C meta-openembedded grep -qE '\[noexec\] *= *"1"'; then
+              echo "::notice::meta-openembedded pinned to 1210ce087f25"
+              git -C meta-openembedded fetch --depth 1 origin \
+                  1210ce087f259d4c2c7b9b35d5c2b6e25c81cdc3
+              git -C meta-openembedded checkout -q FETCH_HEAD
+          fi
 
       - name: Recover from an interrupted run
         shell: bash

@@ -23,7 +23,7 @@
 inherit pub-cache dart-app
 
 # Nothing to seed: see above.
-do_seed_pub_cache[noexec] = "1"
+do_seed_pub_cache[noexec] = True
 
 # gen_kernel resolves imports through the package config pub writes.
 DART_APP_KERNEL_ARGS = "--packages ${PUBSPEC_APP_DIR}/.dart_tool/package_config.json"

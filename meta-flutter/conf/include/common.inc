@@ -328,7 +328,7 @@ def get_archive_pub_cache_environment(d, pub_cache, flutter_sdk):
 #
 
 addtask archive_pub_cache before restore_pub_cache after do_patch
-do_archive_pub_cache[network] = "1"
+do_archive_pub_cache[network] = True
 do_archive_pub_cache[dirs] = "${WORKDIR} ${DL_DIR}"
 do_archive_pub_cache[depends] += " \
     flutter-sdk-native:do_populate_sysroot \

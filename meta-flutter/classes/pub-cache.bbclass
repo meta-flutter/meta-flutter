@@ -243,8 +243,8 @@ do_pub_get_offline() {
 
     if [ $rc -ne 0 ]; then
         # Whether the task is actually network-isolated is worth recording
-        # rather than assuming. bitbake-worker honours [network] = "0" through
-        # bb.utils.to_boolean, but only applies it when bb.utils.is_local_uid()
+        # rather than assuming. bitbake-worker honours [network] = False,
+        # but only applies it when bb.utils.is_local_uid()
         # holds, and it says so at debug level -- so in a container the isolation
         # can silently not happen. Probe DNS and TCP separately: a resolver with
         # nowhere to go is the classic source of a long, quiet stall.
@@ -254,7 +254,7 @@ do_pub_get_offline() {
             bbplain "pub-get: DNS cannot resolve pub.dev"
         fi
         if timeout 5 sh -c 'exec 3<>/dev/tcp/151.101.1.140/443' >/dev/null 2>&1; then
-            bbwarn "pub-get: the network is reachable in a task marked [network] = 0"
+            bbwarn "pub-get: the network is reachable in a task marked [network] = False"
         else
             bbplain "pub-get: network unreachable, as intended"
         fi
@@ -274,7 +274,7 @@ do_pub_get_offline() {
 # land after resolution -- and pub then re-resolves, fetching security
 # advisories from pub.dev and failing with no network.
 addtask pub_get_offline after do_check_pubspec_lock do_write_hosted_hashes do_seed_pub_cache do_patch do_archive_pub_cache before do_compile
-do_pub_get_offline[network] = "0"
+do_pub_get_offline[network] = False
 
 # The layer's own pub cache path fetches with the network and carries the
 # resolution artifacts through an archive (common.inc, the .project copy in
@@ -286,5 +286,5 @@ do_pub_get_offline[network] = "0"
 #
 # Doing it here rather than in common.inc keeps opting in to exactly
 # "inherit pub-cache", with no effect on any recipe that does not.
-do_archive_pub_cache[noexec] = "1"
-do_restore_pub_cache[noexec] = "1"
+do_archive_pub_cache[noexec] = True
+do_restore_pub_cache[noexec] = True
