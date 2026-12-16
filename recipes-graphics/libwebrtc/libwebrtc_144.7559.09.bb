@@ -18,18 +18,15 @@ LIC_FILES_CHKSUM = "\
     file://libwebrtc/LICENSE;md5=166d54ea842ed1a582dabbd844fa4c80 \
     "
 
-# alsa-lib and pulseaudio are UNCONDITIONAL build dependencies, whatever the
-# audio PACKAGECONFIG says: modules/audio_device/BUILD.gn adds the ALSA and
-# PulseAudio sources unconditionally on Linux, and rtc_include_pulse_audio only
-# gates the WEBRTC_ENABLE_LINUX_PULSE *define*, not the sources. Both libraries
-# are dlopened at run time (alsasymboltable_linux.cc / pulseaudiosymboltable_
-# linux.cc), so they never show up in DT_NEEDED -- only their headers are needed
-# here. alsa-lib used to arrive transitively via pulseaudio; declare it.
+# alsa-lib is an unconditional build dependency: modules/audio_device/BUILD.gn
+# always adds the ALSA sources on Linux.  pulseaudio follows its PACKAGECONFIG.
+# Both are dlopened at run time (alsasymboltable_linux.cc /
+# pulseaudiosymboltable_linux.cc), so neither shows up in DT_NEEDED; only the
+# headers are needed here.
 DEPENDS += "\
     alsa-lib \
     glib-2.0 \
     gtk+3 \
-    pulseaudio \
     patchelf-native \
     "
 
@@ -79,6 +76,7 @@ SRC_URI = "\
     git://github.com/jwinarske/libwebrtc.git;protocol=https;lfs=0;branch=main;destsuffix=src/src/libwebrtc;name=libwebrtc \
     ${@bb.utils.contains('PACKAGECONFIG', 'v4l2-codec', d.getVar('V4L2WC_SRC_URI'), '', d)} \
     file://toolchain.gn.in \
+    file://0001-audio_device-build-the-PulseAudio-sources-only-when-.patch \
     "
 
 SRCREV_FORMAT .= "_libwebrtc"
@@ -181,7 +179,7 @@ PACKAGECONFIG ??= "\
     ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', '', bb.utils.filter('DISTRO_FEATURES', 'x11', d), d)} \
     ${@bb.utils.contains('DISTRO_FEATURES', 'pipewire', 'desktop-capture', '', d)} \
 "
-PACKAGECONFIG[pulseaudio] = "rtc_include_pulse_audio=true,rtc_include_pulse_audio=false"
+PACKAGECONFIG[pulseaudio] = "rtc_include_pulse_audio=true,rtc_include_pulse_audio=false,pulseaudio"
 # X11 desktop capture backend (Xcomposite/Xdamage/Xfixes/Xrandr). Enabled only
 # when the distro has x11 AND not wayland -- see the PACKAGECONFIG default.
 PACKAGECONFIG[x11] = "rtc_use_x11=true,rtc_use_x11=false,\
