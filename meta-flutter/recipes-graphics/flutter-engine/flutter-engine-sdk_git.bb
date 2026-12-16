@@ -20,7 +20,7 @@ require conf/include/host-tools.inc
 
 PV = "${@get_flutter_sdk_version(d)}"
 
-INHIBIT_DEFAULT_DEPS = "True"
+INHIBIT_DEFAULT_DEPS = True
 
 # Nothing to fetch or compile: the engine's do_deploy is the source, and
 # do_install below is the whole recipe.

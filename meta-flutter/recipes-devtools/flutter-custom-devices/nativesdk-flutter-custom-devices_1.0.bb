@@ -24,7 +24,7 @@ inherit nativesdk
 # Deliberately no nativesdk-python3 dependency. This is one stdlib-only script
 # and every machine that can use a Yocto SDK already has a host python3 on PATH;
 # pulling a second interpreter into every SDK for it is not a trade worth making.
-INHIBIT_DEFAULT_DEPS = "True"
+INHIBIT_DEFAULT_DEPS = True
 
 do_configure[noexec] = True
 do_compile[noexec] = True

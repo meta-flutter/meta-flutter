@@ -4,7 +4,7 @@
 
 # ***************************************
 INHERIT += "rm_work"
-INHIBIT_PACKAGE_DEBUG_SPLIT = "True"
+INHIBIT_PACKAGE_DEBUG_SPLIT = True
 
 # ***************************************
 DL_DIR = "/home/dev/dl"

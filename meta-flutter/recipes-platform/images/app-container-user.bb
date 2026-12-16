@@ -15,7 +15,7 @@ SRC_URI = "file://dev_profile"
 APP_CONTAINER_USER_NAME ??= "dev"
 APP_CONTAINER_USER_ID ??= "5000"
 
-EXCLUDE_FROM_WORLD = "True"
+EXCLUDE_FROM_WORLD = True
 
 inherit useradd
 
@@ -41,4 +41,4 @@ FILES:${PN} = "\
 
 # Prevents do_package failures with:
 # debugsources.list: No such file or directory:
-INHIBIT_PACKAGE_DEBUG_SPLIT = "True"
+INHIBIT_PACKAGE_DEBUG_SPLIT = True
