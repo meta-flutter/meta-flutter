@@ -155,6 +155,17 @@ jobs:
               git -C meta-openembedded checkout -q FETCH_HEAD
           fi
 
+          # oe-core dropped unzip in 0849ebe92872 ("moving to meta-oe"), and
+          # meta-openembedded does not have it yet.  The flutter-sdk and cipd
+          # fetches need unzip-native, so use the oe-core commit before the
+          # removal until meta-openembedded carries the recipe.
+          if [ ! -d openembedded-core/meta/recipes-extended/unzip ] &&
+             ! git -C meta-openembedded ls-files | grep -q '/unzip/unzip_'; then
+              echo "::notice::openembedded-core pinned to 0849ebe92872^"
+              git -C openembedded-core checkout -q \
+                  0849ebe92872c3304194f00a3f3dbaa6c74e65eb^
+          fi
+
       - name: Recover from an interrupted run
         shell: bash
         working-directory: ../master-linux-dummy
