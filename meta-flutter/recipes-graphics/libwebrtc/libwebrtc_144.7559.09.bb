@@ -18,18 +18,15 @@ LIC_FILES_CHKSUM = "\
     file://libwebrtc/LICENSE;md5=166d54ea842ed1a582dabbd844fa4c80 \
     "
 
-# alsa-lib and pulseaudio are UNCONDITIONAL build dependencies, whatever the
-# audio PACKAGECONFIG says: modules/audio_device/BUILD.gn adds the ALSA and
-# PulseAudio sources unconditionally on Linux, and rtc_include_pulse_audio only
-# gates the WEBRTC_ENABLE_LINUX_PULSE *define*, not the sources. Both libraries
-# are dlopened at run time (alsasymboltable_linux.cc / pulseaudiosymboltable_
-# linux.cc), so they never show up in DT_NEEDED -- only their headers are needed
-# here. alsa-lib used to arrive transitively via pulseaudio; declare it.
+# alsa-lib is an unconditional build dependency: modules/audio_device/BUILD.gn
+# always adds the ALSA sources on Linux.  pulseaudio follows its PACKAGECONFIG.
+# Both are dlopened at run time (alsasymboltable_linux.cc /
+# pulseaudiosymboltable_linux.cc), so neither shows up in DT_NEEDED; only the
+# headers are needed here.
 DEPENDS += "\
     alsa-lib \
     glib-2.0 \
     gtk+3 \
-    pulseaudio \
     patchelf-native \
     "
 
@@ -71,15 +68,15 @@ SRCREV = "${WEBRTC_SRCREV}"
 # Layout note: the gn fetcher runs `gclient config` with the solution named by
 # gn_name inside gclientdir, so gclient checks the tree out at
 # <gclientdir>/<gn_name> -- i.e. ${UNPACKDIR}/src/src, one level below the
-# directory the tarball unpacks into. ${UNPACKDIR}/src itself holds only the
-# pre-sync shallow clone; the DEPS (build/, third_party/, tools/, buildtools/)
-# exist solely under the solution dir. S must therefore be ${UNPACKDIR}/src/src,
-# and the sibling checkouts have to land beside the DEPS, not beside the husk.
+# directory the tarball unpacks into. The DEPS (build/, third_party/, tools/,
+# buildtools/) exist solely under the solution dir. S must therefore be
+# ${UNPACKDIR}/src/src, and the sibling checkouts have to land beside the DEPS.
 SRC_URI = "\
     gn://github.com/webrtc-sdk/webrtc.git;gn_name=src;branch=${WEBRTC_BRANCH};destdir=${UNPACKDIR}/src;gclientdir=${UNPACKDIR}/src \
     git://github.com/jwinarske/libwebrtc.git;protocol=https;lfs=0;branch=main;destsuffix=src/src/libwebrtc;name=libwebrtc \
     ${@bb.utils.contains('PACKAGECONFIG', 'v4l2-codec', d.getVar('V4L2WC_SRC_URI'), '', d)} \
     file://toolchain.gn.in \
+    file://0001-audio_device-build-the-PulseAudio-sources-only-when-.patch \
     "
 
 SRCREV_FORMAT .= "_libwebrtc"
@@ -92,6 +89,11 @@ B = "${S}/out/Linux-${GN_TARGET_ARCH_NAME}"
 
 inherit gn-fetcher pkgconfig
 
+# gio-2.0.pc has a bare -I${includedir}.  pkgconf prints it without the
+# sysroot, so the class default does not filter it, and gn then puts it
+# ahead of the in-tree libc++.
+PKG_CONFIG_SYSTEM_INCLUDE_PATH = "${STAGING_INCDIR}:${includedir}"
+
 # gn writes its output inside the sync directory; keep it out of the
 # cached tarball, which is also what a mirror would serve.
 GN_PACK_EXCLUDES = "./src/out"
@@ -99,6 +101,38 @@ GN_PACK_EXCLUDES = "./src/out"
 require conf/include/gn-utils.inc
 
 EXTRA_GN_SYNC ?= "--shallow --no-history -R -D"
+
+# msan libs, 2.3 GB.  Linux defaults them on.
+GN_CUSTOM_VARS ?= '{ "checkout_instrumented_libraries": False }'
+
+# Deps and hooks this build does not read, switched off in DEPS:
+# - the resources hook: test media, 1.5 GB.  Tests are configured, not
+#   built: do_compile builds only the libwebrtc target.
+# - the sysroot hooks: this recipe sets use_sysroot = false.
+# - buildtools/reclient: remote execution client.
+# - third_party/jdk: checkstyle for chromium_presubmit.
+# - third_party/rust-toolchain: GN_ARGS sets enable_rust = false.
+#
+# The sysroot hooks and reclient were keyed on the build host's CPU, so
+# x86_64 and arm64 hosts synced different trees under one name.  With
+# them off the tree is the same on both.  See #1324.
+def libwebrtc_deps_sed_patches(d):
+    # One "old|new" replacement per line. A function rather than inline
+    # python: the braces in these strings would end a ${@...} expression.
+    off = "'condition': 'False',"
+    return "\n".join([
+        "'action': ['download_from_google_storage',|" + off + " 'action': ['download_from_google_storage',",
+        "'condition': 'checkout_linux and checkout_arm',|" + off,
+        "'condition': 'checkout_linux and checkout_arm64',|" + off,
+        "'condition': 'checkout_linux and (checkout_x86 or checkout_x64)',|" + off,
+        "'condition': 'checkout_linux and checkout_mips',|" + off,
+        "'condition': 'checkout_linux and checkout_x64',|" + off,
+        "'condition': 'not (host_os == \"linux\" and host_cpu == \"arm64\")',|" + off,
+        "'condition': '(checkout_android or checkout_linux) and non_git_source',|" + off,
+        "'src/third_party/rust-toolchain': {|'src/third_party/rust-toolchain': { " + off,
+    ])
+
+GN_DEPS_SED_PATCHES = "${@libwebrtc_deps_sed_patches(d)}"
 
 #
 # desktop-capture builds libwebrtc's screen/window capture surface. It is NOT
@@ -145,7 +179,7 @@ PACKAGECONFIG ??= "\
     ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', '', bb.utils.filter('DISTRO_FEATURES', 'x11', d), d)} \
     ${@bb.utils.contains('DISTRO_FEATURES', 'pipewire', 'desktop-capture', '', d)} \
 "
-PACKAGECONFIG[pulseaudio] = "rtc_include_pulse_audio=true,rtc_include_pulse_audio=false"
+PACKAGECONFIG[pulseaudio] = "rtc_include_pulse_audio=true,rtc_include_pulse_audio=false,pulseaudio"
 # X11 desktop capture backend (Xcomposite/Xdamage/Xfixes/Xrandr). Enabled only
 # when the distro has x11 AND not wayland -- see the PACKAGECONFIG default.
 PACKAGECONFIG[x11] = "rtc_use_x11=true,rtc_use_x11=false,\
@@ -190,6 +224,8 @@ LIBWEBRTC_EXTRA_CPPFLAGS += "${@bb.utils.contains('PACKAGECONFIG', 'pipewire', '
 # resolves only with libdrm's own include dir on the path.
 LIBWEBRTC_EXTRA_CPPFLAGS += "${@bb.utils.contains('PACKAGECONFIG', 'desktop-capture', ' -I${STAGING_DIR_TARGET}${includedir}/libdrm', '', d)}"
 
+# webrtc's .gn turns rust on, and gn then reads third_party/rust-toolchain.
+# The one rust source, base64.rs, is off by default (rtc_rusty_base64).
 GN_ARGS = '\
     ${PACKAGECONFIG_CONFARGS} \
     target_os=\"linux\" \
@@ -217,6 +253,9 @@ GN_ARGS = '\
     use_custom_libcxx_for_host=false \
     use_llvm_libatomic=false \
     use_clang_modules=false \
+    enable_rust=false \
+    enable_rust_cxx=false \
+    enable_chromium_prelude=false \
 '
 
 # The two patches the wrapper needs applied to the webrtc tree ship inside the
