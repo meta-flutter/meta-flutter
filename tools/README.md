@@ -210,3 +210,11 @@ python -m pytest tools -q
 Runs in CI on every change under `tools/`, against two Python versions, plus a
 real offline `pub get` against two Dart SDKs -- the staged pub cache layout is
 a pub internal, so only a real resolve shows it is one pub accepts.
+
+## Rolling a recipe that vendors DEPS
+
+The roll does not do this yet.  After changing `SRCREV` in the recipe:
+
+    tools/depsvendor/depsvendor.py <dir>/<bpn>-deps.json --recipe <dir>/<bpn>_<pv>.bb
+
+See `tools/depsvendor/README.md`.

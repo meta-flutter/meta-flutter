@@ -1,0 +1,32 @@
+{
+  "url": "https://pdfium.googlesource.com/pdfium.git",
+  "custom_vars": {
+    "checkout_configuration": "small"
+  },
+  "exclude": {
+    "build/linux/debian_bullseye_amd64-sysroot": "Debian sysroot; target_sysroot is OE's",
+    "build/linux/debian_bullseye_i386-sysroot": "Debian sysroot; target_sysroot is OE's",
+    "buildtools/linux64-format": "clang-format binary",
+    "buildtools/reclient": "remote execution client, no arm64 package",
+    "third_party/clang-format/script": "clang-format scripts",
+    "third_party/instrumented_libs": "sanitizer builds only",
+    "third_party/libc++/src": "use_custom_libcxx = false",
+    "third_party/libc++abi/src": "use_custom_libcxx = false",
+    "third_party/llvm-build/Release+Asserts": "chromium clang; is_clang = false",
+    "third_party/llvm-libc/src": "use_custom_libcxx = false",
+    "third_party/rust-toolchain": "enable_rust is false",
+    "third_party/siso/cipd": "built with ninja",
+    "tools/clang": "chromium clang scripts",
+    "tools/code_coverage": "not read by the build",
+    "tools/memory": "sanitizer and valgrind scripts",
+    "tools/resultdb": "test result upload",
+    "tools/skia_goldctl/linux": "test image upload"
+  },
+  "hooks": {
+    "disable_depot_tools_selfupdate": "skip: depot_tools is only imported",
+    "test_fonts": "skip: fonts for pdfium's tests",
+    "lastchange": "run",
+    "configure_reclient_cfgs": "skip: reclient is excluded",
+    "configure_siso": "skip: built with ninja"
+  }
+}

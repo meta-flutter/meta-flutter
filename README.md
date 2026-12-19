@@ -305,6 +305,11 @@ To populate a mirror, build once with network access and copy the tarball out of
     BB_FETCH_PREMIRRORONLY = "1"
     BB_NO_NETWORK = "1"
 
+Recipes that inherit `deps-vendor` (pdfium) do not use this fetcher.  Their
+dependencies are plain `git://` and `https://` entries, so `PREMIRRORS` and
+`BB_GENERATE_MIRROR_TARBALLS` apply as usual.  See
+`tools/depsvendor/README.md`.
+
 ## Flutter FFI plugins that load a system library
 
 A Dart FFI plugin whose build hook emits a code asset resolved from the system
