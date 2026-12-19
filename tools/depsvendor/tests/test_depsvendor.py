@@ -189,3 +189,26 @@ def test_host_only_cipd(tmp_path):
 def test_host_only_git(tmp_path):
     with pytest.raises(dv.DepsError, match="selected on arm64 hosts only"):
         dv.merge_hosts(config(tmp_path, hooks={}), A, host_fetch("git"))
+
+
+def test_optional_group_is_behind_its_switch(tmp_path, monkeypatch):
+    cfg = config(tmp_path, optional={"big-tool": ["tool"]})
+    res = dv.merge_hosts(cfg, A, fetch)
+    for dep in res.deps.values():
+        if isinstance(dep, dv.Cipd):
+            dep.sha256 = {"x64": "11" * 32, "arm64": "22" * 32}
+    text = dv.render(cfg, A, res, "new")
+    assert "DEPS_VENDOR_HOST_" not in text
+    for arch, digest in (("x86_64", "11" * 32), ("aarch64", "22" * 32)):
+        block = text.split(f"DEPS_VENDOR_OPTIONAL_big_tool_{arch} = ")[1]
+        assert digest in block.split('"\n')[0]
+    assert ("${@bb.utils.contains('DEPS_VENDOR_OPTIONAL', 'big-tool', "
+            "'${DEPS_VENDOR_OPTIONAL_big_tool_${BUILD_ARCH}}', '', d)}") in text
+
+
+@pytest.mark.parametrize("path, why", [("nope", "matches nothing"),
+                                       ("sub", "git dependency")])
+def test_optional_path_must_be_a_selected_blob(tmp_path, path, why):
+    cfg = config(tmp_path, optional={"big-tool": [path]})
+    with pytest.raises(dv.DepsError, match=why):
+        dv.merge_hosts(cfg, A, fetch)
