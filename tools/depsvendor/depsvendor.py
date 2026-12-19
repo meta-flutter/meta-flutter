@@ -186,13 +186,17 @@ class Config:
     custom_vars: dict
     exclude: dict
     hooks: dict
+    optional: dict = field(default_factory=dict)    # group -> [path, ...]
     name: str = ""
+
+    def group(self, path):
+        return next((g for g, p in self.optional.items() if path in p), None)
 
     @classmethod
     def load(cls, path):
         raw = json.loads(Path(path).read_text())
         known = {"url", "checkout_os", "checkout_cpu", "hosts",
-                 "custom_vars", "exclude", "hooks"}
+                 "custom_vars", "exclude", "hooks", "optional"}
         if set(raw) - known:
             raise DepsError(f"{path}: unknown keys: "
                             f"{', '.join(sorted(set(raw) - known))}")
@@ -203,6 +207,7 @@ class Config:
                   custom_vars=raw.get("custom_vars", {}),
                   exclude=raw.get("exclude", {}),
                   hooks=raw.get("hooks", {}),
+                  optional=raw.get("optional", {}),
                   name=Path(path).name)
         for key, reason in cfg.exclude.items():
             if not isinstance(reason, str) or not reason.strip():
@@ -212,6 +217,9 @@ class Config:
                                       what.startswith("skip: ")):
                 raise DepsError(f"{path}: hook {name!r} must be \"run\" or "
                                 f"\"skip: <reason>\"")
+        for g in cfg.optional:
+            if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", g):
+                raise DepsError(f"{path}: bad optional group name {g!r}")
         for h in cfg.hosts:
             if h not in HOSTS:
                 raise DepsError(f"{path}: unknown host {h!r}")
@@ -357,6 +365,15 @@ def apply_config(cfg, res):
                 break
     for k in sorted(set(cfg.exclude) - used):
         errors.append(f"exclude {k!r} matches nothing DEPS selects")
+    paths = {d.path: d for d in res.deps.values()}
+    for g, members in cfg.optional.items():
+        for k in members:
+            if k not in paths:
+                errors.append(f"optional {g!r}: {k!r} matches nothing DEPS "
+                              f"selects")
+            elif isinstance(paths[k], Git):
+                errors.append(f"optional {g!r}: {k!r} is a git dependency; "
+                              f"only cipd and gcs can be optional")
     for name in res.hooks:
         if name not in cfg.hooks:
             errors.append(f"hook {name!r} is not in the config: "
@@ -476,13 +493,19 @@ def render(cfg, rev, res, style):
 
     per_host = {h: [] for h in cfg.hosts}
     common, sums = [], []
+    groups = {g: {h: [] for h in cfg.hosts} for g in cfg.optional}
     for _, e in deps:
         if isinstance(e, Cipd):
             for h, digest in sorted(e.sha256.items()):
                 uri, n, dg = blob(e.path, cipd_url(e.package_for(h), digest),
                                   digest, f"{digest}.zip")
-                (per_host[h] if e.per_host else common).append(
-                    (f"{e.package_for(h)} {e.version}", uri))
+                entry = (f"{e.package_for(h)} {e.version}", uri)
+                g = cfg.group(e.path)
+                if g:
+                    for on in ([h] if e.per_host else cfg.hosts):
+                        groups[g][on].append(entry)
+                else:
+                    (per_host[h] if e.per_host else common).append(entry)
                 sums.append((n, dg))
         elif isinstance(e, Gcs):
             url = f"{GCS}{e.bucket}/{e.object_name}"
@@ -493,7 +516,10 @@ def render(cfg, rev, res, style):
                 modes.append(f"{e.path}/{e.output_file}")
             else:
                 uri, n, dg = blob(e.path, url, e.sha256, e.sha256 + e.ext)
-            common.append((f"gs://{e.bucket}/{e.object_name}", uri))
+            entry = (f"gs://{e.bucket}/{e.object_name}", uri)
+            g = cfg.group(e.path)
+            for dest in (groups[g].values() if g else [common]):
+                dest.append(entry)
             sums.append((n, dg))
     out.append("\n# cipd and gcs\n")
     for what, uri in common:
@@ -505,6 +531,17 @@ def render(cfg, rev, res, style):
             out.append(f"DEPS_VENDOR_HOST_{HOSTS[h][0]} = \" \\\n" + "".join(
                 f"    {u} \\\n" for _, u in per_host[h]) + '"\n')
         out.append(f'{app} = " ${{DEPS_VENDOR_HOST_${{BUILD_ARCH}}}}"\n')
+    for g, by_host in groups.items():
+        out.append(f"\n# optional: fetched when DEPS_VENDOR_OPTIONAL has "
+                   f"{g}\n")
+        var = f"DEPS_VENDOR_OPTIONAL_{ident(g)}"
+        for h in cfg.hosts:
+            out.append("".join(f"# {w}\n" for w, _ in by_host[h]))
+            out.append(f"{var}_{HOSTS[h][0]} = \" \\\n" + "".join(
+                f"    {u} \\\n" for _, u in by_host[h]) + '"\n')
+        out.append(f"{app} = \" ${{@bb.utils.contains("
+                   f"'DEPS_VENDOR_OPTIONAL', '{g}', "
+                   f"'${{{var}_${{BUILD_ARCH}}}}', '', d)}}\"\n")
     out.append("\n")
     for n, dg in sums:
         out.append(f'SRC_URI[{n}.sha256sum] = "{dg}"\n')

@@ -34,12 +34,14 @@ lookups, and the first bytes of each gcs object.
 - `custom_vars`: as in `.gclient`
 - `exclude`: path to reason.  Dropped from the fetch
 - `hooks`: every hook `DEPS` selects, `run` or `skip: <reason>`
+- `optional`: group name to paths.  Fetched only when the recipe lists the
+  group in `DEPS_VENDOR_OPTIONAL`.  cipd and gcs dependencies only
 - `checkout_os`, `checkout_cpu`: default `["linux"]`, `["x64"]`
 - `hosts`: build hosts to resolve for, default `["x64", "arm64"]`
 
 Generation fails when:
 
-- an `exclude` path matches nothing
+- an `exclude` or `optional` path matches nothing
 - `DEPS` selects a hook the config does not list, or the config lists one
   `DEPS` does not select
 - `custom_vars` names a variable `DEPS` does not have
