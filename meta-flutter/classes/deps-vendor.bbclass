@@ -13,6 +13,9 @@
 DEPS_VENDOR_DIR ??= "gn/${BPN}"
 DEPS_VENDOR_EXECUTABLES ??= ""
 
+# Optional groups to fetch, from "optional" in <bpn>-deps.json.
+DEPS_VENDOR_OPTIONAL ??= ""
+
 # One commit per repository.  The full histories of v8, skia and icu are
 # far larger than the tree.
 BB_GIT_SHALLOW = "1"
