@@ -59,6 +59,8 @@ So a version bump cannot add, drop or rename a dependency unseen.
 commit in `DL_DIR`.  It skips the recipe when the fragment and `SRCREV`
 disagree.  It writes `gclient_args.gni` and runs the kept hooks at the
 end of `do_unpack`.  Hooks have no network there.
+It also does what the cipd client does after an unpack: writes version files,
+and restores symlinks that `bsdunzip` skips.
 
 ## Finding excludes
 
