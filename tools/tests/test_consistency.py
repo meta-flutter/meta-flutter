@@ -150,3 +150,23 @@ def test_undecidable_evidence_is_not_reported(tmp_path):
     _write(tmp_path, 'conf/include/a.inc', 'FOO:append = " x"\n')
     os.remove(tmp_path / 'tools' / 'common.py')
     assert consistency.branch_constants(str(tmp_path)) == []
+
+
+def _engine_fragment(tmp_path, revision):
+    _write(tmp_path, 'conf/include/flutter-version.inc',
+           'FLUTTER_SDK_TAG ??= "9.9.9"\n')
+    _write(tmp_path, 'conf/include/engine-revision.json', '{"9.9.9": "abc"}')
+    _write(tmp_path,
+           'recipes-graphics/flutter-engine/flutter-engine-deps.inc',
+           'DEPS_VENDOR_SRCREV = "%s"\n' % revision)
+
+
+def test_engine_fragment_for_another_engine_is_reported(tmp_path):
+    _engine_fragment(tmp_path, 'def')
+    hits = consistency.stale_engine_deps_fragment(str(tmp_path))
+    assert len(hits) == 1 and 'def' in hits[0] and 'abc' in hits[0]
+
+
+def test_engine_fragment_for_the_pinned_engine_is_not(tmp_path):
+    _engine_fragment(tmp_path, 'abc')
+    assert consistency.stale_engine_deps_fragment(str(tmp_path)) == []

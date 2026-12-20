@@ -328,6 +328,58 @@ def update_pub_cache_fragment(root_path: str, flutter_sdk_version: str):
             os.remove(tmp_lock)
 
 
+def update_engine_deps_fragment(root_path: str, flutter_sdk_version: str):
+    """Regenerate flutter-engine-deps.inc for the engine being rolled to.
+
+    flutter-engine_git.bb is skipped when the fragment and the engine revision
+    disagree, so a roll that leaves it behind has no engine.
+
+    depsvendor fails on a hook flutter-engine-deps.json does not list, and on
+    an exclude that matches nothing. Both need a person, so the roll stops.
+    """
+    from common import OVERRIDE_STYLE
+    from host_sdk_hashes import engine_revision
+
+    recipe_dir = os.path.join(root_path, 'recipes-graphics', 'flutter-engine')
+    config = os.path.join(recipe_dir, 'flutter-engine-deps.json')
+    fragment = os.path.join(recipe_dir, 'flutter-engine-deps.inc')
+    if not os.path.exists(config):
+        print(f'No {config}, skipping engine DEPS fragment')
+        return
+
+    revision = engine_revision(os.path.join(root_path, 'conf', 'include'),
+                               flutter_sdk_version)
+    before = deps_fragment_paths(fragment)
+
+    depsvendor = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                              'depsvendor', 'depsvendor.py')
+    cmd = [sys.executable, depsvendor, config,
+           '--rev', revision,
+           '-o', fragment,
+           '--style', OVERRIDE_STYLE]
+    if subprocess.call(cmd) != 0:
+        sys.exit(f'{config} does not fit engine {revision}, see the errors '
+                 f'above. Edit it and roll again.')
+
+    after = deps_fragment_paths(fragment)
+    for path in sorted(after - before):
+        print(f'  new dependency: {path}')
+    for path in sorted(before - after):
+        print(f'  dropped dependency: {path}')
+
+
+def deps_fragment_paths(fragment: str) -> set:
+    """Where each dependency in a depsvendor fragment is unpacked."""
+    import re
+
+    if not os.path.exists(fragment):
+        return set()
+    with open(fragment, 'r') as f:
+        return set(re.findall(
+            r'(?:destsuffix|subdir)=\$\{DEPS_VENDOR_DIR\}/([^;"\s]+)',
+            f.read()))
+
+
 def get_dart_sdk_version(root_path: str, flutter_sdk_version: str) -> str:
     import re
     dart_revision = os.path.join(root_path, 'conf', 'include', 'dart-revision.json')
@@ -560,6 +612,10 @@ def main():
 
     print_banner('Updating flutter-sdk pub cache fragment')
     update_pub_cache_fragment(layer_path, flutter_sdk_version)
+
+    # Early: it can stop the roll, and the steps below take much longer.
+    print_banner('Updating flutter-engine DEPS fragment')
+    update_engine_deps_fragment(layer_path, flutter_sdk_version)
 
     print_banner(f'Updating dart-sdk recipe')
     update_dart_recipe(layer_path, flutter_sdk_version)
