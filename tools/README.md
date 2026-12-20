@@ -41,8 +41,9 @@ tools/roll_meta_flutter.py --channel=dev
 tools/roll_meta_flutter.py --version=3.47.1    # a specific version
 ```
 
-It rolls `FLUTTER_SDK_TAG`, the engine's `flutter-engine-deps.inc`, the
-dart-sdk recipe, and every app in `meta-flutter-apps/conf/flutter-apps.json`.
+It rolls `FLUTTER_SDK_TAG`, the dart-sdk recipe, the `-deps.inc` of
+flutter-engine and dart-sdk, and every app in
+`meta-flutter-apps/conf/flutter-apps.json`.
 
 ## Reading the output
 
@@ -68,12 +69,11 @@ were never read, so the roll printed "Repos Cloned" and exited 0 having
 generated nothing for that repo. A roll that exits 0 has rolled everything it
 was asked to.
 
-### Engine dependencies
+### Engine and dart-sdk dependencies
 
-The roll prints each dependency the new engine adds or drops.  It stops when
-the engine adds or drops a hook, or drops something
-`flutter-engine-deps.json` excludes.  Edit that file, see
-`depsvendor/README.md`, and roll again.
+The roll prints each dependency the new version adds or drops.  It stops when
+a hook was added or dropped, or when something the recipe's `-deps.json`
+excludes is gone.  Edit that file, see `depsvendor/README.md`, and roll again.
 
 ### Skipped apps
 
