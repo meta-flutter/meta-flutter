@@ -333,22 +333,29 @@ def update_engine_deps_fragment(root_path: str, flutter_sdk_version: str):
 
     flutter-engine_git.bb is skipped when the fragment and the engine revision
     disagree, so a roll that leaves it behind has no engine.
-
-    depsvendor fails on a hook flutter-engine-deps.json does not list, and on
-    an exclude that matches nothing. Both need a person, so the roll stops.
     """
-    from common import OVERRIDE_STYLE
     from host_sdk_hashes import engine_revision
-
-    recipe_dir = os.path.join(root_path, 'recipes-graphics', 'flutter-engine')
-    config = os.path.join(recipe_dir, 'flutter-engine-deps.json')
-    fragment = os.path.join(recipe_dir, 'flutter-engine-deps.inc')
-    if not os.path.exists(config):
-        print(f'No {config}, skipping engine DEPS fragment')
-        return
 
     revision = engine_revision(os.path.join(root_path, 'conf', 'include'),
                                flutter_sdk_version)
+    update_deps_fragment(
+        os.path.join(root_path, 'recipes-graphics', 'flutter-engine',
+                     'flutter-engine-deps.json'), revision)
+
+
+def update_deps_fragment(config: str, revision: str):
+    """Run depsvendor on <bpn>-deps.json, and print what changed.
+
+    depsvendor fails on a hook the config does not list, and on an exclude
+    that matches nothing. Both need a person, so the roll stops.
+    """
+    from common import OVERRIDE_STYLE
+
+    fragment = config[:-len('.json')] + '.inc'
+    if not os.path.exists(config):
+        print(f'No {config}, skipping DEPS fragment')
+        return
+
     before = deps_fragment_paths(fragment)
 
     depsvendor = os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -358,7 +365,7 @@ def update_engine_deps_fragment(root_path: str, flutter_sdk_version: str):
            '-o', fragment,
            '--style', OVERRIDE_STYLE]
     if subprocess.call(cmd) != 0:
-        sys.exit(f'{config} does not fit engine {revision}, see the errors '
+        sys.exit(f'{config} does not fit {revision}, see the errors '
                  f'above. Edit it and roll again.')
 
     after = deps_fragment_paths(fragment)
@@ -469,6 +476,9 @@ def update_dart_recipe(root_path: str, flutter_sdk_version: str):
         raise RuntimeError(f'{dart_recipe_path} has no SRCREV to update')
 
     os.remove(dart_recipe_path)
+
+    update_deps_fragment(
+        os.path.join(dart_recipe_path_root, 'dart-sdk-deps.json'), commit_hash)
 
     report_removed_gn_options(root_path, new_dart_recipe_path, tmp_path, commit_hash)
 

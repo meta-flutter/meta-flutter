@@ -170,3 +170,13 @@ def test_engine_fragment_for_another_engine_is_reported(tmp_path):
 def test_engine_fragment_for_the_pinned_engine_is_not(tmp_path):
     _engine_fragment(tmp_path, 'abc')
     assert consistency.stale_engine_deps_fragment(str(tmp_path)) == []
+
+
+def test_dart_fragment_has_to_match_the_recipe(tmp_path):
+    d = 'recipes-devtools/dart/'
+    _write(tmp_path, d + 'dart-sdk_3.14.3.bb', 'SRCREV = "abc"\n')
+    _write(tmp_path, d + 'dart-sdk-tools_git.bb', 'SRCREV = "zzz"\n')
+    _write(tmp_path, d + 'dart-sdk-deps.inc', 'DEPS_VENDOR_SRCREV = "abc"\n')
+    assert consistency.stale_dart_deps_fragment(str(tmp_path)) == []
+    _write(tmp_path, d + 'dart-sdk-deps.inc', 'DEPS_VENDOR_SRCREV = "def"\n')
+    assert len(consistency.stale_dart_deps_fragment(str(tmp_path))) == 1
