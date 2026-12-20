@@ -34,12 +34,14 @@ lookups, and the first bytes of each gcs object.
 - `custom_vars`: as in `.gclient`
 - `exclude`: path to reason.  Dropped from the fetch
 - `hooks`: every hook `DEPS` selects, `run` or `skip: <reason>`
+- `optional`: group name to paths.  Fetched only when the recipe lists the
+  group in `DEPS_VENDOR_OPTIONAL`.  cipd and gcs dependencies only
 - `checkout_os`, `checkout_cpu`: default `["linux"]`, `["x64"]`
 - `hosts`: build hosts to resolve for, default `["x64", "arm64"]`
 
 Generation fails when:
 
-- an `exclude` path matches nothing
+- an `exclude` or `optional` path matches nothing
 - `DEPS` selects a hook the config does not list, or the config lists one
   `DEPS` does not select
 - `custom_vars` names a variable `DEPS` does not have
@@ -54,8 +56,8 @@ So a version bump cannot add, drop or rename a dependency unseen.
     inherit deps-vendor
 
 `deps-vendor.bbclass` sets `BB_GIT_SHALLOW`, so each repository is one
-commit in `DL_DIR`.  It fails the parse when the fragment and `SRCREV`
-disagree, then writes `gclient_args.gni` and runs the kept hooks at the
+commit in `DL_DIR`.  It skips the recipe when the fragment and `SRCREV`
+disagree.  It writes `gclient_args.gni` and runs the kept hooks at the
 end of `do_unpack`.  Hooks have no network there.
 
 ## Finding excludes

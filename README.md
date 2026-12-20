@@ -152,7 +152,7 @@ path is not writable, and the two ways an image can arrange one:
     INHERIT:remove = "uninative"
 
 
-* The initial fetch with Flutter build will download over 14GB of source code. Running `bitbake -C cleanall flutter-engine` will clear the download cache. However, if an error occurs, the download cache remains intact, allowing you to resume the fetch later.
+* The first `flutter-engine` fetch downloads about 1.6 GB, or 1 GB with `FLUTTER_ENGINE_CLANG = "yocto"`. Each dependency is its own download, so a failed fetch resumes where it stopped. `bitbake -c cleanall flutter-engine` clears them.
 
 ## Flutter Workspace Automation
 
@@ -273,13 +273,27 @@ If you need a more recent Rust toolchain for Kirkstone, you can use
 
 The takeaway should be that Cargo.lock and toolchain versions are tightly coupled in Yocto.  If you don't follow this in theory you could set network enable for compile, and set the cargo bbclass to auto-vend.  This would break all LTS scenarios.
 
+## The engine's compiler
+
+`flutter-engine` builds with the clang the engine pins, downloaded from
+Google.  To build with the distro's clang instead:
+
+    FLUTTER_ENGINE_CLANG = "yocto"
+
+That needs clang 20 or newer.  riscv64 targets always use the distro's clang
+for target code.
+
+To override `FLUTTER_SDK_TAG`, regenerate `flutter-engine-deps.inc` for that
+engine revision first, see `tools/depsvendor/README.md`.  Otherwise the recipe
+is skipped.
+
 ## Mirroring gn-fetched sources
 
-Recipes that fetch with `gn://` (`flutter-engine`, `dart-sdk`, `pdfium`,
-`libwebrtc`) pack their gclient tree into a single tarball in `DL_DIR`. That
-tarball is an ordinary download as far as bitbake is concerned, so `PREMIRRORS`,
-`MIRRORS` and `BB_FETCH_PREMIRRORONLY` work without anything special in the
-fetcher. Two details are not obvious:
+Recipes that fetch with `gn://` (`dart-sdk`, `libwebrtc`) pack their gclient
+tree into a single tarball in `DL_DIR`. That tarball is an ordinary download as
+far as bitbake is concerned, so `PREMIRRORS`, `MIRRORS` and
+`BB_FETCH_PREMIRRORONLY` work without anything special in the fetcher. Two
+details are not obvious:
 
 Match the scheme generically rather than naming `gn`:
 
@@ -305,9 +319,9 @@ To populate a mirror, build once with network access and copy the tarball out of
     BB_FETCH_PREMIRRORONLY = "1"
     BB_NO_NETWORK = "1"
 
-Recipes that inherit `deps-vendor` (pdfium) do not use this fetcher.  Their
-dependencies are plain `git://` and `https://` entries, so `PREMIRRORS` and
-`BB_GENERATE_MIRROR_TARBALLS` apply as usual.  See
+Recipes that inherit `deps-vendor` (flutter-engine, pdfium) do not use this
+fetcher.  Their dependencies are plain `git://` and `https://` entries, so
+`PREMIRRORS` and `BB_GENERATE_MIRROR_TARBALLS` apply as usual.  See
 `tools/depsvendor/README.md`.
 
 ## Flutter FFI plugins that load a system library
