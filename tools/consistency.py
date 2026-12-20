@@ -11,6 +11,7 @@
 # defect it was meant to catch, because the next person routes around the
 # script.
 
+import json
 import os
 import re
 
@@ -278,6 +279,37 @@ def stale_pub_cache_fragment(root):
     return []
 
 
+def stale_engine_deps_fragment(root):
+    """flutter-engine-deps.inc generated for a different engine revision.
+
+    flutter-engine_git.bb is skipped in that case. Nothing fails until a build
+    asks for the engine.
+    """
+    layer = _layer_root(root)
+    fragment = os.path.join(layer, 'recipes-graphics', 'flutter-engine',
+                            'flutter-engine-deps.inc')
+    include = os.path.join(layer, 'conf', 'include')
+    version_inc = os.path.join(include, 'flutter-version.inc')
+    revisions = os.path.join(include, 'engine-revision.json')
+    if not all(os.path.exists(p) for p in (fragment, version_inc, revisions)):
+        return []
+
+    m = re.search(r'FLUTTER_SDK_TAG \?\?=\s*"([^"]+)"', _read(version_inc))
+    if not m:
+        return []
+    want = json.loads(_read(revisions)).get(m.group(1))
+    if not want:
+        return []
+
+    have = re.search(r'^DEPS_VENDOR_SRCREV = "([^"]+)"', _read(fragment), re.M)
+    if have and have.group(1) == want:
+        return []
+    return ['%s: generated for %s but FLUTTER_SDK_TAG %s is engine %s; '
+            'regenerate with tools/depsvendor'
+            % (os.path.relpath(fragment, root),
+               have.group(1) if have else 'no revision', m.group(1), want)]
+
+
 CHECKS = (
     ('unwired patches', unwired_patches,
      'patch file no SRC_URI names -- dead, or a fix believed to be applied'),
@@ -291,6 +323,8 @@ CHECKS = (
      'common.py declares a value this branch does not use'),
     ('stale pub cache fragment', stale_pub_cache_fragment,
      'flutter-sdk-pubcache.inc was generated for a different FLUTTER_SDK_TAG'),
+    ('stale engine DEPS fragment', stale_engine_deps_fragment,
+     'flutter-engine-deps.inc was generated for a different engine revision'),
 )
 
 
