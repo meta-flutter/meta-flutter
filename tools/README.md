@@ -41,12 +41,12 @@ tools/roll_meta_flutter.py --channel=dev
 tools/roll_meta_flutter.py --version=3.47.1    # a specific version
 ```
 
-It rolls `FLUTTER_SDK_TAG`, the dart-sdk recipe, and every app in
-`meta-flutter-apps/conf/flutter-apps.json`.
+It rolls `FLUTTER_SDK_TAG`, the engine's `flutter-engine-deps.inc`, the
+dart-sdk recipe, and every app in `meta-flutter-apps/conf/flutter-apps.json`.
 
 ## Reading the output
 
-The roll is not silent and is not always successful. Three things it reports
+The roll is not silent and is not always successful. Four things it reports
 are worth reading before opening the PR.
 
 ### Failures
@@ -67,6 +67,13 @@ Before #863 these were swallowed -- the work ran in a thread pool whose futures
 were never read, so the roll printed "Repos Cloned" and exited 0 having
 generated nothing for that repo. A roll that exits 0 has rolled everything it
 was asked to.
+
+### Engine dependencies
+
+The roll prints each dependency the new engine adds or drops.  It stops when
+the engine adds or drops a hook, or drops something
+`flutter-engine-deps.json` excludes.  Edit that file, see
+`depsvendor/README.md`, and roll again.
 
 ### Skipped apps
 
