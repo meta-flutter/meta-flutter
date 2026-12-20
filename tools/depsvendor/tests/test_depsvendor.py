@@ -12,9 +12,10 @@ import depsvendor as dv  # noqa: E402
 A, B, C = "a" * 40, "b" * 40, "c" * 40
 TOP = f"""
 use_relative_paths = True
-gclient_gn_args_file = 'build/args.gni'
+gclient_gn_args_file = Var('build') + '/args.gni'
 gclient_gn_args = ['checkout_x', 'mode']
 vars = {{
+  'build': 'build',
   'mode': 'default',
   'checkout_x': 'checkout_linux and mode != "small"',
   'host': 'https://example.googlesource.com',
@@ -115,11 +116,21 @@ def test_unpinned_git_dep():
 
 @pytest.mark.parametrize("text", [
     "import os", "deps = {'a': open('x')}", "deps = f()",
-    "deps_os = {'win': {'a': 'b'}}",
 ])
 def test_rejects_other_python(text):
     with pytest.raises(dv.DepsError):
         dv.parse_deps(text, "DEPS")
+
+
+@pytest.mark.parametrize("name,ok", [("win", True), ("unix", False)])
+def test_os_sections_only_for_other_oses(name, ok):
+    doc = dv.parse_deps(f"deps_os = {{'{name}': {{'a': 'b'}}}}", "DEPS")
+    cfg = dv.Config("u", ["linux"], ["x64"], ["x64"], {}, {}, {})
+    if ok:
+        dv.check_os_sections(doc, cfg, "DEPS")
+    else:
+        with pytest.raises(dv.DepsError):
+            dv.check_os_sections(doc, cfg, "DEPS")
 
 
 @pytest.mark.parametrize("cond,want", [
