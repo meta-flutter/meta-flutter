@@ -287,40 +287,11 @@ To override `FLUTTER_SDK_TAG`, regenerate `flutter-engine-deps.inc` for that
 engine revision first, see `tools/depsvendor/README.md`.  Otherwise the recipe
 is skipped.
 
-## Mirroring gn-fetched sources
+## Mirroring gn-based sources
 
-`libwebrtc` fetches with `gn://`, which packs the gclient tree into a single
-tarball in `DL_DIR`. That tarball is an ordinary download as far as bitbake is
-concerned, so `PREMIRRORS`, `MIRRORS` and `BB_FETCH_PREMIRRORONLY` work without
-anything special in the fetcher. Two details are not obvious:
-
-Match the scheme generically rather than naming `gn`:
-
-    PREMIRRORS:prepend = ".*://.*  file:///path/to/mirror/ \n"
-
-oe-core's mirror sanity check carries a hardcoded protocol list that predates
-out-of-tree fetchers and does not include `gn`, so an explicit `gn://` pattern
-produces an "Invalid protocol" warning.
-
-Place the tarball under the url's own path, not at the mirror root. For
-`gn://github.com/webrtc-sdk/webrtc.git` that means:
-
-    <mirror>/webrtc-sdk/libwebrtc-<pv>-<srcrev>-<confighash>.tar.bz2
-
-The `<confighash>` covers the gclient config, `EXTRA_GN_SYNC` and
-`GN_DEPS_SED_PATCHES`, so a recipe that changes any of them uses a different
-tarball. Take the exact filename from a failed fetch log rather than
-constructing it by hand.
-
-To populate a mirror, build once with network access and copy the tarball out of
-`DL_DIR`. An offline build then needs:
-
-    BB_FETCH_PREMIRRORONLY = "1"
-    BB_NO_NETWORK = "1"
-
-Recipes that inherit `deps-vendor` (dart-sdk, flutter-engine, pdfium) do not
-use this fetcher.  Their dependencies are plain `git://` and `https://` entries,
-so `PREMIRRORS` and `BB_GENERATE_MIRROR_TARBALLS` apply as usual.  See
+dart-sdk, flutter-engine, libwebrtc and pdfium inherit `deps-vendor`.  Their
+gclient dependencies are plain `git://` and `https://` entries, so
+`PREMIRRORS`, `MIRRORS` and `BB_GENERATE_MIRROR_TARBALLS` apply as usual.  See
 `tools/depsvendor/README.md`.
 
 ## Flutter FFI plugins that load a system library
