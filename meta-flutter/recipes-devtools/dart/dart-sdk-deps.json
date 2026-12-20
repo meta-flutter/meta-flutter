@@ -1,0 +1,26 @@
+{
+  "url": "https://github.com/dart-lang/sdk.git",
+  "exclude": {
+    "sdk/benchmarks/FfiBoringssl/native/out/": "benchmarks",
+    "sdk/benchmarks/FfiCall/native/out/": "benchmarks",
+    "sdk/benchmarks/NativeCall/native/out/": "benchmarks",
+    "sdk/buildtools/clang_format/script": "source formatter",
+    "sdk/buildtools/reclient": "remote builds, GN_ARGS has --no-rbe",
+    "sdk/buildtools/reclient-linux": "remote builds, GN_ARGS has --no-rbe",
+    "sdk/pkg/front_end/test/types/benchmark_data": "test data",
+    "sdk/tests/co19/src": "test suite",
+    "sdk/third_party/d8/linux/arm64": "runs tests",
+    "sdk/third_party/d8/linux/x64": "runs tests",
+    "sdk/third_party/d8/macos/arm64": "runs tests",
+    "sdk/third_party/d8/macos/x64": "runs tests",
+    "sdk/third_party/d8/windows/x64": "runs tests",
+    "sdk/third_party/gcloud": "uploads to Google storage",
+    "sdk/third_party/gsutil": "uploads to Google storage"
+  },
+  "hooks": {
+    "Generate .dart_tool/package_confg.json": "run",
+    "Generate sdk/version": "run",
+    "Generate large tests": "skip: tests",
+    "buildtools": "skip: links for git cl format, imports depot_tools"
+  }
+}

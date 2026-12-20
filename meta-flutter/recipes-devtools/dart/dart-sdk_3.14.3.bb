@@ -15,10 +15,7 @@ LIC_FILES_CHKSUM = "file://sdk/LICENSE;md5=29b4ad63b1f1509efea6629404336393"
 
 
 DEPENDS += "\
-    curl-native \
-    depot-tools-native \
     ninja-native \
-    xz-native \
     compiler-rt \
     libcxx \
     "
@@ -29,11 +26,15 @@ SRCREV = "a1c36d80a694895d4174b7229251261d7d524d2d"
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
 SRC_URI = " \
-    gn://github.com/dart-lang/sdk.git;gn_name=sdk \
+    git://github.com/dart-lang/sdk.git;protocol=https;nobranch=1;lfs=0;destsuffix=${DEPS_VENDOR_DIR}/sdk \
     file://gcc_toolchain.gni.in \
     file://0001-build-config-target-sysroot-for-the-target-half-only.patch;patchdir=${S}/sdk \
     file://0002-ddc-omit-the-dart2js-memory-summary.patch;patchdir=${S}/sdk \
 "
+
+# The DEPS tree.  What is left out, and why, is in dart-sdk-deps.json.
+DEPS_VENDOR_DIR = "gn"
+require dart-sdk-deps.inc
 
 require conf/include/flutter-clang-toolchain.inc
 TOOLCHAIN_NATIVE = "clang"
@@ -43,18 +44,10 @@ PREFERRED_PROVIDER_llvm-native = "clang-native"
 PREFERRED_PROVIDER_libgcc = "compiler-rt"
 LIBCPLUSPLUS = "-stdlib=libc++"
 
-inherit gn-fetcher pkgconfig deploy
-
-# gn writes its output inside the sync directory; keep it out of the
-# cached tarball, which is also what a mirror would serve.
-GN_PACK_EXCLUDES = "./sdk/out"
+inherit deps-vendor python3native pkgconfig deploy
 
 require conf/include/gn-utils.inc
 require conf/include/host-tools.inc
-
-# For gn.bbclass
-EXTRA_GN_SYNC ?= "--shallow --no-history -R -D"
-
 
 # Dart 3.13.1's tools/gn.py dropped --platform-sdk and --use-mallinfo2. argparse
 # exits 2 on an unrecognized option, so leaving them here fails do_configure
@@ -165,9 +158,6 @@ do_configure() {
     bbnote "GN_ARGS: ${GN_ARGS}"
     python3 ./sdk/tools/gn.py ${GN_ARGS}
 }
-do_configure[depends] += " \
-    depot-tools-native:do_populate_sysroot \
-    "
 
 do_compile() {
 
@@ -181,9 +171,6 @@ do_compile() {
 
     ninja -C "${BUILD_DIR}" create_sdk $PARALLEL_MAKE
 }
-do_compile[depends] += " \
-    depot-tools-native:do_populate_sysroot \
-    "
 do_compile[progress] = "outof:^\[(\d+)/(\d+)\]\s+"
 
 do_install() {

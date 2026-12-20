@@ -140,6 +140,7 @@ def test_engine_config_that_does_not_fit_stops_the_roll(tmp_path, monkeypatch):
 
 
 def test_branch_without_an_engine_config_is_left_alone(tmp_path, monkeypatch):
+    _layer(tmp_path).with_suffix('.json').unlink()
     monkeypatch.setattr(roll.subprocess, 'call',
                         lambda cmd: pytest.fail('depsvendor ran'))
     roll.update_engine_deps_fragment(str(tmp_path), '9.9.9')
