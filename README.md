@@ -289,11 +289,10 @@ is skipped.
 
 ## Mirroring gn-fetched sources
 
-Recipes that fetch with `gn://` (`dart-sdk`, `libwebrtc`) pack their gclient
-tree into a single tarball in `DL_DIR`. That tarball is an ordinary download as
-far as bitbake is concerned, so `PREMIRRORS`, `MIRRORS` and
-`BB_FETCH_PREMIRRORONLY` work without anything special in the fetcher. Two
-details are not obvious:
+`libwebrtc` fetches with `gn://`, which packs the gclient tree into a single
+tarball in `DL_DIR`. That tarball is an ordinary download as far as bitbake is
+concerned, so `PREMIRRORS`, `MIRRORS` and `BB_FETCH_PREMIRRORONLY` work without
+anything special in the fetcher. Two details are not obvious:
 
 Match the scheme generically rather than naming `gn`:
 
@@ -304,9 +303,9 @@ out-of-tree fetchers and does not include `gn`, so an explicit `gn://` pattern
 produces an "Invalid protocol" warning.
 
 Place the tarball under the url's own path, not at the mirror root. For
-`gn://github.com/dart-lang/sdk.git` that means:
+`gn://github.com/webrtc-sdk/webrtc.git` that means:
 
-    <mirror>/dart-lang/dart-sdk-<pv>-<srcrev>-<confighash>.tar.bz2
+    <mirror>/webrtc-sdk/libwebrtc-<pv>-<srcrev>-<confighash>.tar.bz2
 
 The `<confighash>` covers the gclient config, `EXTRA_GN_SYNC` and
 `GN_DEPS_SED_PATCHES`, so a recipe that changes any of them uses a different
@@ -319,9 +318,9 @@ To populate a mirror, build once with network access and copy the tarball out of
     BB_FETCH_PREMIRRORONLY = "1"
     BB_NO_NETWORK = "1"
 
-Recipes that inherit `deps-vendor` (flutter-engine, pdfium) do not use this
-fetcher.  Their dependencies are plain `git://` and `https://` entries, so
-`PREMIRRORS` and `BB_GENERATE_MIRROR_TARBALLS` apply as usual.  See
+Recipes that inherit `deps-vendor` (dart-sdk, flutter-engine, pdfium) do not
+use this fetcher.  Their dependencies are plain `git://` and `https://` entries,
+so `PREMIRRORS` and `BB_GENERATE_MIRROR_TARBALLS` apply as usual.  See
 `tools/depsvendor/README.md`.
 
 ## Flutter FFI plugins that load a system library
