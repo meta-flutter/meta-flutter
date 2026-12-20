@@ -27,6 +27,7 @@ DEPENDS += "\
     alsa-lib \
     glib-2.0 \
     gtk+3 \
+    ninja-native \
     patchelf-native \
     "
 
@@ -41,18 +42,16 @@ DEPENDS:append:x86-64 = " nasm-native"
 # newest patch custom_audio_source_m144.patch), so m144_release is the newest
 # combination that builds.
 #
-# WEBRTC_SRCREV is pinned to the revision the local webrtc-build tree was built
+# SRCREV is pinned to the revision the local webrtc-build tree was built
 # against (/mnt/dev/webrtc-build/src, m144_release @ 08b94087, 2026-07-16) rather
 # than to the branch tip, so the Yocto build matches the locally built library.
 #
 # To move to tip of tree once libwebrtc gains a matching milestone, set:
-#   WEBRTC_BRANCH = "m150_release"          (repo default branch; `master` also exists)
-#   WEBRTC_SRCREV = "<rev of that branch>"
+#   SRCREV = "<rev of m150_release>"
 #   WEBRTC_AUDIO_PATCH = "custom_audio_source_m150.patch"
-# and bump LIBWEBRTC_SRCREV to the matching libwebrtc tag.
+# bump LIBWEBRTC_SRCREV to the matching libwebrtc tag, and rerun
+# tools/depsvendor/depsvendor.py for libwebrtc-deps.inc.
 #
-WEBRTC_BRANCH ??= "m144_release"
-WEBRTC_SRCREV ??= "08b9408717876048bca582530ba6f3e732a02479"
 WEBRTC_AUDIO_PATCH ??= "custom_audio_source_m144.patch"
 LIBWEBRTC_SRCREV ??= "8b79990c08bc5600ad3573fcb6ebf88117a797be"
 
@@ -64,75 +63,37 @@ LIBWEBRTC_SRCREV ??= "8b79990c08bc5600ad3573fcb6ebf88117a797be"
 V4L2WC_SRCREV ??= "08bddc2b63e709c3419e40d6d2ed6599e0f412be"
 V4L2WC_SRC_URI = "git://github.com/jwinarske/v4l2-webrtc-codec.git;protocol=https;branch=main;destsuffix=src/src/v4l2-webrtc-codec;name=v4l2wc"
 
-SRCREV = "${WEBRTC_SRCREV}"
-# Layout note: the gn fetcher runs `gclient config` with the solution named by
-# gn_name inside gclientdir, so gclient checks the tree out at
-# <gclientdir>/<gn_name> -- i.e. ${UNPACKDIR}/src/src, one level below the
-# directory the tarball unpacks into. The DEPS (build/, third_party/, tools/,
-# buildtools/) exist solely under the solution dir. S must therefore be
-# ${UNPACKDIR}/src/src, and the sibling checkouts have to land beside the DEPS.
+SRCREV = "08b9408717876048bca582530ba6f3e732a02479"
 SRC_URI = "\
-    gn://github.com/webrtc-sdk/webrtc.git;gn_name=src;branch=${WEBRTC_BRANCH};destdir=${UNPACKDIR}/src;gclientdir=${UNPACKDIR}/src \
+    git://github.com/webrtc-sdk/webrtc.git;protocol=https;nobranch=1;lfs=0;destsuffix=${DEPS_VENDOR_DIR}/src \
     git://github.com/jwinarske/libwebrtc.git;protocol=https;lfs=0;branch=main;destsuffix=src/src/libwebrtc;name=libwebrtc \
     ${@bb.utils.contains('PACKAGECONFIG', 'v4l2-codec', d.getVar('V4L2WC_SRC_URI'), '', d)} \
     file://toolchain.gn.in \
     file://0001-audio_device-build-the-PulseAudio-sources-only-when-.patch \
     "
 
-SRCREV_FORMAT .= "_libwebrtc"
-SRCREV_FORMAT .= "${@bb.utils.contains('PACKAGECONFIG', 'v4l2-codec', '_v4l2wc', '', d)}"
 SRCREV_libwebrtc = "${LIBWEBRTC_SRCREV}"
 SRCREV_v4l2wc = "${V4L2WC_SRCREV}"
+
+# The DEPS tree.  What is left out, and why, is in libwebrtc-deps.json.
+# DEPS paths start at the solution's parent, so webrtc is src/src.
+DEPS_VENDOR_DIR = "src"
+require libwebrtc-deps.inc
 
 S = "${UNPACKDIR}/src/src"
 B = "${S}/out/Linux-${GN_TARGET_ARCH_NAME}"
 
-inherit gn-fetcher pkgconfig
+inherit deps-vendor python3native pkgconfig
+
+SRCREV_FORMAT .= "_libwebrtc"
+SRCREV_FORMAT .= "${@bb.utils.contains('PACKAGECONFIG', 'v4l2-codec', '_v4l2wc', '', d)}"
 
 # gio-2.0.pc has a bare -I${includedir}.  pkgconf prints it without the
 # sysroot, so the class default does not filter it, and gn then puts it
 # ahead of the in-tree libc++.
 PKG_CONFIG_SYSTEM_INCLUDE_PATH = "${STAGING_INCDIR}:${includedir}"
 
-# gn writes its output inside the sync directory; keep it out of the
-# cached tarball, which is also what a mirror would serve.
-GN_PACK_EXCLUDES = "./src/out"
-
 require conf/include/gn-utils.inc
-
-EXTRA_GN_SYNC ?= "--shallow --no-history -R -D"
-
-# msan libs, 2.3 GB.  Linux defaults them on.
-GN_CUSTOM_VARS ?= '{ "checkout_instrumented_libraries": False }'
-
-# Deps and hooks this build does not read, switched off in DEPS:
-# - the resources hook: test media, 1.5 GB.  Tests are configured, not
-#   built: do_compile builds only the libwebrtc target.
-# - the sysroot hooks: this recipe sets use_sysroot = false.
-# - buildtools/reclient: remote execution client.
-# - third_party/jdk: checkstyle for chromium_presubmit.
-# - third_party/rust-toolchain: GN_ARGS sets enable_rust = false.
-#
-# The sysroot hooks and reclient were keyed on the build host's CPU, so
-# x86_64 and arm64 hosts synced different trees under one name.  With
-# them off the tree is the same on both.  See #1324.
-def libwebrtc_deps_sed_patches(d):
-    # One "old|new" replacement per line. A function rather than inline
-    # python: the braces in these strings would end a ${@...} expression.
-    off = "'condition': 'False',"
-    return "\n".join([
-        "'action': ['download_from_google_storage',|" + off + " 'action': ['download_from_google_storage',",
-        "'condition': 'checkout_linux and checkout_arm',|" + off,
-        "'condition': 'checkout_linux and checkout_arm64',|" + off,
-        "'condition': 'checkout_linux and (checkout_x86 or checkout_x64)',|" + off,
-        "'condition': 'checkout_linux and checkout_mips',|" + off,
-        "'condition': 'checkout_linux and checkout_x64',|" + off,
-        "'condition': 'not (host_os == \"linux\" and host_cpu == \"arm64\")',|" + off,
-        "'condition': '(checkout_android or checkout_linux) and non_git_source',|" + off,
-        "'src/third_party/rust-toolchain': {|'src/third_party/rust-toolchain': { " + off,
-    ])
-
-GN_DEPS_SED_PATCHES = "${@libwebrtc_deps_sed_patches(d)}"
 
 #
 # desktop-capture builds libwebrtc's screen/window capture surface. It is NOT
@@ -264,7 +225,7 @@ GN_ARGS = '\
 # failure.
 apply_libwebrtc_patch() {
     if [ ! -f "${S}/libwebrtc/patches/$1" ]; then
-        bbfatal "libwebrtc/patches/$1 not found -- WEBRTC_BRANCH=${WEBRTC_BRANCH} has no matching libwebrtc patch"
+        bbfatal "libwebrtc/patches/$1 not found: no matching libwebrtc patch for this webrtc milestone"
     fi
     if git -C ${S} apply --check "${S}/libwebrtc/patches/$1" 2>/dev/null; then
         git -C ${S} apply "${S}/libwebrtc/patches/$1"
@@ -300,7 +261,7 @@ do_configure() {
     sed -i "s|@TARGET_SYS@|${TARGET_SYS}|g"                   ${S}/build/toolchain/linux/BUILD.gn
     sed -i "s|@EXTRA_CPPFLAGS@|${LIBWEBRTC_EXTRA_CPPFLAGS}|g" ${S}/build/toolchain/linux/BUILD.gn
 
-    gn gen "${B}" --args="${GN_ARGS}"
+    ${S}/buildtools/linux64/gn gen "${B}" --args="${GN_ARGS}"
 }
 
 do_compile() {
