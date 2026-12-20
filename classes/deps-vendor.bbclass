@@ -59,4 +59,45 @@ deps_vendor_unpack() {
     done
     deps_vendor_finish
 }
-do_unpack[postfuncs] += "deps_vendor_unpack"
+
+# What the cipd client does and unzip does not:
+#
+# - write the package's version file.  Some gn files read it
+# - symlinks whose target has "..".  bsdunzip, which newer oe-core unpacks
+#   .zip with, skips them.  cipd sysroots are full of them
+python deps_vendor_cipd() {
+    import json
+    import stat
+    import zipfile
+    unpackdir = d.getVar('UNPACKDIR')
+    fetcher = bb.fetch2.Fetch((d.getVar('SRC_URI') or '').split(), d)
+    for ud in fetcher.ud.values():
+        subdir = ud.parm.get('subdir', '')
+        if not (subdir + '/').startswith(d.getVar('DEPS_VENDOR_DIR') + '/'):
+            continue
+        if '/+/' not in ud.url or not ud.localpath.endswith('.zip'):
+            continue
+        top = os.path.normpath(os.path.join(unpackdir, subdir))
+        with zipfile.ZipFile(ud.localpath) as z:
+            manifest = json.loads(z.read('.cipdpkg/manifest.json'))
+            if manifest.get('version_file'):
+                path = os.path.join(top, manifest['version_file'])
+                bb.utils.mkdirhier(os.path.dirname(path))
+                with open(path, 'w') as f:
+                    json.dump({'package_name': manifest['package_name'],
+                               'instance_id': ud.url.split('/+/')[1].split(';')[0]},
+                              f, indent=2)
+            for i in z.infolist():
+                if not stat.S_ISLNK(i.external_attr >> 16):
+                    continue
+                link = os.path.normpath(os.path.join(top, i.filename))
+                target = z.read(i).decode()
+                dest = os.path.normpath(os.path.join(os.path.dirname(link), target))
+                for path in (link, dest):
+                    if not (path + '/').startswith(top + '/'):
+                        bb.fatal("%s: %s -> %s leaves %s" % (ud.url, i.filename, target, subdir))
+                if not os.path.lexists(link):
+                    bb.utils.mkdirhier(os.path.dirname(link))
+                    os.symlink(target, link)
+}
+do_unpack[postfuncs] += "deps_vendor_cipd deps_vendor_unpack"
