@@ -22,9 +22,7 @@ DEPENDS += "\
     lld-native \
     "
 
-DEPENDS:aarch64 += "\
-    freetype \
-    "
+DEPENDS:append:aarch64 = " freetype"
 
 require conf/include/flutter-clang-toolchain.inc
 TOOLCHAIN_NATIVE = "clang"
