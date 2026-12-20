@@ -56,8 +56,8 @@ So a version bump cannot add, drop or rename a dependency unseen.
     inherit deps-vendor
 
 `deps-vendor.bbclass` sets `BB_GIT_SHALLOW`, so each repository is one
-commit in `DL_DIR`.  It fails the parse when the fragment and `SRCREV`
-disagree, then writes `gclient_args.gni` and runs the kept hooks at the
+commit in `DL_DIR`.  It skips the recipe when the fragment and `SRCREV`
+disagree.  It writes `gclient_args.gni` and runs the kept hooks at the
 end of `do_unpack`.  Hooks have no network there.
 
 ## Finding excludes
