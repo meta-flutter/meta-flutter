@@ -29,12 +29,24 @@ python () {
     if not want:
         bb.fatal("deps-vendor: no DEPS_VENDOR_SRCREV, require the generated fragment")
     if want != have:
-        bb.fatal("deps-vendor: the fragment is for %s, SRCREV is %s; rerun depsvendor.py" % (want, have))
+        raise bb.parse.SkipRecipe("the DEPS fragment is for %s, SRCREV is %s: rerun depsvendor.py" % (want, have))
 }
 
-# gn comes with the tree, at the version DEPS pins.
+# gn comes with the tree, at the version DEPS pins.  vpython3 is
+# depot_tools' python wrapper, which some projects name as the interpreter
+# for gn scripts; plain python3 does.
+deps_vendor_path() {
+    mkdir -p ${WORKDIR}/deps-vendor-bin
+    ln -sf "$(command -v python3)" ${WORKDIR}/deps-vendor-bin/vpython3
+    export PATH="${WORKDIR}/deps-vendor-bin:${UNPACKDIR}/${DEPS_VENDOR_DIR}/buildtools/linux64:$PATH"
+}
+
 do_configure:prepend() {
-    export PATH="${UNPACKDIR}/${DEPS_VENDOR_DIR}/buildtools/linux64:$PATH"
+    deps_vendor_path
+}
+
+do_compile:prepend() {
+    deps_vendor_path
 }
 
 # Writes what gclient writes after a sync, and runs the hooks the config
