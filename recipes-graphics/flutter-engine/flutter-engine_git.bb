@@ -18,6 +18,9 @@ REQUIRED_DISTRO_FEATURES = "opengl"
 DEPENDS += "\
     ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'wayland', '', d)} \
     ${@bb.utils.contains('DISTRO_FEATURES', 'x11', 'libx11 libxcb', '', d)} \
+    libcxx \
+    lld-native \
+    ninja-native \
     "
 
 DEPENDS:append:aarch64 = " freetype"
@@ -39,8 +42,7 @@ PV = "${FLUTTER_SDK_VERSION}"
 SRC_URI_EXTRA = ""
 
 SRC_URI = "\
-    git://github.com/flutter/flutter.git;protocol=https;nobranch=1;name=flutter_sdk \
-    gn://github.com/flutter/flutter.git \
+    git://github.com/flutter/flutter.git;protocol=https;nobranch=1;lfs=0;destsuffix=${DEPS_VENDOR_DIR} \
     file://BUILD.gn.in \
     file://0003-gn-riscv32-and-riscv64.patch \
     file://0006-fml-fixes-text_input-compiler-warnings.patch \
@@ -49,13 +51,27 @@ SRC_URI = "\
     file://0002-ddc-omit-the-dart2js-memory-summary.patch;patchdir=engine/src/flutter/third_party/dart \
     ${SRC_URI_EXTRA} \
     "
-SRCREV_FORMAT .= "_flutter_sdk"
-SRCREV_flutter_sdk = "${@get_flutter_hash(d)}"
+SRCREV = "${@gn_get_engine_commit(d)}"
 
-# UNPACKDIR arrived after this release, where fetches still land directly in
-# WORKDIR rather than in a sources/ subdirectory of it. Master's
-# "${UNPACKDIR}/gn" expands to nothing here, and do_unpack rejects the result.
-S = "${WORKDIR}/gn"
+# The DEPS tree.  What is left out, and why, is in flutter-engine-deps.json.
+DEPS_VENDOR_DIR = "gn"
+require flutter-engine-deps.inc
+
+# The clang the engine builds with, host tools included:
+#
+#   google  the one the engine pins, 542 MB
+#   yocto   clang-native.  Needs clang 20 or newer, for the engine's flags
+#
+# riscv64 targets use clang-native either way: Google's cannot link there.
+FLUTTER_ENGINE_CLANG ??= "google"
+FLUTTER_ENGINE_TARGET_CLANG = "${FLUTTER_ENGINE_CLANG}"
+FLUTTER_ENGINE_TARGET_CLANG:riscv64 = "yocto"
+DEPS_VENDOR_OPTIONAL = "\
+    ${@bb.utils.contains('FLUTTER_ENGINE_CLANG', 'google', 'google-clang', '', d)} \
+    ${@bb.utils.filter('PACKAGECONFIG', 'prebuilt-dart-sdk', d)} \
+    "
+
+S = "${UNPACKDIR}/gn"
 
 # musl-specific patches.
 #
@@ -68,44 +84,20 @@ S = "${WORKDIR}/gn"
 # 0011-build-Make-SDK-artifacts-independent-of-the-builder-s was dropped at
 # 3.50.0: it backported dart-review 543800, which has landed upstream. The
 # vendored dart is the same revision the dart-sdk recipe builds.
-#
-# :append:libc-musl, not :libc-musl +=. The second form appends to the
-# override variable and then replaces SRC_URI with it, so the block would
-# drop the git url and every other patch.
 SRC_URI:append:libc-musl = "\
     file://0003-suppres-musl-libc-warning.patch;patchdir=engine/src/flutter/third_party/dart \
     "
 
-inherit gn-fetcher features_check pkgconfig deploy
+# The native clang defaults to --rtlib=libgcc. 3.50.0 added
+# --unwindlib=libunwind to the custom libcxx link flags for linux, and clang
+# rejects that pair. With the bundled clang upstream's flag is correct.
+#
+# The musl block is :append:<override>, not :<override> +=. The second form
+# appends to the override variable and then replaces SRC_URI with it, which
+# drops the git url and every other patch. See run 43512124482.
+SRC_URI:append = " ${@bb.utils.contains('FLUTTER_ENGINE_TARGET_CLANG', 'yocto', 'file://0012-build-config-unwindlib-riscv64.patch', '', d)}"
 
-# gn writes its output inside the sync directory; keep it out of the
-# cached tarball, which is also what a mirror would serve.
-GN_PACK_EXCLUDES = "./engine/src/out"
-
-# 3.47.1 gives the openjdk cipd entry its own condition and keeps the comment
-# the old rewrite targeted, so injecting a second 'condition' key made gclient
-# reject DEPS outright ("duplicate key in dictionary: condition"). Fold the gate
-# into the upstream expression instead: the JDK stays unfetched when android
-# deps are off, and upstream's arm64-host guard is preserved rather than
-# replaced. Dropping the rewrite would also parse, but then x86-64 hosts fetch a
-# JDK nothing opens and it ships inside the cached source tarball.
-# The anchors are deliberately quote-free -- this is a plain bitbake "..."
-# variable and bitbake does not unescape \".
-# DEPS conditions describe the build host, so this and GN_CUSTOM_VARS
-# apply to every target. Keeping them aarch64-only made every other
-# target fetch the JDK and the Fuchsia SDK (13.7 GB unpacked at 3.50.2)
-# into a second tarball. See #1224.
-GN_DEPS_SED_PATCHES:pn-flutter-engine = "not (host_os|download_android_deps and not (host_os"
-
-# For gn.bbclass
-GN_CUSTOM_VARS ?= '\
-{ \
-    "download_android_deps": False, \
-    "download_windows_deps": False, \
-    "download_linux_deps": False,   \
-    "download_fuchsia_deps": False, \
-}'
-EXTRA_GN_SYNC ?= "--shallow --no-history -R -D"
+inherit deps-vendor python3native features_check pkgconfig deploy
 
 COMPATIBLE_MACHINE = "(-)"
 COMPATIBLE_MACHINE:aarch64 = "(.*)"
@@ -176,14 +168,8 @@ RDEPENDS:${PN} = "\
 
 CLANG_BUILD_ARCH = "${@clang_build_arch(d)}"
 CLANG_TOOLCHAIN_TRIPLE = "${@gn_clang_triple_prefix(d)}"
-CLANG_PATH = "${S}/engine/src/flutter/buildtools/linux-${CLANG_BUILD_ARCH}/clang"
-
-# riscv64 used to point CLANG_PATH at the native clang, because an older
-# engine's bundled clang could not link there. 3.47.1 passes
-# -Wno-nontrivial-memcall, which arrived in clang 20; meta-clang carries
-# 18.1.8 (kirkstone-clang18) here, so an external clang fails the build outright under -Werror.
-# The engine's toolchain is versioned with the engine and always understands
-# the engine's own flags, so every target now uses it.
+GOOGLE_CLANG_PATH = "${S}/engine/src/flutter/buildtools/linux-${CLANG_BUILD_ARCH}/clang"
+CLANG_PATH = "${@bb.utils.contains('FLUTTER_ENGINE_TARGET_CLANG', 'yocto', '${STAGING_DIR_NATIVE}/usr', '${GOOGLE_CLANG_PATH}', d)}"
 
 GN_ARGS = "\
     ${PACKAGECONFIG_CONFARGS} \
@@ -252,6 +238,20 @@ X11_IS_PRESENT = "${@bb.utils.filter('DISTRO_FEATURES', 'x11', d)}"
 do_configure() {
 
     cd ${S}/engine/src
+
+    #
+    # The host toolchain takes clang from buildtools by path, whatever
+    # --target-toolchain says. Point that path at clang-native.
+    #
+    if [ "${FLUTTER_ENGINE_CLANG}" = "yocto" ]; then
+        clang_major="$(${STAGING_BINDIR_NATIVE}/clang -dumpversion | cut -d. -f1)"
+        if [ "$clang_major" -lt 20 ]; then
+            bbfatal "FLUTTER_ENGINE_CLANG = \"yocto\" needs clang 20 or newer, clang-native is $clang_major. Use \"google\"."
+        fi
+        rm -rf ${GOOGLE_CLANG_PATH}
+        mkdir -p "$(dirname ${GOOGLE_CLANG_PATH})"
+        ln -s ${STAGING_DIR_NATIVE}/usr ${GOOGLE_CLANG_PATH}
+    fi
 
     #
     # disable default sysroot
@@ -372,7 +372,7 @@ do_configure() {
     #
     # Custom Build config
     #
-    cp ${WORKDIR}/BUILD.gn.in build/toolchain/custom/BUILD.gn
+    cp ${UNPACKDIR}/BUILD.gn.in build/toolchain/custom/BUILD.gn
     sed -i "s|@DEBUG_FLAGS@|${FLUTTER_ENGINE_DEBUG_FLAGS}|g" build/toolchain/custom/BUILD.gn
     sed -i "s|@CXX_LIBC_FLAGS@|${FLUTTER_ENGINE_CXX_LIBC_FLAGS}|g" build/toolchain/custom/BUILD.gn
 
@@ -411,7 +411,6 @@ do_configure() {
     ln -s "$(find -iname crtendS.o)" crtendS.o
     ln -s "$(find -iname libgcc.a)" libgcc.a
 }
-do_configure[depends] += "depot-tools-native:do_populate_sysroot"
 
 do_compile() {
 
@@ -638,6 +637,8 @@ FILES:${PN} = "\
 
 ALLOW_EMPTY:${PN} = "1"
 RDEPENDS:${PN} += "${@' '.join('${PN}-' + m.replace('_', '-') for m in bb.utils.filter('PACKAGECONFIG', 'debug profile release jit_release', d).split())}"
+# file-rdeps checks direct dependencies, so expose the library guaranteed by the mode packages.
+RPROVIDES:${PN} += "libflutter_engine.so()(64bit) libflutter_engine.so"
 
 FILES:${PN}-dbg = "\
     ${FLUTTER_ENGINE_INSTALL_PREFIX}/*/lib/.debug \
@@ -662,7 +663,8 @@ FILES:${PN}-sdk-dev = "\
     "
 
 python () {
-    d.setVar('SRCREV', gn_get_engine_commit(d))
+    if d.getVar('FLUTTER_ENGINE_CLANG') not in ('google', 'yocto'):
+        raise bb.parse.SkipRecipe('FLUTTER_ENGINE_CLANG is "%s", not "google" or "yocto"' % d.getVar('FLUTTER_ENGINE_CLANG'))
 
     d.setVar('FLUTTER_SDK_VERSION', get_flutter_sdk_version(d))
 }
@@ -746,8 +748,8 @@ python do_flutter_engine_abi_gate() {
         # PREFERRED_PROVIDER_libgcc=compiler-rt are meant to establish: the
         # unwinder is compiler-rt's, linked statically, so libgcc_s never
         # appears. That only holds where the engine links with its own bundled
-        # clang. riscv64 overrides CLANG_PATH to the native clang because the
-        # bundled one cannot link there, and the native clang defaults to
+        # clang. riscv64, and FLUTTER_ENGINE_CLANG = "yocto", point CLANG_PATH
+        # at the native clang, which defaults to
         # --rtlib=libgcc. Applying the rule to that configuration would report a
         # deviation the recipe deliberately chose, so it is scoped out by the
         # same condition that causes it, rather than dropped.

@@ -1,0 +1,32 @@
+{
+  "url": "https://github.com/flutter/flutter.git",
+  "custom_vars": {
+    "download_android_deps": false,
+    "download_windows_deps": false,
+    "download_linux_deps": false,
+    "download_fuchsia_deps": false
+  },
+  "exclude": {
+    "engine/src/flutter/prebuilts/linux-x64/esbuild": "web builds only",
+    "engine/src/flutter/third_party/android_tools/google-java-format": "java formatter",
+    "engine/src/flutter/third_party/depot_tools": "gn and ninja are called directly",
+    "engine/src/flutter/third_party/google_fonts_for_unit_tests": "fonts for the engine's tests",
+    "engine/src/flutter/third_party/java/openjdk": "download_android_deps is off"
+  },
+  "hooks": {
+    "Generate .dart_tool/package_confg.json": "run",
+    "Generate sdk/version": "run",
+    "pub get --offline": "run",
+    "Setup githooks": "skip: no commits are made"
+  },
+  "optional": {
+    "google-clang": [
+      "engine/src/flutter/buildtools/linux-x64/clang",
+      "engine/src/flutter/buildtools/linux-arm64/clang"
+    ],
+    "prebuilt-dart-sdk": [
+      "engine/src/flutter/prebuilts/linux-x64/dart-sdk",
+      "engine/src/flutter/prebuilts/linux-arm64/dart-sdk"
+    ]
+  }
+}
