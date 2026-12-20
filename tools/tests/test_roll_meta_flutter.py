@@ -88,3 +88,58 @@ def test_manifest_entry_missing_a_key_is_an_error(entry, missing):
                       src_files=None, entry_files=None, variables=None,
                       patch_dir=None)
     assert missing in str(e.value)
+
+
+REV = 'a' * 40
+
+
+def _layer(tmp_path, fragment=None):
+    inc = tmp_path / 'conf' / 'include'
+    inc.mkdir(parents=True)
+    (inc / 'engine-revision.json').write_text('{"9.9.9": "%s"}' % REV)
+    recipe = tmp_path / 'recipes-graphics' / 'flutter-engine'
+    recipe.mkdir(parents=True)
+    (recipe / 'flutter-engine-deps.json').write_text('{}')
+    if fragment:
+        (recipe / 'flutter-engine-deps.inc').write_text(fragment)
+    return recipe / 'flutter-engine-deps.inc'
+
+
+def _entry(path):
+    return ('SRC_URI:append = " git://h/r;destsuffix=${DEPS_VENDOR_DIR}/%s"\n'
+            % path)
+
+
+def test_engine_fragment_is_generated_for_the_new_engine(
+        tmp_path, monkeypatch, capsys):
+    out = _layer(tmp_path, _entry('src/kept') + _entry('src/gone'))
+    calls = []
+
+    def fake(cmd):
+        calls.append(cmd)
+        out.write_text(_entry('src/kept') + _entry('src/added'))
+        return 0
+
+    monkeypatch.setattr(roll.subprocess, 'call', fake)
+    roll.update_engine_deps_fragment(str(tmp_path), '9.9.9')
+    cmd = calls[0]
+    assert cmd[cmd.index('--rev') + 1] == REV
+    assert cmd[cmd.index('-o') + 1] == str(out)
+    printed = capsys.readouterr().out
+    assert 'new dependency: src/added' in printed
+    assert 'dropped dependency: src/gone' in printed
+    assert 'src/kept' not in printed
+
+
+def test_engine_config_that_does_not_fit_stops_the_roll(tmp_path, monkeypatch):
+    _layer(tmp_path)
+    monkeypatch.setattr(roll.subprocess, 'call', lambda cmd: 1)
+    with pytest.raises(SystemExit) as e:
+        roll.update_engine_deps_fragment(str(tmp_path), '9.9.9')
+    assert 'flutter-engine-deps.json' in str(e.value)
+
+
+def test_branch_without_an_engine_config_is_left_alone(tmp_path, monkeypatch):
+    monkeypatch.setattr(roll.subprocess, 'call',
+                        lambda cmd: pytest.fail('depsvendor ran'))
+    roll.update_engine_deps_fragment(str(tmp_path), '9.9.9')
