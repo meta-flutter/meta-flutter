@@ -98,9 +98,17 @@ def parse_deps(text, where):
                 and isinstance(stmt.targets[0], ast.Name)):
             raise DepsError(f"{where}:{stmt.lineno}: expected an assignment")
         out[stmt.targets[0].id] = _literal(stmt.value, where)
-    if out.get("deps_os") or out.get("hooks_os"):
-        raise DepsError(f"{where}: deps_os/hooks_os is not supported")
     return out
+
+
+def check_os_sections(doc, cfg, where):
+    """deps_os and hooks_os add to deps and hooks for one OS.  gclient's
+    name for linux there is unix.  Only other OSes' entries are handled, by
+    leaving them out."""
+    names = set(cfg.os) | ({"unix"} if "linux" in cfg.os else set())
+    for section in ("deps_os", "hooks_os"):
+        for name in sorted(names & set(doc.get(section) or {})):
+            raise DepsError(f"{where}: {section}[{name!r}] is not supported")
 
 
 def expand(value, variables):
@@ -287,6 +295,7 @@ def resolve(cfg, rev, host_cpu, fetch_deps):
     def visit(base, url, commit, parent_vars, top):
         where = join(base, "DEPS")
         doc = parse_deps(fetch_deps(url, commit), where)
+        check_os_sections(doc, cfg, where)
         # gclient's precedence, lowest first: the file's own vars, every var
         # of the parent, built-ins, custom_vars.
         variables = dict(doc.get("vars") or {})
@@ -338,7 +347,8 @@ def resolve(cfg, rev, host_cpu, fetch_deps):
                 if isinstance(v, str):
                     v = evaluate(v, variables)
                 args.append((n, v))
-            res.gn_args[join(base, doc["gclient_gn_args_file"])] = args
+            name = expand(doc["gclient_gn_args_file"], variables)
+            res.gn_args[join(base, name)] = args
         for rd in doc.get("recursedeps") or []:
             if isinstance(rd, list):
                 raise DepsError(f"{where}: recursedeps with a custom file "
