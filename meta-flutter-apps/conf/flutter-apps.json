@@ -152,9 +152,7 @@
         "license_type": "MIT",
         "author": "gskinner team",
         "folder": "third-party",
-        "compiler_requires_network": [
-            ""
-        ]
+        "pubvendor": true
     },
     {
         "uri": "https://github.com/mogol/flutter_secure_storage.git",
@@ -163,25 +161,10 @@
         "license_type": "BSD-3-Clause",
         "author": "German Saprykin",
         "folder": "third-party",
+        "pubvendor": true,
         "ignore": [
             "flutter_secure_storage_windows/example"
         ]
-    },
-    {
-        "uri": "https://github.com/theyakka/qr.flutter.git",
-        "branch": "master",
-        "license_file": "LICENSE",
-        "license_type": "BSD-3-Clause",
-        "author": "Yakka",
-        "folder": "third-party"
-    },
-    {
-        "uri": "https://github.com/bernardpumped/ped.git",
-        "branch": "next_main",
-        "license_file": "COPYING",
-        "license_type": "GPL-3.0-or-later",
-        "author": "Bernard Craddock",
-        "folder": "third-party"
     },
     {
         "uri": "https://github.com/bluefireteam/audioplayers.git",
@@ -200,19 +183,13 @@
         }
     },
     {
-        "uri": "https://github.com/knopp/layer_playground.git",
-        "branch": "main",
-        "license_type": "CLOSED",
-        "author": "Matej Knopp",
-        "folder": "third-party"
-    },
-    {
         "uri": "https://github.com/mix1009/desktop_window.git",
         "branch": "master",
         "license_file": "LICENSE",
         "license_type": "MIT",
         "author": "ChunKoo Park",
-        "folder": "third-party"
+        "folder": "third-party",
+        "pubvendor": true
     },
     {
         "uri": "https://github.com/Baseflow/flutter-geolocator.git",
@@ -305,14 +282,6 @@
         "folder": "first-party"
     },
     {
-        "uri": "https://github.com/widgetbakery/pixel_snap",
-        "branch": "main",
-        "license_file": "LICENSE",
-        "license_type": "MIT",
-        "author": "Widget Bakery",
-        "folder": "third-party"
-    },
-    {
         "uri": "https://github.com/google/generative-ai-dart.git",
         "branch": "main",
         "license_file": "LICENSE",
@@ -363,6 +332,7 @@
         "license_type": "MIT",
         "author": "Rive",
         "folder": "third-party",
+        "pubvendor": true,
         "rdepends": {
             "example": [
                 "rive-text"
