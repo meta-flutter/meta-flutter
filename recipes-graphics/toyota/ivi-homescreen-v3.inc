@@ -292,6 +292,16 @@ PACKAGECONFIG[lto] = "-DENABLE_LTO=ON,-DENABLE_LTO=OFF"
 PACKAGECONFIG[static-link] = "-DENABLE_STATIC_LINK=ON,-DENABLE_STATIC_LINK=OFF"
 
 #
+# Location service sources
+#
+# vss-location: speed and yaw rate from a KUKSA databroker, which the
+# location service's kalman.ctrv filter fuses with GNSS.  A library the
+# shell does not link; an app registers it through the ihs_vss_location
+# Dart package with system_library: true.  The databroker is AGL's, from
+# meta-agl-kuksa-val.
+PACKAGECONFIG[vss-location] = ",,,ihs-vss-location kuksa-databroker"
+
+#
 # Plugins (ivi-homescreen-plugins)
 #
 PACKAGECONFIG[disable-plugins] = "-DDISABLE_PLUGINS=ON,-DDISABLE_PLUGINS=OFF"
@@ -463,6 +473,10 @@ python () {
             bb.fatal("%s: the plugins below link plugin_common, so 'plugin-common' "
                      "cannot be disabled while they are enabled: %s"
                      % (pn, ', '.join(sorted(others))))
+    if 'vss-location' in pc and \
+            'meta-agl-kuksa-val' not in (d.getVar('BBFILE_COLLECTIONS') or '').split():
+        bb.fatal("%s: 'vss-location' needs AGL's KUKSA databroker; add the "
+                 "meta-agl-kuksa-val layer from meta-agl" % pn)
     if 'video-player-pigeon-regen' in pc and not need('VIDEO_PLAYER_LINUX_PIGEON_DIR'):
         bb.fatal("%s: video-player-pigeon-regen needs VIDEO_PLAYER_LINUX_PIGEON_DIR" % pn)
     if 'camera' in pc and 'camera-pipewire' in pc:
