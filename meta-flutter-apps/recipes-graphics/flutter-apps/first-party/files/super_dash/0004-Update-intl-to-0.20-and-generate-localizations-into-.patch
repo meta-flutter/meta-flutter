@@ -1,0 +1,55 @@
+From af5e20fb02136b0f99c5c18f17850f08b8c3bb95 Mon Sep 17 00:00:00 2001
+From: Joel Winarske <joel.winarske@linux.com>
+Date: Mon, 21 Dec 2026 07:26:55 -0800
+Subject: [PATCH 4/5] Update intl to 0.20 and generate localizations into lib
+
+flutter_localizations requires intl ^0.20.3 now.
+
+Flutter removed the synthetic flutter_gen package, so the generated
+localizations go to lib/l10n/gen and are imported from the app's own
+package.
+
+Upstream-Status: Inappropriate [upstream archived]
+Signed-off-by: Joel Winarske <joel.winarske@linux.com>
+---
+ l10n.yaml          | 1 +
+ lib/l10n/l10n.dart | 4 ++--
+ pubspec.yaml       | 2 +-
+ 3 files changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/l10n.yaml b/l10n.yaml
+index 6f72a55..2abd30e 100644
+--- a/l10n.yaml
++++ b/l10n.yaml
+@@ -2,3 +2,4 @@ arb-dir: lib/l10n/arb
+ template-arb-file: app_en.arb
+ output-localization-file: app_localizations.dart
+ nullable-getter: false
++output-dir: lib/l10n/gen
+diff --git a/lib/l10n/l10n.dart b/lib/l10n/l10n.dart
+index 17c891b..59bc9c1 100644
+--- a/lib/l10n/l10n.dart
++++ b/lib/l10n/l10n.dart
+@@ -1,7 +1,7 @@
+ import 'package:flutter/widgets.dart';
+-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
++import 'package:super_dash/l10n/gen/app_localizations.dart';
+ 
+-export 'package:flutter_gen/gen_l10n/app_localizations.dart';
++export 'package:super_dash/l10n/gen/app_localizations.dart';
+ 
+ extension AppLocalizationsX on BuildContext {
+   AppLocalizations get l10n => AppLocalizations.of(this);
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 6acb213..1b788be 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -32,7 +32,7 @@ dependencies:
+   flutter_localizations:
+     sdk: flutter
+   font_awesome_flutter: ^10.6.0
+-  intl: ^0.18.0
++  intl: ^0.20.3
+   leaderboard_repository:
+     path: packages/leaderboard_repository
+   leap: ^0.2.1

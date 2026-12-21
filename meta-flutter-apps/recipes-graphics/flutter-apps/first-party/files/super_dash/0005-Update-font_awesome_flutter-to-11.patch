@@ -1,0 +1,108 @@
+From fb7e2ddf7573fefa77936d1407e62cb3e63e845b Mon Sep 17 00:00:00 2001
+From: Joel Winarske <joel.winarske@linux.com>
+Date: Mon, 21 Dec 2026 07:26:55 -0800
+Subject: [PATCH 5/5] Update font_awesome_flutter to 11
+
+font_awesome_flutter 10 extends IconData, which is a final class now,
+and no longer compiles.  In 11 the icons are FaIconData, drawn with
+FaIcon rather than Icon.  GameIconButton takes IconData, so the intro
+screen's trophy is Material's emoji_events instead.
+
+Upstream-Status: Inappropriate [upstream archived]
+Signed-off-by: Joel Winarske <joel.winarske@linux.com>
+---
+ lib/game_intro/widgets/game_intro_buttons.dart         | 2 +-
+ lib/leaderboard/view/leaderboard_page.dart             | 2 +-
+ lib/score/input_initials/view/initials_form_view.dart  | 2 +-
+ lib/score/input_initials/view/input_initials_page.dart | 2 +-
+ lib/score/score_overview/widgets/buttons.dart          | 4 ++--
+ pubspec.yaml                                           | 2 +-
+ 6 files changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/lib/game_intro/widgets/game_intro_buttons.dart b/lib/game_intro/widgets/game_intro_buttons.dart
+index f0a88c9..e01f44f 100644
+--- a/lib/game_intro/widgets/game_intro_buttons.dart
++++ b/lib/game_intro/widgets/game_intro_buttons.dart
+@@ -28,7 +28,7 @@ class LeaderboardButton extends StatelessWidget {
+   @override
+   Widget build(BuildContext context) {
+     return GameIconButton(
+-      icon: FontAwesomeIcons.trophy,
++      icon: Icons.emoji_events,
+       size: 18,
+       alignment: const Alignment(-0.3, 0),
+       onPressed: () => Navigator.of(context).push(LeaderboardPage.route()),
+diff --git a/lib/leaderboard/view/leaderboard_page.dart b/lib/leaderboard/view/leaderboard_page.dart
+index 3b61a99..6a3154c 100644
+--- a/lib/leaderboard/view/leaderboard_page.dart
++++ b/lib/leaderboard/view/leaderboard_page.dart
+@@ -285,7 +285,7 @@ class _LeaderboardEntries extends StatelessWidget {
+             mainAxisSize: MainAxisSize.min,
+             children: [
+               if ([0, 1, 2].contains(index)) ...[
+-                Icon(
++                FaIcon(
+                   FontAwesomeIcons.trophy,
+                   size: 20,
+                   color: switch (index) {
+diff --git a/lib/score/input_initials/view/initials_form_view.dart b/lib/score/input_initials/view/initials_form_view.dart
+index 775d7df..26f9f64 100644
+--- a/lib/score/input_initials/view/initials_form_view.dart
++++ b/lib/score/input_initials/view/initials_form_view.dart
+@@ -280,7 +280,7 @@ class _ErrorTextWidget extends StatelessWidget {
+     return Row(
+       mainAxisAlignment: MainAxisAlignment.center,
+       children: [
+-        const Icon(
++        const FaIcon(
+           FontAwesomeIcons.circleExclamation,
+           color: Color(0xFFF48B8B),
+           size: 20,
+diff --git a/lib/score/input_initials/view/input_initials_page.dart b/lib/score/input_initials/view/input_initials_page.dart
+index dac127e..969a1ca 100644
+--- a/lib/score/input_initials/view/input_initials_page.dart
++++ b/lib/score/input_initials/view/input_initials_page.dart
+@@ -44,7 +44,7 @@ class InputInitialsPage extends StatelessWidget {
+                   border: Border.all(color: Colors.white),
+                   child: const Align(
+                     alignment: Alignment(-0.06, 0),
+-                    child: Icon(
++                    child: FaIcon(
+                       FontAwesomeIcons.trophy,
+                       size: 18,
+                       color: Colors.white,
+diff --git a/lib/score/score_overview/widgets/buttons.dart b/lib/score/score_overview/widgets/buttons.dart
+index 02e60e1..949caa2 100644
+--- a/lib/score/score_overview/widgets/buttons.dart
++++ b/lib/score/score_overview/widgets/buttons.dart
+@@ -30,7 +30,7 @@ class WebButtons extends StatelessWidget {
+           mainAxisSize: MainAxisSize.min,
+           children: [
+             _ShareButton(
+-              icon: const Icon(
++              icon: const FaIcon(
+                 FontAwesomeIcons.xTwitter,
+                 size: 20,
+                 color: Colors.white,
+@@ -42,7 +42,7 @@ class WebButtons extends StatelessWidget {
+             ),
+             const SizedBox(width: 16),
+             _ShareButton(
+-              icon: const Icon(
++              icon: const FaIcon(
+                 FontAwesomeIcons.facebook,
+                 size: 30,
+                 color: Colors.white,
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 1b788be..644e331 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -31,7 +31,7 @@ dependencies:
+   flutter_bloc: ^8.1.3
+   flutter_localizations:
+     sdk: flutter
+-  font_awesome_flutter: ^10.6.0
++  font_awesome_flutter: ^11.0.0
+   intl: ^0.20.3
+   leaderboard_repository:
+     path: packages/leaderboard_repository
