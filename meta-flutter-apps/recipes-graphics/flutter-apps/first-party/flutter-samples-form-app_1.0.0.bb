@@ -11,7 +11,7 @@ HOMEPAGE = "None"
 BUGTRACKER = "None"
 SECTION = "graphics"
 
-LICENSE = "Apache-2.0 & BSD-3-Clause & OFL-1.1"
+LICENSE = "Apache-2.0 AND BSD-3-Clause AND OFL-1.1"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=b7eeb61b41ae366e94383bca5e113fce"
 
 SRCREV = "6e54d9000b5d39be3e29c4938a248da570579347"
@@ -19,10 +19,14 @@ SRC_URI = "git://github.com/flutter/samples.git;lfs=1;branch=main;protocol=https
 
 PUBSPEC_APPNAME = "form_app"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-samples-form-app"
-PUBSPEC_IGNORE_LOCKFILE = "1"
+PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "form_app"
 
 inherit flutter-app
 
-do_compile[network] = "1"
-
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://flutter-samples-form-app-pubspec.lock"
+require flutter-samples-form-app-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}"
+PUBSPEC_LOCK_FILE = "flutter-samples-form-app-pubspec.lock"
