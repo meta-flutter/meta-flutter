@@ -21,6 +21,8 @@
 #     at runtime; CRASH_HANDLER_DSN no longer exists.
 #   * filament-view was removed from the plugins repo, as were the four
 #     firebase plugins; gamepads_linux (SDL3) was added.
+#   * plugins v3.0 dropped the flatpak plugin and the sdbus-c++ it pulled in,
+#     so the plugins no longer need an sd-bus implementation.
 #
 
 DESCRIPTION = "Toyota's Flutter Embedder that communicates with AGL-compositor/Wayland compositors"
@@ -39,7 +41,7 @@ LICENSE = "Apache-2.0\
 ${@bb.utils.contains_any('PACKAGECONFIG', 'software-sink-encoder backend-headless-egl', ' AND MIT', '', d)}"
 
 LIC_FILES_CHKSUM = "\
-    file://LICENSE;md5=39ae29158ce710399736340c60147314 \
+    file://LICENSE;md5=8a62644749cfcbf338f283868701902f \
     ${@bb.utils.contains('PACKAGECONFIG', 'disable-plugins', '', 'file://${S}/ivi-homescreen-plugins/LICENSE;md5=39ae29158ce710399736340c60147314', d)} \
     ${@bb.utils.contains_any('PACKAGECONFIG', 'software-sink-encoder backend-headless-egl', 'file://${S}/v4l2-webrtc-codec/LICENSE;md5=8992d37861cd7e48b171be43673f1d7f', '', d)} \
     "
@@ -56,34 +58,26 @@ DEPENDS += "\
     lld-native \
 "
 
-# The always-on 'common' plugin vendors sdbus-c++, which requires an sd-bus
-# implementation at configure time (libsystemd >= 238, libelogind >= 238, or
-# basu). systemd only exists as a build dependency when the distro has the
-# feature, so fall back to basu (meta-oe) otherwise. Not needed when the plugin
-# tree is compiled out entirely.
-SDBUS_PROVIDER = "${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'systemd', 'basu', d)}"
-DEPENDS += "${@bb.utils.contains('PACKAGECONFIG', 'disable-plugins', '', d.getVar('SDBUS_PROVIDER'), d)}"
-
 # Only the backends that actually open a display need the distro feature.
 REQUIRED_DISTRO_FEATURES = "\
     ${@bb.utils.contains_any('PACKAGECONFIG', 'backend-wayland-egl backend-wayland-vulkan backend-wayland-leased-drm', 'wayland', '', d)} \
     ${@bb.utils.contains_any('PACKAGECONFIG', 'backend-wayland-egl backend-drm-kms-egl backend-headless-egl', 'opengl', '', d)} \
 "
 
-HOMESCREEN_COMMIT ??= "bf37d02875c380659cb2e3f5500abb7e4bdb71c3"
-PLUGINS_COMMIT ??= "19f03e2d36faea4a64167d4dbd913e296f878eca"
+HOMESCREEN_COMMIT ??= "4bf4842c8f257f09ce1e5f5b8f29e695376f9933"
+PLUGINS_COMMIT ??= "d2ee7d133648748d0344747c26250bf1e6855c22"
 # v4l2-webrtc-codec supplies the V4L2 M2M encoder sources the embedder compiles
 # in directly (it installs nothing, so it is consumed as a source tree via
 # V4L2WC_DIR rather than as a library).
 V4L2WC_COMMIT ??= "08bddc2b63e709c3419e40d6d2ed6599e0f412be"
 
-# The plugins repo has no v3.0 branch; v3.0 builds against the plugins v2.0
-# branch, which is what upstream CI and the emb board manifests use.
+# v3.0 builds against the plugins v3.0 branch.  It has no submodules, so plain
+# git.
 #
 # Both extra trees are fetched only when built: 'disable-plugins' means no
-# plugins clone at all (and so no sd-bus dependency), and the encoder sources are
-# pulled only by the options that compile them.
-PLUGINS_SRC_URI = "gitsm://github.com/toyota-connected/ivi-homescreen-plugins.git;protocol=https;branch=v2.0;name=plugins;destsuffix=${S}/ivi-homescreen-plugins"
+# plugins clone at all, and the encoder sources are pulled only by the options
+# that compile them.
+PLUGINS_SRC_URI = "git://github.com/toyota-connected/ivi-homescreen-plugins.git;protocol=https;branch=v3.0;name=plugins;destsuffix=${S}/ivi-homescreen-plugins"
 V4L2WC_SRC_URI = "git://github.com/jwinarske/v4l2-webrtc-codec.git;protocol=https;branch=main;name=v4l2wc;destsuffix=${S}/v4l2-webrtc-codec"
 
 SRC_URI = "\
@@ -315,7 +309,6 @@ PACKAGECONFIG[camera-pipewire] = "-DBUILD_PLUGIN_CAMERA_PIPEWIRE=ON -DBUILD_PLUG
 PACKAGECONFIG[desktop_window_linux] = "-DBUILD_PLUGIN_DESKTOP_WINDOW_LINUX=ON,\
     -DBUILD_PLUGIN_DESKTOP_WINDOW_LINUX=OFF"
 PACKAGECONFIG[file_selector] = "-DBUILD_PLUGIN_FILE_SELECTOR=ON,-DBUILD_PLUGIN_FILE_SELECTOR=OFF,,zenity"
-PACKAGECONFIG[flatpak] = "-DBUILD_PLUGIN_FLATPAK=ON,-DBUILD_PLUGIN_FLATPAK=OFF,flatpak libxml2 zlib,flatpak"
 # Gamepad input over the gamepads package's channel, backed by SDL3. The
 # shell's own libinput path deliberately ignores joysticks and gamepads, and
 # Wayland has no gamepad protocol, so this is the only route for one. libsdl3 is
@@ -323,8 +316,7 @@ PACKAGECONFIG[flatpak] = "-DBUILD_PLUGIN_FLATPAK=ON,-DBUILD_PLUGIN_FLATPAK=OFF,f
 PACKAGECONFIG[gamepads_linux] = "-DBUILD_PLUGIN_GAMEPADS_LINUX=ON,\
     -DBUILD_PLUGIN_GAMEPADS_LINUX=OFF,libsdl3"
 PACKAGECONFIG[go_router] = "-DBUILD_PLUGIN_GO_ROUTER=ON,-DBUILD_PLUGIN_GO_ROUTER=OFF"
-# The 'common' plugin is upstream-default ON and is what pulls in the vendored
-# sdbus-c++ (and so the sd-bus provider dependency). Disabling it is the
+# The 'common' plugin is upstream-default ON. Disabling it is the
 # fine-grained alternative to disable-plugins -- but every other plugin links
 # plugin_common / plugin_common_glib / plugin_common_curl, so it can only be
 # turned off when no other plugin is enabled.
@@ -465,8 +457,8 @@ python () {
     # symbols.
     if 'plugin-common' not in pc and 'disable-plugins' not in pc:
         others = pc & {'audioplayer_linux', 'camera', 'camera-pipewire',
-                       'flatpak', 'google_sign_in', 'integration_test', 'pdf',
-                       'rive-text', 'video-player'}
+                       'google_sign_in', 'integration_test', 'pdf',
+                       'rive-text', 'secure-storage', 'video-player'}
         if others:
             bb.fatal("%s: the plugins below link plugin_common, so 'plugin-common' "
                      "cannot be disabled while they are enabled: %s"
@@ -478,7 +470,7 @@ python () {
                 "enabling both is redundant" % pn)
     if 'disable-plugins' in pc:
         plugins = pc & {'audioplayer_linux', 'camera', 'camera-pipewire',
-                        'desktop_window_linux', 'file_selector', 'flatpak',
+                        'desktop_window_linux', 'file_selector',
                         'gamepads_linux', 'go_router', 'google_sign_in',
                         'integration_test', 'layer-playground-view',
                         'nav_render_view', 'pdf', 'rive-text', 'secure-storage',

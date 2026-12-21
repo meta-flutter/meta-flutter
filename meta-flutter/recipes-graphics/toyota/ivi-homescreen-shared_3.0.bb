@@ -33,11 +33,11 @@ SECTION = "graphics"
 CVE_PRODUCT = "homescreen"
 
 LICENSE = "Apache-2.0"
-LIC_FILES_CHKSUM = "file://LICENSE;md5=39ae29158ce710399736340c60147314"
+LIC_FILES_CHKSUM = "file://LICENSE;md5=8a62644749cfcbf338f283868701902f"
 
 # Must stay in lock-step with the embedder recipes: the .so they link at build
 # time and the one this package installs have to be the same library.
-HOMESCREEN_COMMIT ??= "bf37d02875c380659cb2e3f5500abb7e4bdb71c3"
+HOMESCREEN_COMMIT ??= "4bf4842c8f257f09ce1e5f5b8f29e695376f9933"
 
 # gitsm: the MCP provider compiles against third_party/rapidjson, which is a
 # submodule. The other submodules are unused here but the fetch is shared with
