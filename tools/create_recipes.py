@@ -632,6 +632,16 @@ def create_recipe(directory,
     # so one bad app would take the rest down with it.
     overrides = melos_overrides(os.path.dirname(pubspec_yaml), directory) \
         if pubvendor else {}
+    # A workspace member's lockfile is the root's, and pub resolves there.
+    workspace = workspace_root_for(os.path.dirname(pubspec_yaml)) \
+        if pubvendor else None
+    pub_dir = '${S}'
+    if workspace:
+        rel = os.path.relpath(workspace, directory)
+        if rel != '.':
+            pub_dir = f'${{S}}/{rel}'
+    else:
+        pub_dir = '${S}/${FLUTTER_APPLICATION_PATH}'
     if pubvendor:
         # "pubvendor": "resolve" means always replace the committed lockfile;
         # plain true means keep it when it still holds. Read before the
@@ -774,7 +784,7 @@ def create_recipe(directory,
             f.write(f'SRC_URI += "file://{recipe_name}-pubspec.lock"\n')
             f.write(f'require {recipe_name}-pubcache.inc\n')
             f.write('inherit pub-cache\n')
-            f.write('PUBSPEC_APP_DIR = "${S}/${FLUTTER_APPLICATION_PATH}"\n')
+            f.write(f'PUBSPEC_APP_DIR = "{pub_dir}"\n')
             f.write(f'PUBSPEC_LOCK_FILE = "{recipe_name}-pubspec.lock"\n')
             if overrides:
                 f.write(f'SRC_URI += "file://{recipe_name}-pubspec_overrides.yaml"\n')
