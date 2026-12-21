@@ -1,5 +1,30 @@
 # Changelog
 
+December 21, 2026
+1. third-party apps, batch 1: vendored, dart_pdf and geolocator rolled
+   - plus_plugins (7 examples), dart_pdf (2), audioplayers and
+     geolocator_linux take the pub cache through SRC_URI, one fragment
+     and lockfile per app
+   - plus_plugins no longer runs melos bootstrap at build time.  The
+     roll writes the path overrides melos would, as a
+     pubspec_overrides.yaml next to each recipe
+   - dart_pdf 277b367d to 78055344, geolocator 137b9d0a to 5eab910b.
+     plus_plugins and audioplayers were already at tip
+2. third-party apps, batch 2: vendored, four apps removed
+   - wonderous, flutter_secure_storage, desktop_window and rive take
+     the pub cache through SRC_URI.  wonderous 30ccc36a to 90f5dc37,
+     rive 05f78c2a to 6b23853e
+   - wonderous no longer needs the network in do_compile; its one git
+     dependency is in the fragment now
+   - qr, layer_playground and pixel_snap are gone.  Each declares a
+     Dart 2 environment, so none resolves against Dart 3, and the roll
+     already skipped them; the recipes and empty packagegroups were
+     left over
+   - ped is gone: its code and flutter_signin_button no longer compile
+     against current Flutter, and upstream has not moved since January
+     2024
+   - wonderous 2.2.4 is gone, a stale copy of 2.2.7
+
 December 20, 2026
 1. ivi-homescreen, flutter-auto: roll v3.0 to v3.2.1, plugins to v3.0
    - 346 commits from bf37d028 to 4bf4842c, releases 3.2.0 and 3.2.1.

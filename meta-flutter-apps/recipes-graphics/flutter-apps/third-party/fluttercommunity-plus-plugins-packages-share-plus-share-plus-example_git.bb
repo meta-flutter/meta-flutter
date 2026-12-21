@@ -17,13 +17,18 @@ LIC_FILES_CHKSUM = "file://LICENSE;md5=aaa4daf7a83c6896af2c007b59db56e4"
 SRCREV = "907994b0e52c2c11ae2f2ccc08d0658e1c73dbaf"
 SRC_URI = "git://github.com/fluttercommunity/plus_plugins.git;lfs=1;branch=main;protocol=https"
 
-PUB_CACHE_EXTRA_ARCHIVE_PATH = "${WORKDIR}/pub_cache/bin"
-PUB_CACHE_EXTRA_ARCHIVE_CMD = "flutter pub global activate melos; \
-    melos bootstrap"
-
 PUBSPEC_APPNAME = "share_plus_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "fluttercommunity-plus-plugins-packages-share-plus-share-plus-example"
-PUBSPEC_IGNORE_LOCKFILE = "1"
+PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/share_plus/share_plus/example"
 
 inherit flutter-app
+
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://fluttercommunity-plus-plugins-packages-share-plus-share-plus-example-pubspec.lock"
+require fluttercommunity-plus-plugins-packages-share-plus-share-plus-example-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}/${FLUTTER_APPLICATION_PATH}"
+PUBSPEC_LOCK_FILE = "fluttercommunity-plus-plugins-packages-share-plus-share-plus-example-pubspec.lock"
+SRC_URI += "file://fluttercommunity-plus-plugins-packages-share-plus-share-plus-example-pubspec_overrides.yaml"
+PUBSPEC_OVERRIDES_FILE = "fluttercommunity-plus-plugins-packages-share-plus-share-plus-example-pubspec_overrides.yaml"
