@@ -533,19 +533,31 @@ jobs:
           bitbake --runall=fetch "$APP"
           BB_NO_NETWORK=1 bitbake "$APP"
 
-      - name: Build jwinarske-firebase-ffi-firebase-ffi-demo
+      - name: Build the firebase_ffi apps
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
         shell: bash
         working-directory: ../master-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
-          bitbake jwinarske-firebase-ffi-firebase-ffi-demo
-          # The hook's library has to reach the package, not just build.
-          if ! oe-pkgdata-util list-pkg-files jwinarske-firebase-ffi-firebase-ffi-demo \
-              | grep -q '/libfirebase_ffi\.so$'; then
-            echo "::error::libfirebase_ffi.so is not in the firebase-ffi-demo package"
-            exit 1
-          fi
+          # The demo and the package examples, less cloud_firestore's, which
+          # needs FIREBASE_WITH_FIRESTORE.  Vendored pub cache: fetch, then
+          # build with the network off.
+          APPS="jwinarske-firebase-ffi-firebase-ffi-demo"
+          for p in cloud-functions firebase-app-check firebase-auth \
+                   firebase-core firebase-database firebase-remote-config \
+                   firebase-storage; do
+            APPS="$APPS jwinarske-firebase-ffi-$p-ffi-example"
+          done
+          bitbake --runall=fetch $APPS
+          BB_NO_NETWORK=1 bitbake $APPS
+          # The hook's library has to reach each package, not just build.
+          for app in $APPS; do
+            if ! oe-pkgdata-util list-pkg-files $app \
+                | grep -q '/libfirebase_ffi\.so$'; then
+              echo "::error::libfirebase_ffi.so is not in the $app package"
+              exit 1
+            fi
+          done
 
       # An app whose only plugin is an FFI plugin: listed, but with no
       # registrant, which the registrant checks (#908) have to accept.

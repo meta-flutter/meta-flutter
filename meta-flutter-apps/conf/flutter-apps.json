@@ -448,6 +448,38 @@
         "generate_recipes": false
     },
     {
+        "uri": "https://github.com/jwinarske/firebase_ffi.git",
+        "branch": "main",
+        "rev": "f6ef2bc8e18f29145976d3407300a2b5c296eeb3",
+        "license_file": "LICENSE",
+        "license_type": "Apache-2.0",
+        "author": "Joel Winarske",
+        "pubvendor": true,
+        "generate_recipes": false,
+        "include": [
+            "example",
+            "packages/cloud_firestore_ffi/example",
+            "packages/cloud_functions_ffi/example",
+            "packages/firebase_app_check_ffi/example",
+            "packages/firebase_auth_ffi/example",
+            "packages/firebase_core_ffi/example",
+            "packages/firebase_database_ffi/example",
+            "packages/firebase_remote_config_ffi/example",
+            "packages/firebase_storage_ffi/example"
+        ],
+        "output_folder": {
+            "example": "recipes-graphics/flutter-apps/third-party/firebase-ffi",
+            "packages/cloud_firestore_ffi/example": "recipes-graphics/flutter-apps/third-party/firebase-ffi",
+            "packages/cloud_functions_ffi/example": "recipes-graphics/flutter-apps/third-party/firebase-ffi",
+            "packages/firebase_app_check_ffi/example": "recipes-graphics/flutter-apps/third-party/firebase-ffi",
+            "packages/firebase_auth_ffi/example": "recipes-graphics/flutter-apps/third-party/firebase-ffi",
+            "packages/firebase_core_ffi/example": "recipes-graphics/flutter-apps/third-party/firebase-ffi",
+            "packages/firebase_database_ffi/example": "recipes-graphics/flutter-apps/third-party/firebase-ffi",
+            "packages/firebase_remote_config_ffi/example": "recipes-graphics/flutter-apps/third-party/firebase-ffi",
+            "packages/firebase_storage_ffi/example": "recipes-graphics/flutter-apps/third-party/firebase-ffi"
+        }
+    },
+    {
         "uri": "https://github.com/toyota-connected/ivi-homescreen.git",
         "branch": "v3.0",
         "rev": "4bf4842c8f257f09ce1e5f5b8f29e695376f9933",
