@@ -58,6 +58,10 @@ December 21, 2026
      Built with cargo, its crates through SRC_URI
    - PACKAGECONFIG vss-location installs it and AGL's kuksa-databroker
      with the shell, and stops the parse without meta-agl-kuksa-val
+   - PACKAGECONFIG sim: ihs-vss-location-sim, a simulated car for the
+     example, as gpsd and into the databroker
+   - ihs-vss-location-example: GNSS alone against GNSS with speed and
+     yaw rate through a GNSS outage; pub dependencies through SRC_URI
 
 December 20, 2026
 1. ivi-homescreen, flutter-auto: roll v3.0 to v3.2.1, plugins to v3.0
