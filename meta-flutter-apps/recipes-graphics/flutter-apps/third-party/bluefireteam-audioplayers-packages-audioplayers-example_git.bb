@@ -19,10 +19,17 @@ SRC_URI = "git://github.com/bluefireteam/audioplayers.git;lfs=0;branch=main;prot
 
 PUBSPEC_APPNAME = "audioplayers_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "bluefireteam-audioplayers-packages-audioplayers-example"
-PUBSPEC_IGNORE_LOCKFILE = "1"
+PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/audioplayers/example"
 
 inherit flutter-app
+
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://bluefireteam-audioplayers-packages-audioplayers-example-pubspec.lock"
+require bluefireteam-audioplayers-packages-audioplayers-example-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}"
+PUBSPEC_LOCK_FILE = "bluefireteam-audioplayers-packages-audioplayers-example-pubspec.lock"
 
 RDEPENDS:${PN} += " \
     gstreamer1.0 \

@@ -14,15 +14,22 @@ SECTION = "graphics"
 LICENSE = "Apache-2.0"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=5335066555b14d832335aa4660d6c376"
 
-SRCREV = "277b367da3bc1a11bc09d211165e62e33c300897"
+SRCREV = "78055344ed68971f2a8134b16b21edd603247d11"
 SRC_URI = "git://github.com/DavBfr/dart_pdf.git;lfs=0;branch=master;protocol=https"
 
 PUBSPEC_APPNAME = "printing_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "davbfr-dart-pdf-printing-example"
-PUBSPEC_IGNORE_LOCKFILE = "1"
+PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "printing/example"
 
 inherit flutter-app
+
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://davbfr-dart-pdf-printing-example-pubspec.lock"
+require davbfr-dart-pdf-printing-example-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}/${FLUTTER_APPLICATION_PATH}"
+PUBSPEC_LOCK_FILE = "davbfr-dart-pdf-printing-example-pubspec.lock"
 
 RDEPENDS:${PN} += " \
     pdfium \
