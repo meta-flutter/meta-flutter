@@ -1,0 +1,10 @@
+
+# Tools that run during the build, protoc for one, built for the build
+# host with chromium's clang and the host's headers.  Appended only when
+# host and target differ; otherwise the target toolchain is this one.
+clang_toolchain("clang_@GN_HOST_ARCH@") {
+  toolchain_args = {
+    current_cpu = "@GN_HOST_ARCH@"
+    current_os = "linux"
+  }
+}
