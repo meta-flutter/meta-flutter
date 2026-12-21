@@ -1,0 +1,108 @@
+From b538e8fd2a23f03d719849e2ca0812ce4abd62ab Mon Sep 17 00:00:00 2001
+From: Joel Winarske <joel.winarske@linux.com>
+Date: Mon, 21 Dec 2026 07:34:13 -0800
+Subject: [PATCH 1/5] Update intl to 0.20 and generate localizations into lib
+
+Flutter 3.32 removed the synthetic flutter_gen package, and the
+Flutter SDK now pins intl 0.20.  Generate the localizations into
+lib/l10n/gen and import them from there.  pinball_components and
+authentication_repository move to intl 0.20 with the app.
+
+Upstream-Status: Inappropriate [upstream archived]
+Signed-off-by: Joel Winarske <joel.winarske@linux.com>
+---
+ .gitignore                                      | 3 +++
+ l10n.yaml                                       | 1 +
+ lib/l10n/l10n.dart                              | 4 ++--
+ packages/authentication_repository/pubspec.yaml | 2 +-
+ packages/pinball_components/pubspec.yaml        | 2 +-
+ pubspec.yaml                                    | 2 +-
+ test/game/pinball_game_test.dart                | 2 +-
+ 7 files changed, 10 insertions(+), 6 deletions(-)
+
+diff --git a/.gitignore b/.gitignore
+index f4cd76f..9c00b8e 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -135,3 +135,6 @@ lib/firebase_options.dart
+ 
+ test/.test_runner.dart
+ web/__/firebase/init.js
++
++# flutter gen-l10n output
++lib/l10n/gen/
+diff --git a/l10n.yaml b/l10n.yaml
+index 6f72a55..2abd30e 100644
+--- a/l10n.yaml
++++ b/l10n.yaml
+@@ -2,3 +2,4 @@ arb-dir: lib/l10n/arb
+ template-arb-file: app_en.arb
+ output-localization-file: app_localizations.dart
+ nullable-getter: false
++output-dir: lib/l10n/gen
+diff --git a/lib/l10n/l10n.dart b/lib/l10n/l10n.dart
+index 17c891b..399cd5d 100644
+--- a/lib/l10n/l10n.dart
++++ b/lib/l10n/l10n.dart
+@@ -1,7 +1,7 @@
+ import 'package:flutter/widgets.dart';
+-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
++import 'package:pinball/l10n/gen/app_localizations.dart';
+ 
+-export 'package:flutter_gen/gen_l10n/app_localizations.dart';
++export 'package:pinball/l10n/gen/app_localizations.dart';
+ 
+ extension AppLocalizationsX on BuildContext {
+   AppLocalizations get l10n => AppLocalizations.of(this);
+diff --git a/packages/authentication_repository/pubspec.yaml b/packages/authentication_repository/pubspec.yaml
+index ff5c6de..0b6fa68 100644
+--- a/packages/authentication_repository/pubspec.yaml
++++ b/packages/authentication_repository/pubspec.yaml
+@@ -11,7 +11,7 @@ dependencies:
+   firebase_core: ^3.1.1
+   flutter:
+     sdk: flutter
+-  intl: ^0.19.0
++  intl: ^0.20.3
+ 
+ dev_dependencies:
+   flutter_test:
+diff --git a/packages/pinball_components/pubspec.yaml b/packages/pinball_components/pubspec.yaml
+index e18cdee..e53ae7f 100644
+--- a/packages/pinball_components/pubspec.yaml
++++ b/packages/pinball_components/pubspec.yaml
+@@ -13,7 +13,7 @@ dependencies:
+   flame_forge2d: ^0.18.1
+   flutter:
+     sdk: flutter
+-  intl: ^0.19.0
++  intl: ^0.20.3
+   pinball_audio:
+     path: ../pinball_audio
+   pinball_flame:
+diff --git a/pubspec.yaml b/pubspec.yaml
+index a7b2828..ccb4072 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -24,7 +24,7 @@ dependencies:
+     sdk: flutter
+   geometry:
+     path: packages/geometry
+-  intl: ^0.19.0
++  intl: ^0.20.3
+   leaderboard_repository:
+     path: packages/leaderboard_repository
+   pinball_audio:
+diff --git a/test/game/pinball_game_test.dart b/test/game/pinball_game_test.dart
+index 1a4e587..00b7c59 100644
+--- a/test/game/pinball_game_test.dart
++++ b/test/game/pinball_game_test.dart
+@@ -6,7 +6,7 @@ import 'package:flame/src/gestures/events.dart';
+ import 'package:flame_bloc/flame_bloc.dart';
+ import 'package:flame_test/flame_test.dart';
+ import 'package:flutter/gestures.dart';
+-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
++import 'package:pinball/l10n/gen/app_localizations.dart';
+ import 'package:flutter_test/flutter_test.dart';
+ import 'package:leaderboard_repository/leaderboard_repository.dart';
+ import 'package:mocktail/mocktail.dart';

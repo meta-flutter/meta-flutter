@@ -1,0 +1,133 @@
+From 6b2d6aa305f1c6420e07da00bc0fcfd435cccf21 Mon Sep 17 00:00:00 2001
+From: Joel Winarske <joel.winarske@linux.com>
+Date: Mon, 21 Dec 2026 07:35:07 -0800
+Subject: [PATCH 2/5] Use firebase_ffi for Firebase on Linux
+
+FlutterFire has no Linux implementations.  firebase_core_ffi,
+firebase_auth_ffi and cloud_firestore_ffi implement its platform
+interfaces over the Firebase C++ SDK, so the app keeps using
+firebase_core, firebase_auth and cloud_firestore.  They target
+FlutterFire's current majors: firebase_core 4, firebase_auth 6 and
+cloud_firestore 6, here and in the two repository packages.
+
+firebase_options.dart has no Linux options, so on Linux the project
+comes from google-services.json through firebase_ffi.
+
+The hooks block configures firebase_ffi's build hook for Auth and
+Firestore.  with_firebase: false is the host default; a build against
+the SDK replaces the block.
+
+Upstream-Status: Inappropriate [upstream archived]
+Signed-off-by: Joel Winarske <joel.winarske@linux.com>
+---
+ lib/main.dart                                 | 21 ++++++++++++++++++-
+ .../authentication_repository/pubspec.yaml    |  4 ++--
+ packages/leaderboard_repository/pubspec.yaml  |  2 +-
+ pubspec.yaml                                  | 20 +++++++++++++++---
+ 4 files changed, 40 insertions(+), 7 deletions(-)
+
+diff --git a/lib/main.dart b/lib/main.dart
+index 3e8643d..4aca0fa 100644
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -4,6 +4,8 @@ import 'package:authentication_repository/authentication_repository.dart';
+ import 'package:cloud_firestore/cloud_firestore.dart';
+ import 'package:firebase_auth/firebase_auth.dart';
+ import 'package:firebase_core/firebase_core.dart';
++import 'package:firebase_ffi/google_services.dart';
++import 'package:flutter/foundation.dart';
+ import 'package:flutter/widgets.dart';
+ import 'package:flutter_bloc/flutter_bloc.dart';
+ import 'package:leaderboard_repository/leaderboard_repository.dart';
+@@ -14,9 +16,26 @@ import 'package:pinball_audio/pinball_audio.dart';
+ import 'package:platform_helper/platform_helper.dart';
+ import 'package:share_repository/share_repository.dart';
+ 
++/// FlutterFire generates no options for Linux.  firebase_ffi reads the
++/// project from google-services.json instead: $GOOGLE_SERVICES_JSON, or
++/// the file in the working directory.
++FirebaseOptions _firebaseOptions() {
++  if (kIsWeb || defaultTargetPlatform != TargetPlatform.linux) {
++    return DefaultFirebaseOptions.currentPlatform;
++  }
++  final config = GoogleServicesConfig.load();
++  return FirebaseOptions(
++    apiKey: config.apiKey,
++    appId: config.appId,
++    messagingSenderId: config.messagingSenderId ?? '',
++    projectId: config.projectId,
++    storageBucket: config.storageBucket,
++  );
++}
++
+ Future<App> bootstrap() async {
+   WidgetsFlutterBinding.ensureInitialized();
+-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
++  await Firebase.initializeApp(options: _firebaseOptions());
+   final leaderboardRepository =
+       LeaderboardRepository(FirebaseFirestore.instance);
+   const shareRepository =
+diff --git a/packages/authentication_repository/pubspec.yaml b/packages/authentication_repository/pubspec.yaml
+index 0b6fa68..04638f3 100644
+--- a/packages/authentication_repository/pubspec.yaml
++++ b/packages/authentication_repository/pubspec.yaml
+@@ -7,8 +7,8 @@ environment:
+   sdk: "^3.4.3"
+ 
+ dependencies:
+-  firebase_auth: ^5.1.1
+-  firebase_core: ^3.1.1
++  firebase_auth: ^6.0.0
++  firebase_core: ^4.0.0
+   flutter:
+     sdk: flutter
+   intl: ^0.20.3
+diff --git a/packages/leaderboard_repository/pubspec.yaml b/packages/leaderboard_repository/pubspec.yaml
+index b0aff1d..d4055db 100644
+--- a/packages/leaderboard_repository/pubspec.yaml
++++ b/packages/leaderboard_repository/pubspec.yaml
+@@ -7,7 +7,7 @@ environment:
+   sdk: "^3.4.3"
+ 
+ dependencies:
+-  cloud_firestore: ^5.0.2
++  cloud_firestore: ^6.0.0
+   equatable: ^2.0.3
+   flutter:
+     sdk: flutter
+diff --git a/pubspec.yaml b/pubspec.yaml
+index ccb4072..c5c9edc 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -10,10 +10,14 @@ dependencies:
+   authentication_repository:
+     path: packages/authentication_repository
+   bloc: ^8.1.4
+-  cloud_firestore: ^5.0.2
++  cloud_firestore: ^6.0.0
++  cloud_firestore_ffi: ^0.2.0
+   equatable: ^2.0.3
+-  firebase_auth: ^5.1.1
+-  firebase_core: ^3.1.1
++  firebase_auth: ^6.0.0
++  firebase_auth_ffi: ^0.2.0
++  firebase_core: ^4.0.0
++  firebase_core_ffi: ^0.2.0
++  firebase_ffi: ^0.2.1
+   flame: ^1.18.0
+   flame_bloc: ^1.12.0
+   flame_forge2d: ^0.18.1
+@@ -63,3 +67,13 @@ flutter:
+ 
+ flutter_gen:
+   line_length: 80
++
++# firebase_ffi's build hook.  with_firebase: false builds the library
++# without the Firebase C++ SDK, so pub get and analyze need nothing
++# installed; a build against the SDK replaces this block, as the
++# meta-flutter recipe does.
++hooks:
++  user_defines:
++    firebase_ffi:
++      products: [auth, firestore]
++      with_firebase: false
