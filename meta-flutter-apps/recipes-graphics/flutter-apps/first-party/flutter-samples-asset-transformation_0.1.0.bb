@@ -21,7 +21,14 @@ S = "${WORKDIR}/git"
 
 PUBSPEC_APPNAME = "asset_transformation"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-samples-asset-transformation"
-PUBSPEC_IGNORE_LOCKFILE = "1"
+PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "asset_transformation"
 
 inherit flutter-app
+
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://flutter-samples-asset-transformation-pubspec.lock"
+require flutter-samples-asset-transformation-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}"
+PUBSPEC_LOCK_FILE = "flutter-samples-asset-transformation-pubspec.lock"
