@@ -17,6 +17,20 @@ December 20, 2026
    - all three definitions of HOMESCREEN_COMMIT move together
    - new upstream options, the DRM lease manager backend and security
      hardening, default off and have no PACKAGECONFIG yet
+2. ivi-homescreen test apps: vendored, and three added
+   - the pub cache comes through SRC_URI.  The roll writes the
+     fragments to toyota/pubvendor/ from a new ivi-homescreen entry in
+     flutter-apps.json, which keeps the recipes hand-written and pins
+     the same rev as HOMESCREEN_COMMIT
+   - recipes set PUBSPEC_APPNAME before the require, since the
+     fragment name is derived from it at parse time
+   - new: platform_info_test, pv_bench and examples/cockpit_demo
+   - pv_bench loads its platform view producer over FFI.  Upstream
+     builds it out of tree against an embedder build; the recipe
+     compiles its one source file against ivi-homescreen-shared, GBM
+     and libdrm and puts it in the bundle's lib/, where the app looks
+     when started from the bundle directory.  It needs a DRM/KMS
+     backend and a render node to do anything
 
 December 3, 2026
 1. gn, cipd, common: the subprocess_setup preexec_fn is gone

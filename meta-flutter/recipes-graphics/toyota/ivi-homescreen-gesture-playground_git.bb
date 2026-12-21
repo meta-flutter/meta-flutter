@@ -10,6 +10,5 @@ arena, plus a live diagnostic surface for the pointer input stack. Useful \
 for validating touch, mouse, trackpad and stylus input on a given embedder \
 and backend."
 
-require ivi-homescreen-test.inc
-
 PUBSPEC_APPNAME = "gesture_playground"
+require ivi-homescreen-test.inc
