@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: MIT
 #
 # Start every Flutter app bundle in the image under a headless Weston and
-# check that it keeps running, logs no Dart error and draws something.
+# check that it keeps running, logs no Dart error and draws something.  An
+# app that exits 0 on its own with no error, such as a self-checking
+# integration test, passes too.
 #
 # Writes flutter-apps.json and one screenshot per app to
 # ${WORKDIR}/flutter-apps/ of the image recipe.
@@ -9,6 +11,8 @@
 # FLUTTER_APPS_EMBEDDER: embedder command, the bundle directory is appended
 # (default "homescreen -b", ivi-homescreen).
 # FLUTTER_APPS_SETTLE: seconds to wait before checking (default 15).
+# FLUTTER_APPS_SKIP: install suffixes of apps not to start, such as ones that
+# need a GPU or a DRM/KMS backend.  Reported as skipped.
 #
 # Needs weston with the headless backend, weston-examples for
 # weston-screenshooter, and an embedder.  No GPU: weston renders with pixman
@@ -20,6 +24,9 @@
 #   EXTRA_IMAGE_FEATURES += "allow-empty-password empty-root-password allow-root-login"
 #   PACKAGECONFIG:append:pn-weston = " headless"
 #   CORE_IMAGE_EXTRA_INSTALL += "ivi-homescreen weston-examples packagegroup-flutter-samples"
+#   # The test reads these from the image's testdata.json, written with the
+#   # rootfs; without this a change to them needs a rootfs rebuild by hand.
+#   write_image_test_data[vardeps] += "FLUTTER_APPS_EMBEDDER FLUTTER_APPS_SETTLE FLUTTER_APPS_SKIP"
 #
 #   bitbake core-image-weston && bitbake -c testimage core-image-weston
 
@@ -111,6 +118,7 @@ class FlutterAppsTest(OERuntimeTestCase):
         os.makedirs(cls.out, exist_ok=True)
         cls.embedder = cls.td.get('FLUTTER_APPS_EMBEDDER') or 'homescreen -b'
         cls.settle = int(cls.td.get('FLUTTER_APPS_SETTLE') or 15)
+        cls.skip = set((cls.td.get('FLUTTER_APPS_SKIP') or '').split())
 
     def _weston(self):
         self.target.run('systemctl stop weston.service weston.socket 2>/dev/null; '
@@ -136,11 +144,21 @@ class FlutterAppsTest(OERuntimeTestCase):
         app = bundle.split('/')[4]
         log = f'/tmp/{app}.log'
         r = {'app': app, 'bundle': bundle}
-        self.target.run(f'cd /tmp && {ENV} {self.embedder} {bundle} '
-                        f'</dev/null >{log} 2>&1 & echo $! > /tmp/{app}.pid')
+        # The subshell records the exit code, so an app that finishes its own
+        # checks and exits 0, as some integration tests do, is told apart from
+        # one that crashed.  It starts in the bundle directory, where an app
+        # that loads a native library from lib/ over FFI finds it.
+        self.target.run(f'rm -f /tmp/{app}.rc; (cd {bundle} && {ENV} {self.embedder} '
+                        f'{bundle} </dev/null >{log} 2>&1 & echo $! > /tmp/{app}.pid; '
+                        f'wait $!; echo $? > /tmp/{app}.rc) >/dev/null 2>&1 &')
         time.sleep(self.settle)
         status, _ = self.target.run(f'kill -0 $(cat /tmp/{app}.pid)')
         r['alive'] = status == 0
+        r['exit'] = None
+        if not r['alive']:
+            status, rc = self.target.run(f'cat /tmp/{app}.rc')
+            if status == 0 and rc.strip().isdigit():
+                r['exit'] = int(rc.strip())
         self.target.run(f'rm -f /tmp/wayland-screenshot-*.png; '
                         f'cd /tmp && {ENV} weston-screenshooter')
         status, shot = self.target.run('ls /tmp/wayland-screenshot-*.png | head -n 1')
@@ -160,7 +178,8 @@ class FlutterAppsTest(OERuntimeTestCase):
         with open(os.path.join(self.out, f'{app}.log'), 'w') as f:
             f.write(text)
         r['errors'] = [l for l in text.splitlines() if any(e in l for e in ERRORS)][:10]
-        r['ok'] = bool(r['alive'] and not r['errors'] and (r['colors'] or 0) > 1)
+        drew = (r['colors'] or 0) > 1
+        r['ok'] = not r['errors'] and (r['alive'] and drew or r['exit'] == 0)
         return r
 
     @OETestDepends(['ssh.SSHTest.test_ssh'])
@@ -171,11 +190,16 @@ class FlutterAppsTest(OERuntimeTestCase):
         self.assertTrue(bundles, 'no Flutter app bundles in the image')
         results = []
         for bundle in bundles:
+            if bundle.split('/')[4] in self.skip:
+                results.append({'app': bundle.split('/')[4], 'bundle': bundle,
+                                'skipped': True, 'ok': True})
+                self.logger.info('SKIP %s', bundle.split('/')[4])
+                continue
             r = self._run_one(bundle)
             results.append(r)
-            self.logger.info('%s %s alive=%s colors=%s errors=%d',
-                             'PASS' if r['ok'] else 'FAIL', r['app'],
-                             r['alive'], r['colors'], len(r['errors']))
+            self.logger.info('%s %s alive=%s exit=%s colors=%s errors=%d',
+                             'PASS' if r['ok'] else 'FAIL', r['app'], r['alive'],
+                             r['exit'], r['colors'], len(r['errors']))
         with open(os.path.join(self.out, 'flutter-apps.json'), 'w') as f:
             json.dump(results, f, indent=1)
         failed = [r['app'] for r in results if not r['ok']]
