@@ -65,7 +65,7 @@ REQUIRED_DISTRO_FEATURES = "\
 "
 
 HOMESCREEN_COMMIT ??= "4bf4842c8f257f09ce1e5f5b8f29e695376f9933"
-PLUGINS_COMMIT ??= "d2ee7d133648748d0344747c26250bf1e6855c22"
+PLUGINS_COMMIT ??= "496f0878d0192d7e6af7d6c90dc1c8734acb474d"
 # v4l2-webrtc-codec supplies the V4L2 M2M encoder sources the embedder compiles
 # in directly (it installs nothing, so it is consumed as a source tree via
 # V4L2WC_DIR rather than as a library).
