@@ -24,6 +24,11 @@ December 21, 2026
      against current Flutter, and upstream has not moved since January
      2024
    - wonderous 2.2.4 is gone, a stale copy of 2.2.7
+3. ivi-homescreen: plugins v3.0.6 to v3.0.7
+   - audioplayers_linux answers setAudioContext; audioplayers 6.8 sends
+     it before each sound, and flame_audio games had none
+   - the shared GLib loop exits without GLib criticals or a hang
+   - video_player_linux: a fakesink run keeps real time
 
 December 20, 2026
 1. ivi-homescreen, flutter-auto: roll v3.0 to v3.2.1, plugins to v3.0
