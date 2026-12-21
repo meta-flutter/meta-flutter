@@ -189,6 +189,28 @@ PACKAGECONFIG[remote_config] = "-DFIREBASE_INCLUDE_REMOTE_CONFIG=ON,-DFIREBASE_I
 PACKAGECONFIG[app_check] = "-DFIREBASE_INCLUDE_APP_CHECK=ON,-DFIREBASE_INCLUDE_APP_CHECK=OFF"
 PACKAGECONFIG[firestore] = "-DFIREBASE_INCLUDE_FIRESTORE=ON,-DFIREBASE_INCLUDE_FIRESTORE=OFF"
 
+# Until Firestore's dependencies come through SRC_URI, its CMake fetches them
+# in do_configure, which has no network by default.
+#
+# Firestore also makes Python virtualenvs in the build tree and looks for their
+# interpreters with find_program, which ONLY confines to the sysroots.
+python () {
+    if bb.utils.contains('PACKAGECONFIG', 'firestore', True, False, d):
+        d.setVarFlag('do_configure', 'network', True)
+        d.setVar('OECMAKE_FIND_ROOT_PATH_MODE_PROGRAM', 'BOTH')
+        d.appendVarFlag('do_compile', 'prefuncs', ' firestore_fixups')
+}
+
+# Firestore's source arrives in do_configure, so it is fixed up here.
+# quadruple_builder.cc calls labs() and only gets <cstdlib> transitively,
+# which libc++ no longer provides.
+firestore_fixups() {
+    f=${B}/external/src/firestore/Firestore/core/src/util/quadruple_builder.cc
+    [ -f $f ] || bbfatal "no Firestore source at $f"
+    grep -q '^#include <cstdlib>' $f || \
+        sed -i 's|^#include <cmath>$|&\n#include <cstdlib>|' $f
+}
+
 # Put the supplied sources where the SDK expects to have downloaded them.
 #
 # Copied rather than symlinked: download_external_sources() appends

@@ -29,6 +29,16 @@ December 21, 2026
      it before each sound, and flame_audio games had none
    - the shared GLib loop exits without GLib criticals or a hang
    - video_player_linux: a fakesink run keeps real time
+4. firebase_ffi apps: a class, and Firestore builds in Yocto
+   - firebase-ffi-app.bbclass carries what any firebase_ffi app needs:
+     the hook's user_defines, the Firestore switch, the link check and
+     google-services.json.  The firebase_ffi recipes inherit it
+   - firebase-cpp-sdk with FIREBASE_WITH_FIRESTORE = "1": do_configure
+     gets the network for Firestore's own fetches, finds the Python of
+     the virtualenvs it makes, and quadruple_builder.cc gets <cstdlib>
+   - the roll applies a recipe's patches to its clone before resolving,
+     so a patched pubspec.yaml is what gets vendored, and prints the
+     traceback when a repo fails
 
 December 20, 2026
 1. ivi-homescreen, flutter-auto: roll v3.0 to v3.2.1, plugins to v3.0
