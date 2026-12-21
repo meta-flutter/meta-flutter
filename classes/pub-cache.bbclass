@@ -62,6 +62,18 @@ python do_install_pubspec_lock() {
     dst = os.path.join(d.getVar('PUBSPEC_APP_DIR'), 'pubspec.lock')
     shutil.copyfile(src, dst)
     bb.note("installed vendored pubspec.lock from %s" % name)
+
+    # What melos bootstrap would have written; the lockfile was resolved
+    # with it.  See melos_overrides() in tools/create_recipes.py.
+    name = d.getVar('PUBSPEC_OVERRIDES_FILE')
+    if name:
+        src = os.path.join(base, name)
+        if not os.path.isfile(src):
+            bb.fatal("PUBSPEC_OVERRIDES_FILE %s not found in %s; is it in SRC_URI?"
+                     % (name, base))
+        shutil.copyfile(src, os.path.join(d.getVar('PUBSPEC_APP_DIR'),
+                                          'pubspec_overrides.yaml'))
+        bb.note("installed pubspec_overrides.yaml from %s" % name)
 }
 # after do_patch, not just do_unpack: a patch -- or a task ordered around
 # one, such as flutter-app-native's do_configure_native_hooks -- can change

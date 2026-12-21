@@ -64,6 +64,23 @@ rather than failing the roll, and its recipe is written *without* the
 `require` line -- a recipe requiring a fragment that was never generated is
 a parse error for the whole layer.
 
+### Melos
+
+A vendored app gets no `melos bootstrap`: it resolves offline at build
+time, and `pub global activate melos` would pull an unpinned Melos.
+
+In a repo with `melos.yaml` and no pub workspace, bootstrap writes a
+`pubspec_overrides.yaml` pointing each package at the in-repo copy of
+the siblings it depends on.  Without it an example resolves the published
+plugin, and the lockfile pins code other than what SRCREV checks out.
+The roll writes the same file from the `packages` globs, resolves with
+it, and ships it as `<recipe>-pubspec_overrides.yaml`; the recipe sets
+`PUBSPEC_OVERRIDES_FILE` and `pub-cache.bbclass` installs it beside the
+lockfile.
+
+Melos on pub workspaces (`resolution: workspace`) needs neither: it
+resolves at the workspace root like any other member.
+
 ## Consuming a fragment by hand
 
     FILESEXTRAPATHS:prepend := "${THISDIR}:"
