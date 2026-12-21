@@ -446,5 +446,30 @@
         "folder": "third-party",
         "pubvendor": true,
         "generate_recipes": false
+    },
+    {
+        "uri": "https://github.com/toyota-connected/ivi-homescreen.git",
+        "branch": "v3.0",
+        "rev": "4bf4842c8f257f09ce1e5f5b8f29e695376f9933",
+        "license_file": "LICENSE",
+        "license_type": "Apache-2.0",
+        "author": "Toyota Connected North America",
+        "pubvendor": true,
+        "generate_recipes": false,
+        "output_folder": {
+            "examples/cockpit_demo": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/gesture_playground": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/hardware_keyboard_test": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/keyboard_test": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/mcp_drive_test": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/multi_touch_test": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/multi_view_test": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/osgi_activator_test": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/platform_info_test": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/pv_bench": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/scroll_bench": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/stopwatch_stress_test": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/watchdog_test": "../meta-flutter/recipes-graphics/toyota/pubvendor"
+        }
     }
 ]

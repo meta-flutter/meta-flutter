@@ -8,9 +8,8 @@ SUMMARY = "keyboard_test"
 DESCRIPTION = "Integration test app for the ivi-homescreen keyboard pipeline, \
 covering text entry, IME composition and emoji rendering."
 
-require ivi-homescreen-test.inc
-
 PUBSPEC_APPNAME = "keyboard_test"
+require ivi-homescreen-test.inc
 
 # The pubspec declares three font assets under fonts/, and the repository does
 # not ship them: .gitignore excludes the directory and fetch_fonts.sh downloads
@@ -35,7 +34,7 @@ SRC_URI[notolicense.sha256sum] = "500bb1ccf43df7bbb522112f9133a52b16e1c35e809632
 # and Noto Color Emoji is OFL-1.1.
 LICENSE = "Apache-2.0 AND Bitstream-Vera AND OFL-1.1"
 LIC_FILES_CHKSUM = "\
-    file://LICENSE;md5=39ae29158ce710399736340c60147314 \
+    file://LICENSE;md5=8a62644749cfcbf338f283868701902f \
     file://${UNPACKDIR}/ihs-fonts/dejavu-fonts-ttf-2.37/LICENSE;md5=449b2c30bfe5fa897fe87b8b70b16cfa \
     file://${UNPACKDIR}/ihs-fonts/LICENSE.noto-emoji;md5=cdc5040ed1e8cf5d3516f5285fd7b636 \
     "

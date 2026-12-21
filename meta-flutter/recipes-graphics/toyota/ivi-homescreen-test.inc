@@ -16,7 +16,8 @@
 # Those are C++ sources built by the embedder's own CMake, not Flutter
 # applications, so they have no recipe here.
 #
-# Consumers set PUBSPEC_APPNAME; the application path follows from it.
+# Consumers set PUBSPEC_APPNAME before the require; the application path and
+# the vendored pub cache follow from it.
 #
 
 AUTHOR = "Toyota Connected North America"
@@ -25,16 +26,28 @@ BUGTRACKER = "https://github.com/toyota-connected/ivi-homescreen/issues"
 SECTION = "graphics"
 
 LICENSE = "Apache-2.0"
-LIC_FILES_CHKSUM = "file://LICENSE;md5=39ae29158ce710399736340c60147314"
+LIC_FILES_CHKSUM = "file://LICENSE;md5=8a62644749cfcbf338f283868701902f"
 
-HOMESCREEN_COMMIT ??= "bf37d02875c380659cb2e3f5500abb7e4bdb71c3"
+HOMESCREEN_COMMIT ??= "4bf4842c8f257f09ce1e5f5b8f29e695376f9933"
 SRCREV = "${HOMESCREEN_COMMIT}"
 
 # Plain git rather than the embedder's gitsm. The apps are pure Dart and none of
 # the submodules contribute to a bundle, so cloning them would only cost time.
 SRC_URI = "git://github.com/toyota-connected/ivi-homescreen.git;protocol=https;branch=v3.0"
 
-FLUTTER_APPLICATION_PATH = "test/integration/${PUBSPEC_APPNAME}"
+FLUTTER_APPLICATION_DIR ??= "test/integration"
+FLUTTER_APPLICATION_PATH = "${FLUTTER_APPLICATION_DIR}/${PUBSPEC_APPNAME}"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "${PN}"
 
 inherit flutter-app
+
+# The pub cache comes through SRC_URI.  The roll writes the fragments to
+# pubvendor/ from the ivi-homescreen entry in flutter-apps.json, whose rev must
+# be HOMESCREEN_COMMIT.
+PUBVENDOR_NAME = "toyota-connected-ivi-homescreen-${@'${FLUTTER_APPLICATION_PATH}'.replace('/', '-').replace('_', '-')}"
+FILESEXTRAPATHS:prepend := "${THISDIR}/pubvendor:"
+SRC_URI += "file://${PUBVENDOR_NAME}-pubspec.lock"
+require pubvendor/${PUBVENDOR_NAME}-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}/${FLUTTER_APPLICATION_PATH}"
+PUBSPEC_LOCK_FILE = "${PUBVENDOR_NAME}-pubspec.lock"

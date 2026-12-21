@@ -1,5 +1,37 @@
 # Changelog
 
+December 20, 2026
+1. ivi-homescreen, flutter-auto: roll v3.0 to v3.2.1, plugins to v3.0
+   - 346 commits from bf37d028 to 4bf4842c, releases 3.2.0 and 3.2.1.
+     The ihs_shared ABI goes from 1.23 to 1.31, additions only
+   - plugins move from the v2.0 branch to v3.0 at d2ee7d13, 128
+     commits.  v3.0 contains all of v2.0
+   - plugins v3.0 removed the flatpak plugin and sdbus-c++ with it, so
+     PACKAGECONFIG[flatpak] and the sd-bus provider dependency (systemd
+     or basu) go.  The plugins repo has no submodules left, so it is
+     fetched with git rather than gitsm
+   - secure_storage links plugin_common now, so it joins the set that
+     keeps plugin-common from being disabled
+   - LICENSE is the full Apache-2.0 text upstream now, so
+     LIC_FILES_CHKSUM moves
+   - all three definitions of HOMESCREEN_COMMIT move together
+   - new upstream options, the DRM lease manager backend and security
+     hardening, default off and have no PACKAGECONFIG yet
+2. ivi-homescreen test apps: vendored, and three added
+   - the pub cache comes through SRC_URI.  The roll writes the
+     fragments to toyota/pubvendor/ from a new ivi-homescreen entry in
+     flutter-apps.json, which keeps the recipes hand-written and pins
+     the same rev as HOMESCREEN_COMMIT
+   - recipes set PUBSPEC_APPNAME before the require, since the
+     fragment name is derived from it at parse time
+   - new: platform_info_test, pv_bench and examples/cockpit_demo
+   - pv_bench loads its platform view producer over FFI.  Upstream
+     builds it out of tree against an embedder build; the recipe
+     compiles its one source file against ivi-homescreen-shared, GBM
+     and libdrm and puts it in the bundle's lib/, where the app looks
+     when started from the bundle directory.  It needs a DRM/KMS
+     backend and a render node to do anything
+
 December 3, 2026
 1. gn, cipd, common: the subprocess_setup preexec_fn is gone
    - bitbake f15f5ca8a3b9 removed subprocess_setup.  The whole body was
