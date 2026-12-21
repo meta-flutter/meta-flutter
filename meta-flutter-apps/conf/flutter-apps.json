@@ -331,6 +331,35 @@
         }
     },
     {
+        "uri": "https://github.com/flutter-team-archive/pinball",
+        "branch": "main",
+        "license_file": "LICENSE",
+        "license_type": "MIT",
+        "author": "Google",
+        "folder": "first-party",
+        "pubvendor": true,
+        "ignore": [
+            "packages/pinball_components/sandbox"
+        ],
+        "src_folder": "pinball",
+        "src_files": {
+            "": [
+                "0001-Update-intl-to-0.20-and-generate-localizations-into-.patch",
+                "0002-Use-firebase_ffi-for-Firebase-on-Linux.patch",
+                "0003-Run-without-a-Firebase-project.patch",
+                "0004-Update-flame-to-1.38.patch",
+                "0005-Load-the-pooled-sound-effects-as-assets.patch"
+            ]
+        },
+        "variables": {
+            "": [
+                "FIREBASE_FFI_PRODUCTS = \"auth firestore\"",
+                "FIREBASE_FFI_NEEDS_FIRESTORE = \"1\"",
+                "inherit firebase-ffi-app"
+            ]
+        }
+    },
+    {
         "uri": "https://github.com/rive-app/rive-flutter.git",
         "branch": "master",
         "license_file": "LICENSE",
