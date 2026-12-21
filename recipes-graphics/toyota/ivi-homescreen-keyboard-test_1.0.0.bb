@@ -8,9 +8,8 @@ SUMMARY = "keyboard_test"
 DESCRIPTION = "Integration test app for the ivi-homescreen keyboard pipeline, \
 covering text entry, IME composition and emoji rendering."
 
-require ivi-homescreen-test.inc
-
 PUBSPEC_APPNAME = "keyboard_test"
+require ivi-homescreen-test.inc
 
 # The pubspec declares three font assets under fonts/, and the repository does
 # not ship them: .gitignore excludes the directory and fetch_fonts.sh downloads
