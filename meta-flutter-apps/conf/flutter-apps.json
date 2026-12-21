@@ -190,6 +190,7 @@
         "license_type": "MIT",
         "author": "Luan Nico",
         "folder": "third-party",
+        "pubvendor": true,
         "rdepends": {
             "packages/audioplayers/example": [
                 "gstreamer1.0",
@@ -220,6 +221,7 @@
         "license_type": "MIT",
         "author": "baseflow",
         "folder": "third-party",
+        "pubvendor": true,
         "ignore": [
             "geolocator/example",
             "geolocator_android/example",
@@ -263,6 +265,7 @@
         "license_type": "BSD-3-Clause",
         "author": "Flutter Community",
         "folder": "third-party",
+        "pubvendor": true,
         "ignore": [
             "packages/android_alarm_manager_plus/example",
             "packages/android_intent_plus/example"
@@ -275,6 +278,7 @@
         "license_type": "Apache-2.0",
         "author": "David PHAM-VAN",
         "folder": "third-party",
+        "pubvendor": true,
         "rdepends": {
             "demo": [
                 "pdfium"

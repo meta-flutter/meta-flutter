@@ -1,5 +1,16 @@
 # Changelog
 
+December 21, 2026
+1. third-party apps, batch 1: vendored, dart_pdf and geolocator rolled
+   - plus_plugins (7 examples), dart_pdf (2), audioplayers and
+     geolocator_linux take the pub cache through SRC_URI, one fragment
+     and lockfile per app
+   - plus_plugins no longer runs melos bootstrap at build time.  The
+     roll writes the path overrides melos would, as a
+     pubspec_overrides.yaml next to each recipe
+   - dart_pdf 277b367d to 78055344, geolocator 137b9d0a to 5eab910b.
+     plus_plugins and audioplayers were already at tip
+
 December 20, 2026
 1. ivi-homescreen, flutter-auto: roll v3.0 to v3.2.1, plugins to v3.0
    - 346 commits from bf37d028 to 4bf4842c, releases 3.2.0 and 3.2.1.
