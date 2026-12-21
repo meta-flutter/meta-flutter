@@ -25,9 +25,9 @@ BUGTRACKER = "https://github.com/toyota-connected/ivi-homescreen/issues"
 SECTION = "graphics"
 
 LICENSE = "Apache-2.0"
-LIC_FILES_CHKSUM = "file://LICENSE;md5=39ae29158ce710399736340c60147314"
+LIC_FILES_CHKSUM = "file://LICENSE;md5=8a62644749cfcbf338f283868701902f"
 
-HOMESCREEN_COMMIT ??= "bf37d02875c380659cb2e3f5500abb7e4bdb71c3"
+HOMESCREEN_COMMIT ??= "4bf4842c8f257f09ce1e5f5b8f29e695376f9933"
 SRCREV = "${HOMESCREEN_COMMIT}"
 
 # Plain git rather than the embedder's gitsm. The apps are pure Dart and none of
