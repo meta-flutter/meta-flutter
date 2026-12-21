@@ -45,6 +45,20 @@ December 20, 2026
    - FIREBASE_WITH_FIRESTORE = "1" turns Firestore on here and in the
      firebase_ffi apps.  Not offline: firebase-ios-sdk and its gRPC,
      protobuf and abseil are still fetched during do_configure
+4. firebase_ffi apps: roll to f6ef2bc8, vendored, eight examples added
+   - the demo and the package examples live in
+     third-party/firebase-ffi/ and share firebase-ffi.inc: the hook's
+     user_defines, the check that libfirebase_ffi.so has Firebase in
+     it, google-services.json and the vendored pub cache
+   - a firebase_ffi entry in flutter-apps.json writes the fragments;
+     each app keeps its own lockfile
+   - FIREBASE_FFI_PRODUCTS comes from each app's pubspec.  firestore is
+     dropped unless FIREBASE_WITH_FIRESTORE, and cloud_firestore's
+     example is skipped without it
+   - packages/firebase_ffi/example is plain Dart, not an app, so it has
+     no recipe
+   - CI builds the demo and the seven examples with the network off
+
 December 3, 2026
 1. gn, cipd, common: the subprocess_setup preexec_fn is gone
    - bitbake f15f5ca8a3b9 removed subprocess_setup.  The whole body was
