@@ -28,3 +28,6 @@ PACKAGECONFIG ??= "\
     go_router \
     url_launcher \
     "
+
+# Opt in to the ihs_vss_location source, with AGL's KUKSA databroker:
+#   PACKAGECONFIG:append:pn-flutter-auto = " vss-location"
