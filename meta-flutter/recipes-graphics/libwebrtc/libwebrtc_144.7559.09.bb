@@ -69,6 +69,7 @@ SRC_URI = "\
     git://github.com/jwinarske/libwebrtc.git;protocol=https;lfs=0;branch=main;destsuffix=src/src/libwebrtc;name=libwebrtc \
     ${@bb.utils.contains('PACKAGECONFIG', 'v4l2-codec', d.getVar('V4L2WC_SRC_URI'), '', d)} \
     file://toolchain.gn.in \
+    file://host-toolchain.gn.in \
     file://0001-audio_device-build-the-PulseAudio-sources-only-when-.patch \
     "
 
@@ -94,6 +95,8 @@ SRCREV_FORMAT .= "${@bb.utils.contains('PACKAGECONFIG', 'v4l2-codec', '_v4l2wc',
 PKG_CONFIG_SYSTEM_INCLUDE_PATH = "${STAGING_INCDIR}:${includedir}"
 
 require conf/include/gn-utils.inc
+
+GN_HOST_ARCH = "${@gn_host_arch_name(d)}"
 
 #
 # desktop-capture builds libwebrtc's screen/window capture surface. It is NOT
@@ -260,6 +263,11 @@ do_configure() {
     sed -i "s|@GN_TARGET_ARCH_NAME@|${GN_TARGET_ARCH_NAME}|g" ${S}/build/toolchain/linux/BUILD.gn
     sed -i "s|@TARGET_SYS@|${TARGET_SYS}|g"                   ${S}/build/toolchain/linux/BUILD.gn
     sed -i "s|@EXTRA_CPPFLAGS@|${LIBWEBRTC_EXTRA_CPPFLAGS}|g" ${S}/build/toolchain/linux/BUILD.gn
+
+    if [ "${GN_HOST_ARCH}" != "${GN_TARGET_ARCH_NAME}" ]; then
+        sed "s|@GN_HOST_ARCH@|${GN_HOST_ARCH}|g" ${UNPACKDIR}/host-toolchain.gn.in \
+            >> ${S}/build/toolchain/linux/BUILD.gn
+    fi
 
     ${S}/buildtools/linux64/gn gen "${B}" --args="${GN_ARGS}"
 }
