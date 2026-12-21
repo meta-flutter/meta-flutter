@@ -177,6 +177,15 @@ def test_dart_fragment_has_to_match_the_recipe(tmp_path):
     _write(tmp_path, d + 'dart-sdk_3.14.3.bb', 'SRCREV = "abc"\n')
     _write(tmp_path, d + 'dart-sdk-tools_git.bb', 'SRCREV = "zzz"\n')
     _write(tmp_path, d + 'dart-sdk-deps.inc', 'DEPS_VENDOR_SRCREV = "abc"\n')
-    assert consistency.stale_dart_deps_fragment(str(tmp_path)) == []
+    assert consistency.stale_deps_fragments(str(tmp_path)) == []
     _write(tmp_path, d + 'dart-sdk-deps.inc', 'DEPS_VENDOR_SRCREV = "def"\n')
-    assert len(consistency.stale_dart_deps_fragment(str(tmp_path))) == 1
+    assert len(consistency.stale_deps_fragments(str(tmp_path))) == 1
+
+
+def test_any_fragment_has_to_match_its_recipe(tmp_path):
+    d = 'recipes-graphics/libwebrtc/'
+    _write(tmp_path, d + 'libwebrtc_144.7559.09.bb', 'SRCREV = "abc"\n')
+    _write(tmp_path, d + 'libwebrtc-deps.inc', 'DEPS_VENDOR_SRCREV = "abc"\n')
+    assert consistency.stale_deps_fragments(str(tmp_path)) == []
+    _write(tmp_path, d + 'libwebrtc-deps.inc', 'DEPS_VENDOR_SRCREV = "def"\n')
+    assert len(consistency.stale_deps_fragments(str(tmp_path))) == 1

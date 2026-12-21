@@ -302,6 +302,16 @@ jobs:
           . ./openembedded-core/oe-init-build-env
           bitbake pdfium
 
+      - name: Build libwebrtc
+        # qemux86-64 only: on the other machines gn gen fails, the
+        # toolchain file has no host toolchain.
+        if: matrix.machine == 'qemux86-64'
+        shell: bash
+        working-directory: ../master-linux-dummy
+        run: |
+          . ./openembedded-core/oe-init-build-env
+          bitbake libwebrtc
+
       - name: Build sentry
         # sentry asserts a backend that needs a working unwinder, which this
         # release's GCC does not give riscv64, so riscv64 never built it.

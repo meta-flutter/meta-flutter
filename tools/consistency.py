@@ -310,23 +310,35 @@ def stale_engine_deps_fragment(root):
                have.group(1) if have else 'no revision', m.group(1), want)]
 
 
-def stale_dart_deps_fragment(root):
-    """dart-sdk-deps.inc generated for another SRCREV than the recipe's."""
-    recipes = os.path.join(_layer_root(root), 'recipes-devtools', 'dart')
-    fragment = os.path.join(recipes, 'dart-sdk-deps.inc')
-    if not os.path.exists(fragment):
-        return []
-    have = re.search(r'^DEPS_VENDOR_SRCREV = "([^"]+)"', _read(fragment), re.M)
+def stale_deps_fragments(root):
+    """<bpn>-deps.inc generated for another SRCREV than <bpn>_<pv>.bb's.
+
+    flutter-engine computes its SRCREV and has its own check."""
+    layer = _layer_root(root)
     bad = []
-    for name in sorted(os.listdir(recipes)):
-        if not re.fullmatch(r'dart-sdk_[\d.]+\.bb', name):
+    for top in sorted(os.listdir(layer)):
+        if not top.startswith('recipes-'):
             continue
-        want = re.search(r'^SRCREV = "([^"]+)"',
-                         _read(os.path.join(recipes, name)), re.M)
-        if want and not (have and have.group(1) == want.group(1)):
-            bad.append('%s: not generated for the SRCREV in %s; regenerate '
-                       'with tools/depsvendor'
-                       % (os.path.relpath(fragment, root), name))
+        for sub in sorted(os.listdir(os.path.join(layer, top))):
+            recipes = os.path.join(layer, top, sub)
+            if not os.path.isdir(recipes):
+                continue
+            for frag in sorted(os.listdir(recipes)):
+                if not frag.endswith('-deps.inc'):
+                    continue
+                bpn = frag[:-len('-deps.inc')]
+                fragment = os.path.join(recipes, frag)
+                have = re.search(r'^DEPS_VENDOR_SRCREV = "([^"]+)"',
+                                 _read(fragment), re.M)
+                for name in sorted(os.listdir(recipes)):
+                    if not re.fullmatch(re.escape(bpn) + r'_[\d.]+\.bb', name):
+                        continue
+                    want = re.search(r'^SRCREV = "([0-9a-f]+)"',
+                                     _read(os.path.join(recipes, name)), re.M)
+                    if want and not (have and have.group(1) == want.group(1)):
+                        bad.append('%s: not generated for the SRCREV in %s; '
+                                   'regenerate with tools/depsvendor'
+                                   % (os.path.relpath(fragment, root), name))
     return bad
 
 
@@ -345,8 +357,8 @@ CHECKS = (
      'flutter-sdk-pubcache.inc was generated for a different FLUTTER_SDK_TAG'),
     ('stale engine DEPS fragment', stale_engine_deps_fragment,
      'flutter-engine-deps.inc was generated for a different engine revision'),
-    ('stale dart-sdk DEPS fragment', stale_dart_deps_fragment,
-     'dart-sdk-deps.inc was generated for a different SRCREV'),
+    ('stale DEPS fragments', stale_deps_fragments,
+     '<bpn>-deps.inc was generated for a different SRCREV'),
 )
 
 
