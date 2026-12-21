@@ -2,7 +2,6 @@
     {
         "uri": "https://github.com/flutter/packages.git",
         "branch": "main",
-        "ver": "0af905d779d52fc81ffc239c211e8c5956154f34",
         "license_file": "LICENSE",
         "license_type": "BSD-3-Clause",
         "author": "Google",
@@ -83,14 +82,14 @@
             ]
         },
         "output_folder": {
-            "packages/file_selector/file_selector_linux/example": "dynamic-layers/gnome-layer/recipes-graphics/flutter-apps"
+            "packages/file_selector/file_selector_linux/example": "dynamic-recipes/meta-oe-gnome/recipes-graphics/flutter-apps"
         }
     },
     {
         "uri": "https://github.com/flutter/samples.git",
         "branch": "main",
         "license_file": "LICENSE",
-        "license_type": "Apache-2.0 & BSD-3-Clause & OFL-1.1",
+        "license_type": "Apache-2.0 AND BSD-3-Clause AND OFL-1.1",
         "author": "Google",
         "folder": "first-party",
         "pubvendor": true,
@@ -142,7 +141,7 @@
         "uri": "https://github.com/flutter/games.git",
         "branch": "main",
         "license_file": "LICENSE",
-        "license_type": "Apache-2.0 & BSD-3-Clause & OFL-1.1",
+        "license_type": "Apache-2.0 AND BSD-3-Clause AND OFL-1.1",
         "folder": "first-party",
         "author": "Google"
     },
@@ -298,12 +297,13 @@
         }
     },
     {
-        "uri": "https://github.com/flutter/super_dash",
+        "uri": "https://github.com/flutter-team-archive/super_dash",
         "branch": "main",
         "license_file": "LICENSE",
         "license_type": "BSD-3-Clause",
         "author": "Google",
         "folder": "first-party",
+        "pubvendor": true,
         "entry_files": {
             "": [
                 "main_prod.dart"
@@ -313,23 +313,26 @@
         "src_files": {
             "": [
                 "0001-ivi-homescreen-support.patch",
-                "0001-intl-0.19.0.patch"
+                "0002-Use-firebase_ffi-for-Firebase-on-Linux.patch",
+                "0003-Pin-leap-and-flame_tiled-to-their-February-2024-comm.patch",
+                "0004-Update-intl-to-0.20-and-generate-localizations-into-.patch",
+                "0005-Update-font_awesome_flutter-to-11.patch"
             ]
         },
         "variables": {
             "": [
-                "FLUTTER_BUILD_ARGS = \"bundle --target lib/main_prod.dart --dart-define FLUTTER_APP_FLAVOR=prod\"",
-                "APP_AOT_EXTRA = \"-DFLUTTER_APP_FLAVOR=prod\"",
+                "FLUTTER_BUILD_ARGS = \"bundle --target lib/main_prod.dart\"",
                 "APP_AOT_ENTRY_FILE = \"main_prod.dart\"",
                 "",
-                "do_compile[network] = \"1\""
+                "FIREBASE_FFI_PRODUCTS = \"auth firestore\"",
+                "FIREBASE_FFI_NEEDS_FIRESTORE = \"1\"",
+                "inherit firebase-ffi-app"
             ]
         }
     },
     {
         "uri": "https://github.com/rive-app/rive-flutter.git",
         "branch": "master",
-        "ver": "0.8.4",
         "license_file": "LICENSE",
         "license_type": "MIT",
         "author": "Rive",
@@ -367,8 +370,9 @@
             ]
         },
         "output_folder": {
-            "packages/flatpak/example": "dynamic-layers/gnome-layer/recipes-graphics/flutter-apps"
+            "packages/flatpak/example": "dynamic-recipes/meta-oe-gnome/recipes-graphics/flutter-apps"
         }
+
     },
     {
         "uri": "https://github.com/meta-flutter/flutter-tflite.git",
@@ -393,7 +397,7 @@
             "example/text_classification"
         ],
         "output_folder": {
-            "example/live_object_detection_ssd_mobilenet": "dynamic-layers/meta-tensorflow/recipes-graphics/flutter-apps"
+            "example/live_object_detection_ssd_mobilenet": "dynamic-recipes/meta-tensorflow/recipes-graphics/flutter-apps"
         },
         "src_files": {
             "example/live_object_detection_ssd_mobilenet": [
