@@ -92,34 +92,49 @@
         "license_type": "Apache-2.0 AND BSD-3-Clause AND OFL-1.1",
         "author": "Google",
         "folder": "first-party",
-        "ignore": [
-            "experimental/linting_tool",
-            "experimental/web_dashboard",
-            "web/_packages/web_startup_analyzer/example",
-            "web/animations",
-            "web_embedding/element_embedding_demo",
-            "web_embedding/ng-flutter/flutter",
-            "web/form_app",
-            "web/game_template",
-            "web/material_3_demo",
-            "web/navigation_and_routing",
-            "web/place_tracker",
-            "web/provider_shopper",
-            "web/simplistic_editor",
-            "web/web_dashboard"
-        ],
-        "compiler_requires_network": [
+        "pubvendor": true,
+        "include": [
             "animations",
-            "desktop_photo_search/fluent_ui",
-            "desktop_photo_search/material",
+            "asset_transformation",
+            "cupertino_gallery",
+            "date_planner",
             "form_app",
-            "infinite_list",
-            "isolate_example",
+            "material_3_demo",
             "navigation_and_routing",
-            "provider_counter",
-            "provider_shopper",
-            "simplistic_calculator",
-            "veggieseasons"
+            "simple_sdf",
+            "simple_shader",
+            "testing_app"
+        ]
+    },
+    {
+        "uri": "https://github.com/flutter/codelabs.git",
+        "branch": "main",
+        "license_file": "LICENSE",
+        "license_type": "BSD-3-Clause",
+        "author": "Google",
+        "folder": "first-party",
+        "pubvendor": true,
+        "include": [
+            "animated-responsive-layout/step_08",
+            "animations/step_05_d",
+            "brick_breaker/step_10",
+            "dart-patterns-and-records/step_12",
+            "deeplink_cookbook",
+            "generate_crossword/step_09",
+            "namer/step_08"
+        ]
+    },
+    {
+        "uri": "https://github.com/flutter/demos.git",
+        "branch": "main",
+        "license_file": "LICENSE",
+        "license_type": "BSD-3-Clause AND Apache-2.0 AND OFL-1.1",
+        "author": "Google",
+        "folder": "first-party",
+        "pubvendor": true,
+        "include": [
+            "devexp_demos/devtools_companion",
+            "varfont_shader_puzzle"
         ]
     },
     {

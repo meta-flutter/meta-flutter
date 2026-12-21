@@ -62,7 +62,8 @@ def get_repo(repo_path: str, output_path: str,
              patch_dir: str,
              pubvendor: bool = False,
              generate_recipes: bool = True,
-             resolve_all: bool = False):
+             resolve_all: bool = False,
+             include_list: list = None):
     """ Clone Git Repo """
 
     print(f'repo_path: {repo_path}')
@@ -208,7 +209,8 @@ def get_repo(repo_path: str, output_path: str,
                          patch_dir=patch_dir,
                          pubvendor=pubvendor,
                          generate_recipes=generate_recipes,
-                         resolve_all=resolve_all)
+                         resolve_all=resolve_all,
+                         include_list=include_list)
 
 
 def get_workspace_repos(repo_path, repos, output_path, package_output_path,
@@ -232,6 +234,7 @@ def get_workspace_repos(repo_path, repos, output_path, package_output_path,
                                     author=r.get('author'),
                                     recipe_folder=r.get('folder'),
                                     ignore_list=r.get('ignore'),
+                                    include_list=r.get('include'),
                                     rdepends_list=r.get('rdepends'),
                                     output_path_override_list=r.get('output_folder'),
                                     compiler_requires_network_list=r.get('compiler_requires_network'),

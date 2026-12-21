@@ -227,3 +227,18 @@ def test_packagegroup_entries_come_out_sorted(tmp_path):
     entries = [l.strip().rstrip(' \\') for l in text.splitlines()
                if l.startswith('    acme-')]
     assert entries == sorted(entries)
+
+
+def test_melos_overrides_are_resolved_with_and_shipped(app):
+    app_dir, out = app
+    assert create_recipes.generate_pubcache_inc(
+        str(app_dir), 'probe', str(out), overrides={'plugin': '..'})
+    shipped = out / 'probe-pubspec_overrides.yaml'
+    assert shipped.read_text() == (app_dir / 'pubspec_overrides.yaml').read_text()
+    assert 'plugin:\n    path: ..' in shipped.read_text()
+
+
+def test_no_overrides_ships_none(app):
+    app_dir, out = app
+    assert create_recipes.generate_pubcache_inc(str(app_dir), 'probe', str(out))
+    assert not (out / 'probe-pubspec_overrides.yaml').exists()

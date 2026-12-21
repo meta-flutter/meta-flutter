@@ -118,6 +118,11 @@ misfires drops an app silently, which is worse than the build failure it
 prevents. Use the manifest's `ignore` list for deliberate exclusions, so
 "we do not want this" and "this cannot work here" stay distinguishable.
 
+For a repo where only a few apps are wanted, `include` names them instead,
+and only those get a recipe.  flutter/codelabs keeps a copy of each app per
+tutorial step, so its entry lists the last step of each codelab.  An
+`include` entry that names no app fails the roll for that repo.
+
 ### Vendored lockfiles
 
 For an app with `"pubvendor": true`, the roll says where the lockfile came

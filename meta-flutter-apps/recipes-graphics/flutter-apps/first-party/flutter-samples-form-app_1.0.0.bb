@@ -19,10 +19,14 @@ SRC_URI = "git://github.com/flutter/samples.git;lfs=1;branch=main;protocol=https
 
 PUBSPEC_APPNAME = "form_app"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-samples-form-app"
-PUBSPEC_IGNORE_LOCKFILE = "1"
+PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "form_app"
 
 inherit flutter-app
 
-do_compile[network] = True
-
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://flutter-samples-form-app-pubspec.lock"
+require flutter-samples-form-app-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}"
+PUBSPEC_LOCK_FILE = "flutter-samples-form-app-pubspec.lock"
