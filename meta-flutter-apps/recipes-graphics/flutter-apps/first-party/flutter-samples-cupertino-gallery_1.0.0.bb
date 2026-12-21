@@ -19,7 +19,14 @@ SRC_URI = "git://github.com/flutter/samples.git;lfs=1;branch=main;protocol=https
 
 PUBSPEC_APPNAME = "cupertino_gallery"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-samples-cupertino-gallery"
-PUBSPEC_IGNORE_LOCKFILE = "1"
+PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "cupertino_gallery"
 
 inherit flutter-app
+
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://flutter-samples-cupertino-gallery-pubspec.lock"
+require flutter-samples-cupertino-gallery-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}"
+PUBSPEC_LOCK_FILE = "flutter-samples-cupertino-gallery-pubspec.lock"

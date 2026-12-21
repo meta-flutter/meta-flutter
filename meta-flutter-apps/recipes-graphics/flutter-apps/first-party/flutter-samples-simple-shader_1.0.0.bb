@@ -19,7 +19,14 @@ SRC_URI = "git://github.com/flutter/samples.git;lfs=1;branch=main;protocol=https
 
 PUBSPEC_APPNAME = "simple_shader"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-samples-simple-shader"
-PUBSPEC_IGNORE_LOCKFILE = "1"
+PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "simple_shader"
 
 inherit flutter-app
+
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://flutter-samples-simple-shader-pubspec.lock"
+require flutter-samples-simple-shader-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}"
+PUBSPEC_LOCK_FILE = "flutter-samples-simple-shader-pubspec.lock"
