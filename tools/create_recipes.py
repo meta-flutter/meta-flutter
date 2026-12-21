@@ -855,8 +855,15 @@ def create_yocto_recipes(directory,
                          patch_dir,
                          pubvendor=False,
                          generate_recipes=True,
-                         resolve_all=False):
-    """Create bb recipe for each pubspec.yaml file in path"""
+                         resolve_all=False,
+                         include_list=None):
+    """Create bb recipe for each pubspec.yaml file in path.
+
+    include_list, when given, names the only apps that get a recipe.  For a
+    repo where nearly everything is skipped, such as flutter/codelabs, which
+    keeps a copy of each app per tutorial step.  An entry that names no app
+    fails the repo, so an app moved upstream is not dropped unseen.
+    """
     import glob
 
     print_banner("Creating Yocto Recipes")
@@ -865,6 +872,8 @@ def create_yocto_recipes(directory,
         directory += '/'
 
     print(f'ignore_list: {ignore_list}')
+    print(f'include_list: {include_list}')
+    included = set()
     print(f'rdepends_list: {rdepends_list}')
     print(f'output_path_override_list: {output_path_override_list}')
     print(f'compiler_requires_network_list: {compiler_requires_network_list}')
@@ -957,6 +966,10 @@ def create_yocto_recipes(directory,
         if ignore_list and flutter_application_path in ignore_list:
             print(f'Ignoring: {flutter_application_path}')
             continue
+        if include_list is not None:
+            if flutter_application_path not in include_list:
+                continue
+            included.add(flutter_application_path)
 
         if resolve_all and not pubvendor:
             # Here rather than beside resolve_check(): only what gets a recipe
@@ -988,6 +1001,10 @@ def create_yocto_recipes(directory,
 
         if recipe != '':
             recipes.append([recipe, flutter_application_path])
+
+    missing = sorted(set(include_list or ()) - included)
+    if missing:
+        raise ValueError(f'"include" names no app at: {", ".join(missing)}')
 
     # No recipes, no packagegroup. A hand-written repo would otherwise get
     # one with an empty RDEPENDS, named for the repo rather than for any
