@@ -3,25 +3,23 @@
 #
 # SPDX-License-Identifier: MIT
 #
-SUMMARY = "firebase_ffi_demo"
-DESCRIPTION = "Firebase workbench for embedded Linux: sign in, browse and edit \
-the Realtime Database, move objects in and out of Storage, call a function, \
-read Remote Config and mint an App Check token, through the ordinary \
-FlutterFire plugins over firebase_ffi's Linux implementations."
+# What every firebase_ffi app recipe shares.  A recipe sets
+# FLUTTER_APPLICATION_PATH, PUBSPEC_APPNAME, FLUTTER_APPLICATION_INSTALL_SUFFIX
+# and FIREBASE_FFI_PRODUCTS, then requires this.
+#
+
 AUTHOR = "Joel Winarske"
 HOMEPAGE = "https://github.com/jwinarske/firebase_ffi"
 BUGTRACKER = "https://github.com/jwinarske/firebase_ffi/issues"
 SECTION = "graphics"
-
 LICENSE = "Apache-2.0"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=46382638866a5bb9f04134b101d78fb2"
 
-SRCREV = "1ba943e436be26295414a14c3a92652f83feb757"
+# Keep equal to SRCREV_ffi in firebase-cpp-sdk: the SDK is built with the
+# patches from this revision, and the apps' native library is written
+# against that SDK.
+SRCREV = "f6ef2bc8e18f29145976d3407300a2b5c296eeb3"
 SRC_URI = "git://github.com/jwinarske/firebase_ffi.git;branch=main;protocol=https"
-
-FLUTTER_APPLICATION_PATH = "example"
-PUBSPEC_APPNAME = "firebase_ffi_demo"
-FLUTTER_APPLICATION_INSTALL_SUFFIX = "firebase-ffi-demo"
 
 # The native library is firebase_ffi's own build hook, not an embedder plugin:
 # it links the Firebase C++ SDK and is staged into the bundle as a code asset.
@@ -43,13 +41,28 @@ FLUTTER_NATIVE_VERBOSE = "1"
 # (with_firebase: false, which produces the transport-only library), which is
 # not what we are doing.
 #
-# FIREBASE_FFI_PRODUCTS has to be a subset of what firebase-cpp-sdk built: the
-# hook turns each name into -DFDB_WITH_<PRODUCT>=ON and the link then expects
-# that archive to exist. Adding firestore here means adding it there too:
+# FIREBASE_FFI_PRODUCTS is the app's own list, from its pubspec.yaml.  It has
+# to be a subset of what firebase-cpp-sdk built: the hook turns each name into
+# -DFDB_WITH_<PRODUCT>=ON and the link then expects that archive to exist.
 #
-#   PACKAGECONFIG:append:pn-firebase-cpp-sdk = " firestore"
+# Firestore is off unless FIREBASE_WITH_FIRESTORE = "1", which also turns it
+# on in firebase-cpp-sdk.  Without it, firestore is dropped from the list, and
+# an app that needs it sets FIREBASE_FFI_NEEDS_FIRESTORE = "1" and is skipped.
 #
-FIREBASE_FFI_PRODUCTS ?= "auth database storage functions remote_config app_check"
+FIREBASE_WITH_FIRESTORE ??= "0"
+FIREBASE_FFI_NEEDS_FIRESTORE ??= "0"
+
+python () {
+    if d.getVar('FIREBASE_FFI_NEEDS_FIRESTORE') == '1' and \
+            d.getVar('FIREBASE_WITH_FIRESTORE') != '1':
+        raise bb.parse.SkipRecipe('needs Firestore; set FIREBASE_WITH_FIRESTORE = "1"')
+}
+
+def firebase_ffi_products(d):
+    products = (d.getVar('FIREBASE_FFI_PRODUCTS') or '').split()
+    if d.getVar('FIREBASE_WITH_FIRESTORE') != '1':
+        products = [p for p in products if p != 'firestore']
+    return products
 FIREBASE_FFI_SDK_PREFIX ?= "${STAGING_DIR_HOST}${prefix}"
 
 python firebase_ffi_write_user_defines() {
@@ -68,13 +81,13 @@ python firebase_ffi_write_user_defines() {
     # SDK", not at build time.
     marker = '\nhooks:\n'
     if marker not in text:
-        bb.fatal('firebase_ffi_demo: no hooks: block in %s; upstream moved the '
+        bb.fatal('%s: no hooks: block in %s; upstream moved the '
                  'user_defines and the build hook is no longer being configured'
-                 % pubspec)
+                 % (d.getVar('PN'), pubspec))
 
-    products = (d.getVar('FIREBASE_FFI_PRODUCTS') or '').split()
+    products = firebase_ffi_products(d)
     if not products:
-        bb.fatal('firebase_ffi_demo: FIREBASE_FFI_PRODUCTS is empty')
+        bb.fatal('%s: FIREBASE_FFI_PRODUCTS is empty' % d.getVar('PN'))
 
     block = (
         '\nhooks:\n'
@@ -91,11 +104,12 @@ python firebase_ffi_write_user_defines() {
     # Warn, not note: a note lands in the task log, which CI prints only for
     # logs that contain an error. This is the one line that says whether the
     # hook will see with_firebase at all.
-    bb.warn('firebase_ffi_demo: wrote into %s:%s'
-            % (pubspec, block.replace('\n', ' ')))
+    bb.warn('%s: wrote into %s:%s'
+            % (d.getVar('PN'), pubspec, block.replace('\n', ' ')))
 }
 firebase_ffi_write_user_defines[vardeps] += "\
     FIREBASE_FFI_PRODUCTS \
+    FIREBASE_WITH_FIRESTORE \
     FIREBASE_FFI_SDK_PREFIX \
     "
 # do_compile, not do_configure: the hook reads the pubspec when flutter build
@@ -185,3 +199,19 @@ firebase-cpp-sdk did not stage it (SYSROOT_DIRS)."
 
 # The SDK's secure store and installation id, at runtime as well as link time.
 RDEPENDS:${PN} += "libsecret util-linux-libuuid"
+
+# The pub cache is vendored: every package the app resolves is in SRC_URI with
+# a checksum, and the build resolves offline against the app's own lockfile.
+# The roll writes both files beside this include, from the firebase_ffi entry
+# in meta-flutter-apps/conf/flutter-apps.json, whose rev has to match SRCREV.
+#
+# After `inherit flutter-app-native`, which pulls in flutter-app: inheriting
+# pub-cache first lets common.inc's PUB_CACHE assignment win. See
+# flutter-sdk-app.inc.
+PUBVENDOR_NAME ?= "jwinarske-firebase-ffi-${@'${FLUTTER_APPLICATION_PATH}'.replace('/', '-').replace('_', '-')}"
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://${PUBVENDOR_NAME}-pubspec.lock"
+require ${PUBVENDOR_NAME}-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}/${FLUTTER_APPLICATION_PATH}"
+PUBSPEC_LOCK_FILE = "${PUBVENDOR_NAME}-pubspec.lock"

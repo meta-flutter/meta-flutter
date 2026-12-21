@@ -31,6 +31,33 @@ December 20, 2026
      and libdrm and puts it in the bundle's lib/, where the app looks
      when started from the bundle directory.  It needs a DRM/KMS
      backend and a render node to do anything
+3. firebase-cpp-sdk: 13.12.0 to 14.2.0, patches from firebase_ffi
+   - the patch set is firebase_ffi's, fetched at the revision the apps
+     pin (f6ef2bc8): patches/firebase-cpp-sdk/common/ and linux/ in
+     filename order, then patches/<dep>/ on the staged dependencies.
+     The recipe carries no patches of its own; its riscv, leveldb,
+     BoringSSL and zlib ones moved to firebase_ffi (#166) and riscv,
+     leveldb and the zlib pin went upstream as firebase-cpp-sdk #2022,
+     #2023 and #2024
+   - 14.2.0 replaced libuv and uWebSockets with libcurl WebSockets, so
+     both sources go and curl moves from 7.73.0 to 8.23.0.  curl's
+     COPYING changed only its copyright year
+   - FIREBASE_WITH_FIRESTORE = "1" turns Firestore on here and in the
+     firebase_ffi apps.  Not offline: firebase-ios-sdk and its gRPC,
+     protobuf and abseil are still fetched during do_configure
+4. firebase_ffi apps: roll to f6ef2bc8, vendored, eight examples added
+   - the demo and the package examples live in
+     third-party/firebase-ffi/ and share firebase-ffi.inc: the hook's
+     user_defines, the check that libfirebase_ffi.so has Firebase in
+     it, google-services.json and the vendored pub cache
+   - a firebase_ffi entry in flutter-apps.json writes the fragments;
+     each app keeps its own lockfile
+   - FIREBASE_FFI_PRODUCTS comes from each app's pubspec.  firestore is
+     dropped unless FIREBASE_WITH_FIRESTORE, and cloud_firestore's
+     example is skipped without it
+   - packages/firebase_ffi/example is plain Dart, not an app, so it has
+     no recipe
+   - CI builds the demo and the seven examples with the network off
 
 December 3, 2026
 1. gn, cipd, common: the subprocess_setup preexec_fn is gone
