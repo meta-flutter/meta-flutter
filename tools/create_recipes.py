@@ -581,6 +581,37 @@ def generate_pubcache_inc(app_dir, recipe_name, output_path,
     return True
 
 
+def apply_src_patches(directory: str, flutter_application_path: str,
+                      src_folder: str, src_files: dict, patch_dir: str) -> bool:
+    """Apply an app's src_files patches to its clone.
+
+    The recipe applies them in do_patch, so the tree the roll reads and
+    vendors has to be the patched one too: a patch that changes pubspec.yaml
+    changes what resolves.  Applied once per clone; a second app sharing the
+    patches finds them already in.  Returns False if one does not apply.
+    """
+    import subprocess
+
+    if not (patch_dir and src_folder and src_files):
+        return True
+    for entry in src_files.get(flutter_application_path) or []:
+        name = entry.split(';')[0]
+        if not name.endswith('.patch'):
+            continue
+        patch = os.path.abspath(os.path.join(patch_dir, src_folder, name))
+        reverse = subprocess.run(['git', '-C', directory, 'apply', '-R', '--check', patch],
+                                 capture_output=True)
+        if reverse.returncode == 0:
+            continue
+        rc = subprocess.run(['git', '-C', directory, 'apply', patch],
+                            capture_output=True, text=True)
+        if rc.returncode != 0:
+            print(f'ERROR: {name} does not apply to {directory}: {rc.stderr.strip()}')
+            return False
+        print(f'applied: {name}')
+    return True
+
+
 def create_recipe(directory,
                   pubspec_yaml,
                   flutter_application_path,
@@ -600,6 +631,10 @@ def create_recipe(directory,
                   generate_recipes=True) -> str:
     is_web = False
     # TODO detect web
+
+    if not apply_src_patches(directory, flutter_application_path,
+                             src_folder, src_files, patch_dir):
+        return ''
 
     # pubspec.yaml key/values
     yaml_obj = get_yaml_obj(pubspec_yaml)
