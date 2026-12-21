@@ -30,46 +30,35 @@ EXTERNAL_SRC = "${B}/external/src"
 # dependencies below are built as part of this recipe and end up inside its
 # archives, so their licenses are this package's licenses too. The SDK and
 # flatbuffers share the Apache-2.0 text and so the same md5; boringssl is
-# OpenSSL with ISC on its newer files; leveldb is BSD-3-Clause; libuv MIT;
-# uWebSockets and zlib are Zlib, and zlib states its terms in README, which is
-# why that is the file named.
-LICENSE = "Apache-2.0 AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND Zlib AND curl"
+# OpenSSL with ISC on its newer files; leveldb is BSD-3-Clause; zlib is
+# Zlib, and states its terms in README, which is why that is the file named.
+LICENSE = "Apache-2.0 AND BSD-3-Clause AND ISC AND OpenSSL AND Zlib AND curl"
 LIC_FILES_CHKSUM = "\
     file://LICENSE;md5=3b83ef96387f14655fc854ddc3c6bd57 \
     file://${EXTERNALS}/boringssl/LICENSE;md5=9b082148f9953258347788edb83e401b \
-    file://${EXTERNALS}/curl/COPYING;md5=2e9fb35867314fe31c6a4977ef7dd531 \
+    file://${EXTERNALS}/curl/COPYING;md5=0515352b285b9c3f66464b135c9c0fdc \
     file://${EXTERNALS}/flatbuffers/LICENSE;md5=3b83ef96387f14655fc854ddc3c6bd57 \
     file://${EXTERNALS}/leveldb/LICENSE;md5=92d1b128950b11ba8495b64938fc164d \
-    file://${EXTERNALS}/libuv/LICENSE;md5=a68902a430e32200263d182d44924d47 \
-    file://${EXTERNALS}/uWebSockets/LICENSE;md5=4017f4be9779f7947c8f95e5d0334ab7 \
     file://${EXTERNALS}/zlib/README;md5=0ff45db88393c3152e458a047bba0ff1 \
     "
 
 #
-# The SDK and the eight patches emb's augment names.
+# The SDK, and firebase_ffi for its patch set.
 #
-# They are applied in filename order, which is the order they were cut in: a
-# later patch's hunks assume the earlier ones are in. 0006 is macOS-only and is
-# not here. 0010 and 0011 are ours.
+# The patches are firebase_ffi's, at the revision its apps pin, so the SDK
+# here is the one those apps are written against.  patches/firebase-cpp-sdk/
+# common/ and linux/ apply to ${S} in filename order across both directories,
+# the order they were cut in.  patches/<dep>/ apply to a staged dependency;
+# see patch_externals.
 #
-# The boringssl- and zlib- ones are apply=no: they belong to a staged
-# dependency rather than to ${S}, so patch_externals applies them and do_patch
-# does not.
+# Keep SRCREV_ffi equal to the firebase_ffi app recipes' SRCREV.
 #
+FIREBASE_FFI = "${UNPACKDIR}/firebase_ffi"
+FIREBASE_FFI_PATCHES = "${FIREBASE_FFI}/packages/firebase_ffi/patches"
+
 SRC_URI = "\
     git://github.com/firebase/firebase-cpp-sdk.git;protocol=https;nobranch=1;name=sdk;destsuffix=firebase-cpp-sdk \
-    file://0001-Disable-unknown-compiler-options.patch \
-    file://0002-leveldb-do-not-inherit-another-dependency-s-patch-fi.patch \
-    file://0003-Build-this-SDK-and-its-dependencies-with-a-current-t.patch \
-    file://0004-Add-install-rules-for-the-desktop-SDK.patch \
-    file://0005-Recognize-arm-on-desktop-Linux.patch \
-    file://0007-Drop-git-gc-from-the-boringssl-patch-step.patch \
-    file://0008-Expose-Firestore-sum-and-average-on-desktop.patch \
-    file://0009-Do-not-abandon-Repo-setup-over-a-persistence-cache.patch \
-    file://0010-external-let-leveldb-use-a-local-source-tree.patch \
-    file://0011-Recognize-riscv-on-desktop-Linux.patch \
-    file://boringssl-0001-generate-err_data-without-go-module-mode.patch;apply=no \
-    file://zlib-0001-avoid-compiler-complaints-if-_TIME_BITS-defined.patch;apply=no \
+    git://github.com/jwinarske/firebase_ffi.git;protocol=https;branch=main;name=ffi;destsuffix=firebase_ffi \
     "
 
 #
@@ -94,27 +83,23 @@ SRC_URI += "\
     git://github.com/curl/curl.git;protocol=https;nobranch=1;name=curl;destsuffix=externals/curl \
     git://github.com/google/flatbuffers.git;protocol=https;nobranch=1;name=flatbuffers;destsuffix=externals/flatbuffers \
     git://github.com/google/leveldb.git;protocol=https;nobranch=1;name=leveldb;destsuffix=externals/leveldb \
-    git://github.com/libuv/libuv.git;protocol=https;nobranch=1;name=libuv;destsuffix=externals/libuv \
-    git://github.com/uNetworking/uWebSockets.git;protocol=https;nobranch=1;name=uwebsockets;destsuffix=externals/uWebSockets \
     git://github.com/madler/zlib.git;protocol=https;nobranch=1;name=zlib;destsuffix=externals/zlib \
     "
 
-# v13.12.0
-SRCREV_sdk = "28a173820827041dab298c819e654ab21da2dcab"
+# v14.2.0
+SRCREV_sdk = "99051b59a62d083d66adc9ec1f81b7d8c17ab1a6"
+SRCREV_ffi = "f6ef2bc8e18f29145976d3407300a2b5c296eeb3"
 # fips-20220613
 SRCREV_boringssl = "df031c2b1322905d1e91b87488b90302a59e1886"
-# curl-7_73_0
-SRCREV_curl = "db9629e4c539831ec950aca92ddc229e8c2c6b69"
+# curl-8_23_0
+SRCREV_curl = "3163ec065643ba20709f190111f42c3e1fe95273"
 # the v25.2.10 release commit
 SRCREV_flatbuffers = "1c514626e83c20fffa8557e75641848e1e15cd5e"
 # 1.23
 SRCREV_leveldb = "99b3c03b3284f5886f9ef9a4ef703d57373e61be"
-# v1.33.1
-SRCREV_libuv = "9ccad6fe997e812fdfae75f430b58a435e9f4e29"
-SRCREV_uwebsockets = "4d94401b9c98346f9afd838556fdc7dce30561eb"
 # v1.2.11
 SRCREV_zlib = "7085a61bce3ed39d5e56ca4d01d80f4338c8a4a6"
-SRCREV_FORMAT = "sdk_boringssl_curl_flatbuffers_leveldb_libuv_uwebsockets_zlib"
+SRCREV_FORMAT = "sdk_ffi_boringssl_curl_flatbuffers_leveldb_zlib"
 
 S = "${UNPACKDIR}/firebase-cpp-sdk"
 
@@ -166,8 +151,6 @@ EXTRA_OECMAKE = "\
     -D CURL_SOURCE_DIR=${EXTERNAL_SRC}/curl \
     -D FLATBUFFERS_SOURCE_DIR=${EXTERNAL_SRC}/flatbuffers \
     -D LEVELDB_SOURCE_DIR=${EXTERNAL_SRC}/leveldb \
-    -D LIBUV_SOURCE_DIR=${EXTERNAL_SRC}/libuv \
-    -D UWEBSOCKETS_SOURCE_DIR=${EXTERNAL_SRC}/uWebSockets \
     -D ZLIB_SOURCE_DIR=${EXTERNAL_SRC}/zlib \
     "
 
@@ -191,7 +174,12 @@ EXTRA_OECMAKE += "\
 # protobuf and abseil for roughly 23 MB of extra archive, and nothing else here
 # needs them. Storage is on -- it is a REST client over the transport the others
 # already build, so it costs almost nothing to have available.
-PACKAGECONFIG ??= "auth database storage functions remote_config app_check"
+# FIREBASE_WITH_FIRESTORE = "1" turns it on, here and in the firebase_ffi app
+# recipes.  Not offline yet: firebase-ios-sdk and the gRPC, protobuf and
+# abseil it pulls in are fetched during do_configure, not through SRC_URI.
+FIREBASE_WITH_FIRESTORE ??= "0"
+PACKAGECONFIG ??= "auth database storage functions remote_config app_check \
+    ${@'firestore' if d.getVar('FIREBASE_WITH_FIRESTORE') == '1' else ''}"
 
 PACKAGECONFIG[auth] = "-DFIREBASE_INCLUDE_AUTH=ON,-DFIREBASE_INCLUDE_AUTH=OFF"
 PACKAGECONFIG[database] = "-DFIREBASE_INCLUDE_DATABASE=ON,-DFIREBASE_INCLUDE_DATABASE=OFF"
@@ -222,33 +210,42 @@ do_configure:prepend() {
     # with no CMakeLists.txt. Everything under external/ is generated.
     rm -rf ${B}/external
     install -d ${EXTERNAL_SRC}
-    for dep in boringssl curl flatbuffers leveldb libuv uWebSockets zlib; do
+    for dep in boringssl curl flatbuffers leveldb zlib; do
         cp -a ${EXTERNALS}/$dep ${EXTERNAL_SRC}/$dep
         install -d ${EXTERNAL_SRC}/$dep-build
-        # uWebSockets has no CMakeLists.txt of its own -- the SDK compiles its
-        # src/*.cpp directly -- so the check is that something arrived, not
-        # that it is a CMake project.
         test -n "$(ls -A ${EXTERNAL_SRC}/$dep)" \
             || bbfatal "$dep did not stage: ${EXTERNAL_SRC}/$dep is empty"
     done
 }
 
+# firebase_ffi's SDK patches.  Nothing in SRC_URI names them -- they arrive
+# inside a git checkout -- so do_patch does not apply them itself.  Stamped in
+# ${S}: do_patch re-runs whenever its signature changes, and a second pass
+# would fail on patches that are already in.
+do_patch[postfuncs] += "patch_sdk patch_externals"
+patch_sdk() {
+    root=${FIREBASE_FFI_PATCHES}/firebase-cpp-sdk
+    [ -d $root/common ] || bbfatal "no SDK patches under $root"
+    for p in $(ls $root/common/*.patch $root/linux/*.patch | \
+               awk -F/ '{ print $NF "\t" $0 }' | sort | cut -f2); do
+        stamp=${S}/.applied-$(basename $p)
+        [ -e "$stamp" ] && continue
+        bbnote "applying $(basename $p)"
+        patch -p1 --no-backup-if-mismatch -d ${S} -i "$p" || \
+            bbfatal "$(basename $p) did not apply; SRCREV_sdk and SRCREV_ffi disagree"
+        touch "$stamp"
+    done
+}
+
 # The dependency rules that are skipped because their source is supplied also
-# skip their PATCH_COMMAND, and three of them carry one the SDK needs. Applied
-# here with patch(1) rather than `git apply`: these trees are checked out
-# without their .git.
-#
-# Ours for a dependency go in the same pass, named <dep>-*.patch in SRC_URI.
-# zlib is in the list for one of those alone -- it has no upstream
-# PATCH_COMMAND, and the inner loop skips the glob that does not match.
-do_patch[postfuncs] += "patch_externals"
+# skip their PATCH_COMMAND.  boringssl's and flatbuffers' are needed here (the
+# SDK's scripts/git/patches/<dep>/; leveldb's is Windows-only).
+# firebase_ffi's patches/<dep>/ go in the same pass.  Applied with patch(1) rather than `git apply`: these trees
+# are checked out without their .git.
 patch_externals() {
-    for dep in boringssl flatbuffers uWebSockets zlib; do
-        for p in ${S}/scripts/git/patches/$dep/*.patch ${UNPACKDIR}/$dep-*.patch; do
+    for dep in boringssl flatbuffers zlib; do
+        for p in ${S}/scripts/git/patches/$dep/*.patch ${FIREBASE_FFI_PATCHES}/$dep/*.patch; do
             [ -e "$p" ] || continue
-            # Stamped: do_patch re-runs whenever the task signature changes, and
-            # these trees are not cleaned in between, so a second pass would
-            # fail on patches that are already in.
             stamp=${EXTERNALS}/$dep/.applied-$(basename $p)
             [ -e "$stamp" ] && continue
             bbnote "applying $(basename $p) to $dep"
