@@ -19,7 +19,14 @@ SRC_URI = "git://github.com/meta-flutter/video_player_linux.git;lfs=0;branch=mai
 
 PUBSPEC_APPNAME = "video_player_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "meta-flutter-video-player-linux-example-video-player-example"
-PUBSPEC_IGNORE_LOCKFILE = "1"
+PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "example"
 
 inherit flutter-app
+
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://meta-flutter-video-player-linux-example-video-player-example-pubspec.lock"
+require meta-flutter-video-player-linux-example-video-player-example-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}/${FLUTTER_APPLICATION_PATH}"
+PUBSPEC_LOCK_FILE = "meta-flutter-video-player-linux-example-video-player-example-pubspec.lock"
