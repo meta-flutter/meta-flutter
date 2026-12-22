@@ -12,6 +12,13 @@ December 22, 2026
    - three tcna recipes are gone, their examples no longer in the repo:
      flatpak's, filament_scene's, and video_player_linux's single
      example, now split into basic and player
+2. gn-fetcher, the cipd fetcher and depot-tools-native removed
+   - flutter-engine, dart-sdk, libwebrtc and pdfium take their DEPS
+     through SRC_URI with deps-vendor, so nothing on master syncs with
+     gclient or runs the cipd client any more
+   - lib/gn.py and lib/cipd.py go with them, and so do their addpylib
+     lines in layer.conf
+   - gn-utils.inc stays; it writes the engine's gn args, not a fetch
 
 December 21, 2026
 1. third-party apps, batch 1: vendored, dart_pdf and geolocator rolled

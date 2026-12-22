@@ -147,12 +147,12 @@ jobs:
           #   allowed = []
           #   allowed += ["build-appliance-image:do_image"]
           #
-          # so there is no way for a layer to declare an intentional one. This
-          # layer has around 40: do_archive_pub_cache resolves an app's pub
-          # dependencies, gn-fetcher syncs the engine's DEPS tree, and both
-          # need the network where they are. Fixing it means moving that work
-          # into do_fetch or vendoring every app's lockfile into SRC_URI, and
-          # neither is a CI change.
+          # so there is no way for a layer to declare an intentional one. In
+          # this layer do_archive_pub_cache resolves the pub dependencies of
+          # apps not yet vendored, and firebase-cpp-sdk's configure fetches
+          # Firestore's own; both need the network where they are. Fixing it
+          # means vendoring the rest of the lockfiles into SRC_URI, which is
+          # not a CI change.
           #
           # Everything else the suite checks is worth watching, so it runs.
           #
