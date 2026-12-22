@@ -373,10 +373,10 @@ packages:
     dependency: transitive
     description:
       name: file_selector_android
-      sha256: d670cd0ce77a2e785b18d8b4d0a8d6a222d6a813ec9b7ddf2790a1b4fb6fa92c
+      sha256: "944cc90a64dff8198abf280d96efb79ef1ebc634a4f8b7f23ed6e3b1c26faded"
       url: "https://pub.dev"
     source: hosted
-    version: "0.5.2+11"
+    version: "0.5.2+13"
   file_selector_ios:
     dependency: transitive
     description:

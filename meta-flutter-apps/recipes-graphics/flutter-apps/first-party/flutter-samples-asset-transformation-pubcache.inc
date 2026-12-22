@@ -7,7 +7,7 @@
 # Lockfile: the project's own, unchanged (pub workspace)
 
 PUB_CACHE_LOCAL ?= "pub_cache"
-PUBSPEC_LOCK_SHA256 = "125d57561d714f96c5cd01d386f60b1a4a67b2f52b2e00623f904d28266f6e20"
+PUBSPEC_LOCK_SHA256 = "0d85f4de0c786eec4533a963168799fa9e23bcd8a53065ad6b375b5b9e92b9f8"
 
 # Hosted packages
 SRC_URI:append = " https://pub.dev/api/archives/_fe_analyzer_shared-112.0.0.tar.gz;name=_fe_analyzer_shared;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/_fe_analyzer_shared-112.0.0;downloadfilename=pub-cache/_fe_analyzer_shared-112.0.0.tar.gz"
@@ -102,8 +102,8 @@ SRC_URI:append = " https://pub.dev/api/archives/file-7.0.1.tar.gz;name=file;subd
 SRC_URI[file.sha256sum] = "a3b4f84adafef897088c160faf7dfffb7696046cb13ae90b508c2cbc95d3b8d4"
 SRC_URI:append = " https://pub.dev/api/archives/file_selector-1.1.0.tar.gz;name=file_selector;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/file_selector-1.1.0;downloadfilename=pub-cache/file_selector-1.1.0.tar.gz"
 SRC_URI[file_selector.sha256sum] = "bd15e43e9268db636b53eeaca9f56324d1622af30e5c34d6e267649758c84d9a"
-SRC_URI:append = " https://pub.dev/api/archives/file_selector_android-0.5.2+11.tar.gz;name=file_selector_android;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/file_selector_android-0.5.2+11;downloadfilename=pub-cache/file_selector_android-0.5.2+11.tar.gz"
-SRC_URI[file_selector_android.sha256sum] = "d670cd0ce77a2e785b18d8b4d0a8d6a222d6a813ec9b7ddf2790a1b4fb6fa92c"
+SRC_URI:append = " https://pub.dev/api/archives/file_selector_android-0.5.2+13.tar.gz;name=file_selector_android;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/file_selector_android-0.5.2+13;downloadfilename=pub-cache/file_selector_android-0.5.2+13.tar.gz"
+SRC_URI[file_selector_android.sha256sum] = "944cc90a64dff8198abf280d96efb79ef1ebc634a4f8b7f23ed6e3b1c26faded"
 SRC_URI:append = " https://pub.dev/api/archives/file_selector_ios-0.5.3+7.tar.gz;name=file_selector_ios;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/file_selector_ios-0.5.3+7;downloadfilename=pub-cache/file_selector_ios-0.5.3+7.tar.gz"
 SRC_URI[file_selector_ios.sha256sum] = "5b42ec0ef7626124b4624ea244341e9df780406793c204e89fa68a2e71af115c"
 SRC_URI:append = " https://pub.dev/api/archives/file_selector_linux-0.9.4+1.tar.gz;name=file_selector_linux;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/file_selector_linux-0.9.4+1;downloadfilename=pub-cache/file_selector_linux-0.9.4+1.tar.gz"

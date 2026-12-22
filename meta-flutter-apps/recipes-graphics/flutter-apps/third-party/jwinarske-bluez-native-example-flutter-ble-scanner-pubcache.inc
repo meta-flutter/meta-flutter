@@ -7,7 +7,7 @@
 # Lockfile: created by the roll; none is shipped
 
 PUB_CACHE_LOCAL ?= "pub_cache"
-PUBSPEC_LOCK_SHA256 = "c6f714e48f659558f814349a246cf5947352e50a7d331b9371668c3c7a5c3419"
+PUBSPEC_LOCK_SHA256 = "343984adf205caea8a20916ad7b188a5d6182fcbc6ea707618a5642cf595d705"
 
 # Hosted packages
 SRC_URI:append = " https://pub.dev/api/archives/async-2.13.1.tar.gz;name=async;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/async-2.13.1;downloadfilename=pub-cache/async-2.13.1.tar.gz"
@@ -52,8 +52,8 @@ SRC_URI:append = " https://pub.dev/api/archives/matcher-0.12.20.tar.gz;name=matc
 SRC_URI[matcher.sha256sum] = "31bd099b47c10cd1aeb55146a2d46ce0277630ecef3f7dae54ad7873f36696cd"
 SRC_URI:append = " https://pub.dev/api/archives/material_color_utilities-0.13.0.tar.gz;name=material_color_utilities;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/material_color_utilities-0.13.0;downloadfilename=pub-cache/material_color_utilities-0.13.0.tar.gz"
 SRC_URI[material_color_utilities.sha256sum] = "9c337007e82b1889149c82ed242ed1cb24a66044e30979c44912381e9be4c48b"
-SRC_URI:append = " https://pub.dev/api/archives/material_ui-1.13.0.tar.gz;name=material_ui;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/material_ui-1.13.0;downloadfilename=pub-cache/material_ui-1.13.0.tar.gz"
-SRC_URI[material_ui.sha256sum] = "a18af9f26adffed477925df0217e9a34e0ec932c5a67cc5588a7fa1e21e1cad7"
+SRC_URI:append = " https://pub.dev/api/archives/material_ui-1.14.0.tar.gz;name=material_ui;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/material_ui-1.14.0;downloadfilename=pub-cache/material_ui-1.14.0.tar.gz"
+SRC_URI[material_ui.sha256sum] = "78e38fa3f51c5210da9f4880a5ced6104286d03bec9852bc36339f204e80c626"
 SRC_URI:append = " https://pub.dev/api/archives/meta-1.19.0.tar.gz;name=meta;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/meta-1.19.0;downloadfilename=pub-cache/meta-1.19.0.tar.gz"
 SRC_URI[meta.sha256sum] = "307249ce4ff29d58a18e97f6345f539382eb9c9c29ecda628900f31de0443dd9"
 SRC_URI:append = " https://pub.dev/api/archives/path-1.9.1.tar.gz;name=path;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/path-1.9.1;downloadfilename=pub-cache/path-1.9.1.tar.gz"
