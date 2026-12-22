@@ -1,0 +1,156 @@
+From d610a5a9516732b51401ca7d0885f572c21fac7f Mon Sep 17 00:00:00 2001
+From: Joel Winarske <joel.winarske@linux.com>
+Date: Mon, 21 Dec 2026 07:41:27 -0800
+Subject: [PATCH 4/5] Update flame to 1.38
+
+flame 1.38.2, flame_bloc 1.12.24, flame_audio 2.12.2 and flame_test
+2.3.1, the latest releases.  flame_forge2d goes to 0.19.3+7, the
+latest on forge2d 0.14: 0.20 moves to forge2d 0.15, which replaces the
+pure Dart engine with Box2D v3 bindings and a different API.
+
+forge2d 0.14 and flame use package:vector_math rather than
+vector_math_64, so geometry follows.  CanvasWrapper implements the two
+Canvas methods Flutter added for rounded superellipses.
+
+Upstream-Status: Inappropriate [upstream archived]
+Signed-off-by: Joel Winarske <joel.winarske@linux.com>
+---
+ packages/geometry/lib/src/geometry.dart               |  2 +-
+ packages/pinball_audio/pubspec.yaml                   |  2 +-
+ packages/pinball_components/pubspec.yaml              |  8 ++++----
+ .../pinball_flame/lib/src/canvas/canvas_wrapper.dart  | 11 +++++++++++
+ packages/pinball_flame/pubspec.yaml                   |  8 ++++----
+ pubspec.yaml                                          |  8 ++++----
+ 6 files changed, 25 insertions(+), 14 deletions(-)
+
+diff --git a/packages/geometry/lib/src/geometry.dart b/packages/geometry/lib/src/geometry.dart
+index edc176e..1801e8a 100644
+--- a/packages/geometry/lib/src/geometry.dart
++++ b/packages/geometry/lib/src/geometry.dart
+@@ -1,6 +1,6 @@
+ import 'dart:math' as math;
+ 
+-import 'package:vector_math/vector_math_64.dart';
++import 'package:vector_math/vector_math.dart';
+ 
+ /// Calculates all [Vector2]s of a circumference.
+ ///
+diff --git a/packages/pinball_audio/pubspec.yaml b/packages/pinball_audio/pubspec.yaml
+index da44429..fe622b1 100644
+--- a/packages/pinball_audio/pubspec.yaml
++++ b/packages/pinball_audio/pubspec.yaml
+@@ -10,7 +10,7 @@ dependencies:
+   audioplayers: ^6.0.0
+   clock: ^1.1.0
+   equatable: ^2.0.3
+-  flame_audio: ^2.10.2
++  flame_audio: ^2.12.2
+   flutter:
+     sdk: flutter
+ 
+diff --git a/packages/pinball_components/pubspec.yaml b/packages/pinball_components/pubspec.yaml
+index e53ae7f..01325a6 100644
+--- a/packages/pinball_components/pubspec.yaml
++++ b/packages/pinball_components/pubspec.yaml
+@@ -8,9 +8,9 @@ environment:
+ 
+ dependencies:
+   bloc: ^8.0.3
+-  flame: ^1.18.0
+-  flame_bloc: ^1.12.0
+-  flame_forge2d: ^0.18.1
++  flame: ^1.38.2
++  flame_bloc: ^1.12.24
++  flame_forge2d: ^0.19.3+7
+   flutter:
+     sdk: flutter
+   intl: ^0.20.3
+@@ -25,7 +25,7 @@ dependencies:
+ 
+ dev_dependencies:
+   bloc_test: ^9.0.3
+-  flame_test: ^1.3.0
++  flame_test: ^2.3.1
+   flutter_test:
+     sdk: flutter
+   mocktail: ^1.0.4
+diff --git a/packages/pinball_flame/lib/src/canvas/canvas_wrapper.dart b/packages/pinball_flame/lib/src/canvas/canvas_wrapper.dart
+index 191d9e3..dfa1597 100644
+--- a/packages/pinball_flame/lib/src/canvas/canvas_wrapper.dart
++++ b/packages/pinball_flame/lib/src/canvas/canvas_wrapper.dart
+@@ -16,6 +16,13 @@ class CanvasWrapper implements Canvas {
+   void clipRRect(RRect rrect, {bool doAntiAlias = true}) =>
+       canvas.clipRRect(rrect, doAntiAlias: doAntiAlias);
+ 
++  @override
++  void clipRSuperellipse(
++    RSuperellipse rsuperellipse, {
++    bool doAntiAlias = true,
++  }) =>
++      canvas.clipRSuperellipse(rsuperellipse, doAntiAlias: doAntiAlias);
++
+   @override
+   void clipRect(
+     Rect rect, {
+@@ -108,6 +115,10 @@ class CanvasWrapper implements Canvas {
+   @override
+   void drawRRect(RRect rrect, Paint paint) => canvas.drawRRect(rrect, paint);
+ 
++  @override
++  void drawRSuperellipse(RSuperellipse rsuperellipse, Paint paint) =>
++      canvas.drawRSuperellipse(rsuperellipse, paint);
++
+   @override
+   void drawRawAtlas(
+     Image atlas,
+diff --git a/packages/pinball_flame/pubspec.yaml b/packages/pinball_flame/pubspec.yaml
+index 4fdc877..ddaeb6c 100644
+--- a/packages/pinball_flame/pubspec.yaml
++++ b/packages/pinball_flame/pubspec.yaml
+@@ -8,16 +8,16 @@ environment:
+ 
+ dependencies:
+   bloc: ^8.0.0
+-  flame: ^1.18.0
+-  flame_bloc: ^1.12.0
+-  flame_forge2d: ^0.18.1
++  flame: ^1.38.2
++  flame_bloc: ^1.12.24
++  flame_forge2d: ^0.19.3+7
+   flutter:
+     sdk: flutter
+   geometry:
+     path: ../geometry
+ 
+ dev_dependencies:
+-  flame_test: ^1.3.0
++  flame_test: ^2.3.1
+   flutter_test:
+     sdk: flutter
+   mocktail: ^1.0.4
+diff --git a/pubspec.yaml b/pubspec.yaml
+index c5c9edc..8f68486 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -18,9 +18,9 @@ dependencies:
+   firebase_core: ^4.0.0
+   firebase_core_ffi: ^0.2.0
+   firebase_ffi: ^0.2.1
+-  flame: ^1.18.0
+-  flame_bloc: ^1.12.0
+-  flame_forge2d: ^0.18.1
++  flame: ^1.38.2
++  flame_bloc: ^1.12.24
++  flame_forge2d: ^0.19.3+7
+   flutter:
+     sdk: flutter
+   flutter_bloc: ^8.0.1
+@@ -49,7 +49,7 @@ dependencies:
+ 
+ dev_dependencies:
+   bloc_test: ^9.0.2
+-  flame_test: ^1.3.0
++  flame_test: ^2.3.1
+   flutter_test:
+     sdk: flutter
+   mocktail: ^1.0.4

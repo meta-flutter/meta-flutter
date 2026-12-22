@@ -11,6 +11,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import traceback
 
 from common import detect_licenses
 from common import license_agrees_with_source
@@ -264,6 +265,7 @@ def get_workspace_repos(repo_path, repos, output_path, package_output_path,
         print_banner(f'{len(failed)} of {len(futures)} repos failed to roll')
         for uri, e in failed:
             print(f'  {uri}\n      {type(e).__name__}: {e}')
+            traceback.print_exception(e)
         sys.exit(1)
 
     print_banner("Repos Cloned")

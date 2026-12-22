@@ -29,6 +29,29 @@ December 21, 2026
      it before each sound, and flame_audio games had none
    - the shared GLib loop exits without GLib criticals or a hang
    - video_player_linux: a fakesink run keeps real time
+4. firebase_ffi apps: a class, and Firestore builds in Yocto
+   - firebase-ffi-app.bbclass carries what any firebase_ffi app needs:
+     the hook's user_defines, the Firestore switch, the link check and
+     google-services.json.  The firebase_ffi recipes inherit it
+   - firebase-cpp-sdk with FIREBASE_WITH_FIRESTORE = "1": do_configure
+     gets the network for Firestore's own fetches, finds the Python of
+     the virtualenvs it makes, and quadruple_builder.cc gets <cstdlib>
+   - the roll applies a recipe's patches to its clone before resolving,
+     so a patched pubspec.yaml is what gets vendored, and prints the
+     traceback when a repo fails
+5. super_dash and I/O Pinball on firebase_ffi
+   - super_dash moves to flutter-team-archive/super_dash, the archived
+     upstream, and is vendored.  Its patches move it to firebase_ffi
+     for Auth and Firestore, FlutterFire 4/6/6, intl 0.20 and
+     font_awesome_flutter 11, and pin leap and flame_tiled.  It no
+     longer needs the network in do_compile, and FLUTTER_APP_FLAVOR,
+     which Flutter now reserves, is no longer defined
+   - pinball (flutter-team-archive/pinball) is new.  Patched the same
+     way, and moved to flame 1.38 with flame_forge2d 0.19, the last on
+     the pure Dart forge2d.  Its pooled sound effects load as assets,
+     which they never did off the web.  The hosted game's Firebase
+     project is not public, so without a google-services.json it runs
+     with the leaderboard offline
 
 December 20, 2026
 1. ivi-homescreen, flutter-auto: roll v3.0 to v3.2.1, plugins to v3.0

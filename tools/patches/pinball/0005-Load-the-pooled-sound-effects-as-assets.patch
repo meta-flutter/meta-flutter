@@ -1,0 +1,49 @@
+From 8ca3fa514e7b1b38d61dc20cafaf9a8896a09ef5 Mon Sep 17 00:00:00 2001
+From: Joel Winarske <joel.winarske@linux.com>
+Date: Mon, 21 Dec 2026 07:54:53 -0800
+Subject: [PATCH 5/5] Load the pooled sound effects as assets
+
+The audio pools were given DeviceFileSource with an asset key, which
+only works on the web, where the key doubles as a URL.  Elsewhere the
+player looks for /packages/pinball_audio/... on disk, every pool fails
+to load, and the game never leaves its loading screen.  Use
+AssetSource through FlameAudio's cache, as the other sound effects do.
+
+Upstream-Status: Inappropriate [upstream archived]
+Signed-off-by: Joel Winarske <joel.winarske@linux.com>
+---
+ packages/pinball_audio/lib/src/pinball_audio.dart | 11 ++++++-----
+ 1 file changed, 6 insertions(+), 5 deletions(-)
+
+diff --git a/packages/pinball_audio/lib/src/pinball_audio.dart b/packages/pinball_audio/lib/src/pinball_audio.dart
+index 34933c3..f6f08d1 100644
+--- a/packages/pinball_audio/lib/src/pinball_audio.dart
++++ b/packages/pinball_audio/lib/src/pinball_audio.dart
+@@ -162,7 +162,8 @@ class _SingleAudioPool extends _Audio {
+   @override
+   Future<void> load() async {
+     pool = await createAudioPool(
+-      source: DeviceFileSource(prefixFile(path), mimeType: 'audio/mpeg'),
++      source: AssetSource(prefixFile(path), mimeType: 'audio/mpeg'),
++      audioCache: FlameAudio.audioCache,
+       maxPlayers: maxPlayers,
+     );
+   }
+@@ -194,13 +195,13 @@ class _RandomABAudio extends _Audio {
+     await Future.wait(
+       [
+         createAudioPool(
+-          source:
+-              DeviceFileSource(prefixFile(audioAssetA), mimeType: 'audio/mpeg'),
++          source: AssetSource(prefixFile(audioAssetA), mimeType: 'audio/mpeg'),
++          audioCache: FlameAudio.audioCache,
+           maxPlayers: 4,
+         ).then((pool) => audioA = pool),
+         createAudioPool(
+-          source:
+-              DeviceFileSource(prefixFile(audioAssetB), mimeType: 'audio/mpeg'),
++          source: AssetSource(prefixFile(audioAssetB), mimeType: 'audio/mpeg'),
++          audioCache: FlameAudio.audioCache,
+           maxPlayers: 4,
+         ).then((pool) => audioB = pool),
+       ],
