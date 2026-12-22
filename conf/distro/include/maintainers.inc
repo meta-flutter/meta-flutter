@@ -1,5 +1,4 @@
 RECIPE_MAINTAINER_pn-dart-sdk = "Joel Winarske <joel.winarske@linux.com>"
-RECIPE_MAINTAINER_pn-depot-tools-native = "Joel Winarske <joel.winarske@linux.com>"
 RECIPE_MAINTAINER_pn-sentry = "Joel Winarske <joel.winarske@linux.com>"
 RECIPE_MAINTAINER_pn-flutter-engine = "Joel Winarske <joel.winarske@linux.com>"
 RECIPE_MAINTAINER_pn-flutter-sdk = "Joel Winarske <joel.winarske@linux.com>"
