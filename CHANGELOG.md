@@ -1,5 +1,18 @@
 # Changelog
 
+December 22, 2026
+1. third-party apps, batch 3: vendored, tcna-packages on v3.0
+   - tflite's live_object_detection_ssd_mobilenet, generative-ai-dart's
+     flutter_app, video_player_linux's example and three tcna-packages
+     examples take the pub cache through SRC_URI
+   - tflite no longer runs melos bootstrap at build time; the roll
+     writes its path override as a pubspec_overrides.yaml
+   - tcna-packages follows its new v3.0 branch, which tracks
+     ivi-homescreen-plugins v3.0: b007a664 on v2.0 to 109b3700
+   - three tcna recipes are gone, their examples no longer in the repo:
+     flatpak's, filament_scene's, and video_player_linux's single
+     example, now split into basic and player
+
 December 21, 2026
 1. third-party apps, batch 1: vendored, dart_pdf and geolocator rolled
    - plus_plugins (7 examples), dart_pdf (2), audioplayers and

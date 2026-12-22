@@ -20,18 +20,23 @@ SRC_URI = " \
     https://storage.googleapis.com/download.tensorflow.org/models/tflite/task_library/object_detection/android/lite-model_ssd_mobilenet_v1_1_metadata_2.tflite;name=model_file;subdir=example/live_object_detection_ssd_mobilenet/assets/models \
 "
 
-PUB_CACHE_EXTRA_ARCHIVE_PATH = "${WORKDIR}/pub_cache/bin"
-PUB_CACHE_EXTRA_ARCHIVE_CMD = "flutter pub global activate melos; \
-    melos bootstrap"
-
 PUBSPEC_APPNAME = "live_object_detection_ssd_mobilenet"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "meta-flutter-tflite-example-live-object-detection-ssd-mobilenet"
-PUBSPEC_IGNORE_LOCKFILE = "1"
+PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "example/live_object_detection_ssd_mobilenet"
 
 SRC_URI[model_file.sha256sum] = "cbdecd08b44c5dea3821f77c5468e2936ecfbf43cde0795a2729fdb43401e58b"
 
 inherit flutter-app
+
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://meta-flutter-tflite-example-live-object-detection-ssd-mobilenet-pubspec.lock"
+require meta-flutter-tflite-example-live-object-detection-ssd-mobilenet-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}/${FLUTTER_APPLICATION_PATH}"
+PUBSPEC_LOCK_FILE = "meta-flutter-tflite-example-live-object-detection-ssd-mobilenet-pubspec.lock"
+SRC_URI += "file://meta-flutter-tflite-example-live-object-detection-ssd-mobilenet-pubspec_overrides.yaml"
+PUBSPEC_OVERRIDES_FILE = "meta-flutter-tflite-example-live-object-detection-ssd-mobilenet-pubspec_overrides.yaml"
 
 RDEPENDS:${PN} += " \
     tensorflow-lite \
