@@ -52,6 +52,16 @@ December 21, 2026
      which they never did off the web.  The hosted game's Firebase
      project is not public, so without a google-services.json it runs
      with the leaderboard offline
+6. ihs-vss-location: new, opt-in for ivi-homescreen and flutter-auto
+   - toyota-connected/ihs_vss_location: speed and yaw rate from a KUKSA
+     databroker as a source for the ivi-homescreen location service.
+     Built with cargo, its crates through SRC_URI
+   - PACKAGECONFIG vss-location installs it and AGL's kuksa-databroker
+     with the shell, and stops the parse without meta-agl-kuksa-val
+   - PACKAGECONFIG sim: ihs-vss-location-sim, a simulated car for the
+     example, as gpsd and into the databroker
+   - ihs-vss-location-example: GNSS alone against GNSS with speed and
+     yaw rate through a GNSS outage; pub dependencies through SRC_URI
 
 December 20, 2026
 1. ivi-homescreen, flutter-auto: roll v3.0 to v3.2.1, plugins to v3.0
