@@ -3,7 +3,7 @@
 # Source: https://github.com/dart-lang/sdk.git
 # Config: dart-sdk-deps.json
 
-DEPS_VENDOR_SRCREV = "a1c36d80a694895d4174b7229251261d7d524d2d"
+DEPS_VENDOR_SRCREV = "d3a238dfe09ec01d7a421364e6bca21e8d677ad3"
 
 # git
 SRC_URI:append = " git://dart.googlesource.com/webcore.git;protocol=https;name=sdk_third_party_WebCore;nobranch=1;lfs=0;destsuffix=${DEPS_VENDOR_DIR}/sdk/third_party/WebCore"
