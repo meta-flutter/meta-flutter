@@ -383,7 +383,7 @@
     },
     {
         "uri": "https://github.com/toyota-connected/tcna-packages.git",
-        "branch": "v2.0",
+        "branch": "v3.0",
         "license_file": "LICENSE",
         "license_type": "BSD-3-Clause",
         "author": "Toyota Connected North America",
