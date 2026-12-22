@@ -3,7 +3,7 @@
 # Source: https://github.com/flutter/flutter.git
 # Config: flutter-engine-deps.json
 
-DEPS_VENDOR_SRCREV = "95122026668d749d712dbdb069255e7385e5029f"
+DEPS_VENDOR_SRCREV = "9cd60c2018612c4602571f959abc20236181c996"
 
 # git
 SRC_URI:append = " git://chromium.googlesource.com/chromium/src/third_party/abseil-cpp;protocol=https;name=engine_src_third_party_abseil_cpp;nobranch=1;lfs=0;destsuffix=${DEPS_VENDOR_DIR}/engine/src/third_party/abseil-cpp"
@@ -17,7 +17,7 @@ SRCREV_engine_src_flutter_third_party_benchmark = "431abd149fd76a072f821913c0340
 SRC_URI:append = " git://skia.googlesource.com/external/github.com/google/brotli.git;protocol=https;name=engine_src_flutter_third_party_brotli;nobranch=1;lfs=0;destsuffix=${DEPS_VENDOR_DIR}/engine/src/flutter/third_party/brotli"
 SRCREV_engine_src_flutter_third_party_brotli = "db24a98aed38a16de78cc05ca15cdd8dc2a0d92d"
 SRC_URI:append = " git://dart.googlesource.com/sdk.git;protocol=https;name=engine_src_flutter_third_party_dart;nobranch=1;lfs=0;destsuffix=${DEPS_VENDOR_DIR}/engine/src/flutter/third_party/dart"
-SRCREV_engine_src_flutter_third_party_dart = "a1c36d80a694895d4174b7229251261d7d524d2d"
+SRCREV_engine_src_flutter_third_party_dart = "d3a238dfe09ec01d7a421364e6bca21e8d677ad3"
 SRC_URI:append = " git://chromium.googlesource.com/external/github.com/libexpat/libexpat.git;protocol=https;name=engine_src_flutter_third_party_expat;nobranch=1;lfs=0;destsuffix=${DEPS_VENDOR_DIR}/engine/src/flutter/third_party/expat"
 SRCREV_engine_src_flutter_third_party_expat = "8e49998f003d693213b538ef765814c7d21abada"
 SRC_URI:append = " git://chromium.googlesource.com/external/github.com/google/flatbuffers;protocol=https;name=engine_src_flutter_third_party_flatbuffers;nobranch=1;lfs=0;destsuffix=${DEPS_VENDOR_DIR}/engine/src/flutter/third_party/flatbuffers"
@@ -204,17 +204,17 @@ DEPS_VENDOR_OPTIONAL_google_clang_aarch64 = " \
 SRC_URI:append = " ${@bb.utils.contains('DEPS_VENDOR_OPTIONAL', 'google-clang', '${DEPS_VENDOR_OPTIONAL_google_clang_${BUILD_ARCH}}', '', d)}"
 
 # optional: fetched when DEPS_VENDOR_OPTIONAL has prebuilt-dart-sdk
-# flutter/dart-sdk/linux-arm64 git_revision:a1c36d80a694895d4174b7229251261d7d524d2d
-# flutter/dart-sdk/linux-amd64 git_revision:a1c36d80a694895d4174b7229251261d7d524d2d
+# flutter/dart-sdk/linux-arm64 git_revision:d3a238dfe09ec01d7a421364e6bca21e8d677ad3
+# flutter/dart-sdk/linux-amd64 git_revision:d3a238dfe09ec01d7a421364e6bca21e8d677ad3
 DEPS_VENDOR_OPTIONAL_prebuilt_dart_sdk_x86_64 = " \
-    https://chrome-infra-packages.appspot.com/dl/flutter/dart-sdk/linux-arm64/+/DSwsmDUBHpjYHnXI9k9ENsElUeCNZXsaJ96YDNUuq0YC;name=engine_src_flutter_prebuilts_linux_arm64_dart_sdk_0d2c2c983501;subdir=${DEPS_VENDOR_DIR}/engine/src/flutter/prebuilts/linux-arm64/dart-sdk;downloadfilename=deps/0d2c2c9835011e98d81e75c8f64f4436c12551e08d657b1a27de980cd52eab46.zip \
-    https://chrome-infra-packages.appspot.com/dl/flutter/dart-sdk/linux-amd64/+/K9DvyN40lZm96oTwcvKyhzVcVVNAKxa0joZ5pQGt7WsC;name=engine_src_flutter_prebuilts_linux_x64_dart_sdk_2bd0efc8de34;subdir=${DEPS_VENDOR_DIR}/engine/src/flutter/prebuilts/linux-x64/dart-sdk;downloadfilename=deps/2bd0efc8de349599bdea84f072f2b287355c5553402b16b48e8679a501aded6b.zip \
+    https://chrome-infra-packages.appspot.com/dl/flutter/dart-sdk/linux-arm64/+/HGQI8jU9Dp_J1NS95KlfbCydxv1fMlgzd--ZClgoEuwC;name=engine_src_flutter_prebuilts_linux_arm64_dart_sdk_1c6408f2353d;subdir=${DEPS_VENDOR_DIR}/engine/src/flutter/prebuilts/linux-arm64/dart-sdk;downloadfilename=deps/1c6408f2353d0e9fc9d4d4bde4a95f6c2c9dc6fd5f32583377ef990a582812ec.zip \
+    https://chrome-infra-packages.appspot.com/dl/flutter/dart-sdk/linux-amd64/+/03ckH5XOvFwCtdT87S9y_0lUIn-AdfC16_gaiVJPodMC;name=engine_src_flutter_prebuilts_linux_x64_dart_sdk_d377241f95ce;subdir=${DEPS_VENDOR_DIR}/engine/src/flutter/prebuilts/linux-x64/dart-sdk;downloadfilename=deps/d377241f95cebc5c02b5d4fced2f72ff4954227f8075f0b5ebf81a89524fa1d3.zip \
 "
-# flutter/dart-sdk/linux-arm64 git_revision:a1c36d80a694895d4174b7229251261d7d524d2d
-# flutter/dart-sdk/linux-amd64 git_revision:a1c36d80a694895d4174b7229251261d7d524d2d
+# flutter/dart-sdk/linux-arm64 git_revision:d3a238dfe09ec01d7a421364e6bca21e8d677ad3
+# flutter/dart-sdk/linux-amd64 git_revision:d3a238dfe09ec01d7a421364e6bca21e8d677ad3
 DEPS_VENDOR_OPTIONAL_prebuilt_dart_sdk_aarch64 = " \
-    https://chrome-infra-packages.appspot.com/dl/flutter/dart-sdk/linux-arm64/+/DSwsmDUBHpjYHnXI9k9ENsElUeCNZXsaJ96YDNUuq0YC;name=engine_src_flutter_prebuilts_linux_arm64_dart_sdk_0d2c2c983501;subdir=${DEPS_VENDOR_DIR}/engine/src/flutter/prebuilts/linux-arm64/dart-sdk;downloadfilename=deps/0d2c2c9835011e98d81e75c8f64f4436c12551e08d657b1a27de980cd52eab46.zip \
-    https://chrome-infra-packages.appspot.com/dl/flutter/dart-sdk/linux-amd64/+/K9DvyN40lZm96oTwcvKyhzVcVVNAKxa0joZ5pQGt7WsC;name=engine_src_flutter_prebuilts_linux_x64_dart_sdk_2bd0efc8de34;subdir=${DEPS_VENDOR_DIR}/engine/src/flutter/prebuilts/linux-x64/dart-sdk;downloadfilename=deps/2bd0efc8de349599bdea84f072f2b287355c5553402b16b48e8679a501aded6b.zip \
+    https://chrome-infra-packages.appspot.com/dl/flutter/dart-sdk/linux-arm64/+/HGQI8jU9Dp_J1NS95KlfbCydxv1fMlgzd--ZClgoEuwC;name=engine_src_flutter_prebuilts_linux_arm64_dart_sdk_1c6408f2353d;subdir=${DEPS_VENDOR_DIR}/engine/src/flutter/prebuilts/linux-arm64/dart-sdk;downloadfilename=deps/1c6408f2353d0e9fc9d4d4bde4a95f6c2c9dc6fd5f32583377ef990a582812ec.zip \
+    https://chrome-infra-packages.appspot.com/dl/flutter/dart-sdk/linux-amd64/+/03ckH5XOvFwCtdT87S9y_0lUIn-AdfC16_gaiVJPodMC;name=engine_src_flutter_prebuilts_linux_x64_dart_sdk_d377241f95ce;subdir=${DEPS_VENDOR_DIR}/engine/src/flutter/prebuilts/linux-x64/dart-sdk;downloadfilename=deps/d377241f95cebc5c02b5d4fced2f72ff4954227f8075f0b5ebf81a89524fa1d3.zip \
 "
 SRC_URI:append = " ${@bb.utils.contains('DEPS_VENDOR_OPTIONAL', 'prebuilt-dart-sdk', '${DEPS_VENDOR_OPTIONAL_prebuilt_dart_sdk_${BUILD_ARCH}}', '', d)}"
 
@@ -224,8 +224,8 @@ SRC_URI[engine_src_flutter_third_party_gn_778da809d9fd.sha256sum] = "778da809d9f
 SRC_URI[engine_src_flutter_third_party_gn_cd330cb4f4e0.sha256sum] = "cd330cb4f4e0d8e5c82ca3a583798ea5337fd01308952dbe227c9dd8bc51d854"
 SRC_URI[engine_src_flutter_buildtools_linux_arm64_clang_d9184447ddff.sha256sum] = "d9184447ddffff3697036c312e6faf884f27ccb6889475737ee3e6d1e7603861"
 SRC_URI[engine_src_flutter_buildtools_linux_x64_clang_6b657ccd9ca0.sha256sum] = "6b657ccd9ca05c6b9e4458181ec71f1dbaf7122a5e6df7aaaec381a31ab34bd3"
-SRC_URI[engine_src_flutter_prebuilts_linux_arm64_dart_sdk_0d2c2c983501.sha256sum] = "0d2c2c9835011e98d81e75c8f64f4436c12551e08d657b1a27de980cd52eab46"
-SRC_URI[engine_src_flutter_prebuilts_linux_x64_dart_sdk_2bd0efc8de34.sha256sum] = "2bd0efc8de349599bdea84f072f2b287355c5553402b16b48e8679a501aded6b"
+SRC_URI[engine_src_flutter_prebuilts_linux_arm64_dart_sdk_1c6408f2353d.sha256sum] = "1c6408f2353d0e9fc9d4d4bde4a95f6c2c9dc6fd5f32583377ef990a582812ec"
+SRC_URI[engine_src_flutter_prebuilts_linux_x64_dart_sdk_d377241f95ce.sha256sum] = "d377241f95cebc5c02b5d4fced2f72ff4954227f8075f0b5ebf81a89524fa1d3"
 SRC_URI[engine_src_flutter_third_party_dart_third_party_devtools_00afb9e058ff.sha256sum] = "00afb9e058ffdb50074945d139273e4f8e6af4ccff9987ea5fc44027cb2ddea8"
 SRC_URI[engine_src_flutter_third_party_dart_tools_sdks_dart_sdk_b64513b4c791.sha256sum] = "b64513b4c7915b692b45db83e843bcc1ebb47811847159c6731db1422073eae2"
 SRC_URI[engine_src_flutter_third_party_dart_tools_sdks_dart_sdk_217fb1dee57b.sha256sum] = "217fb1dee57bfb040376595034924de70f7a9ba1a8913d88c6d78b6fd38aec73"

@@ -14,7 +14,7 @@ SECTION = "graphics"
 LICENSE = "BSD-3-Clause"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=2b36ca50262dc615e560c27654badb26"
 
-SRCREV = "1a84a4b95b711d9b525d6686ce5eafec34f2dce6"
+SRCREV = "82c330c1e96a8e0583b342b98336c96f928e4c24"
 SRC_URI = "git://github.com/flutter/packages.git;lfs=1;branch=main;protocol=https"
 
 PUBSPEC_APPNAME = "shared_preferences_tool"

@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: MIT
 #
 
-FLUTTER_SDK_TAG ??= "3.50.3"
+FLUTTER_SDK_TAG ??= "3.50.4"
 
 # The package that ships libflutter_engine.so.
 #
