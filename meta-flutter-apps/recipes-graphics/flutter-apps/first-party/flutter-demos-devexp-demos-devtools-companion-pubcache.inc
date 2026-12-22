@@ -7,7 +7,7 @@
 # Lockfile: created by the roll; none is shipped
 
 PUB_CACHE_LOCAL ?= "pub_cache"
-PUBSPEC_LOCK_SHA256 = "89a42b1d231e7cc006072d1f62d2ef25c1ff47b0532f55d9193bef1b417891da"
+PUBSPEC_LOCK_SHA256 = "210bc39ec088305fa3280e868f11b341fbc469d262858290925c4333df92fc7c"
 
 # Hosted packages
 SRC_URI:append = " https://pub.dev/api/archives/args-2.7.0.tar.gz;name=args;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/args-2.7.0;downloadfilename=pub-cache/args-2.7.0.tar.gz"
@@ -162,8 +162,8 @@ SRC_URI:append = " https://pub.dev/api/archives/vector_graphics-1.3.2.tar.gz;nam
 SRC_URI[vector_graphics.sha256sum] = "51a00c9930636deb1c03e2ea7d47145fcc86e04a8824184f60596f4c94fd125a"
 SRC_URI:append = " https://pub.dev/api/archives/vector_graphics_codec-1.2.0.tar.gz;name=vector_graphics_codec;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/vector_graphics_codec-1.2.0;downloadfilename=pub-cache/vector_graphics_codec-1.2.0.tar.gz"
 SRC_URI[vector_graphics_codec.sha256sum] = "023f3afd1b08d040406e7ccc324f5173c04762a59e374f29d04cef00a4940742"
-SRC_URI:append = " https://pub.dev/api/archives/vector_graphics_compiler-1.3.9.tar.gz;name=vector_graphics_compiler;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/vector_graphics_compiler-1.3.9;downloadfilename=pub-cache/vector_graphics_compiler-1.3.9.tar.gz"
-SRC_URI[vector_graphics_compiler.sha256sum] = "e0bf11fda98634712da8b3178e5d2ebee11193c6e774fac573052a3e096dc847"
+SRC_URI:append = " https://pub.dev/api/archives/vector_graphics_compiler-1.3.10.tar.gz;name=vector_graphics_compiler;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/vector_graphics_compiler-1.3.10;downloadfilename=pub-cache/vector_graphics_compiler-1.3.10.tar.gz"
+SRC_URI[vector_graphics_compiler.sha256sum] = "8e162c883f9ce3b937ea444d08c04922f8896a3e4a98b32d40e601050e1e79d7"
 SRC_URI:append = " https://pub.dev/api/archives/vector_math-2.4.4.tar.gz;name=vector_math;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/vector_math-2.4.4;downloadfilename=pub-cache/vector_math-2.4.4.tar.gz"
 SRC_URI[vector_math.sha256sum] = "fa49e1674cb84acb900141714e6c6e1f9ae099827c24d141430ff6819db4e1bc"
 SRC_URI:append = " https://pub.dev/api/archives/vm_service-15.4.0.tar.gz;name=vm_service;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/vm_service-15.4.0;downloadfilename=pub-cache/vm_service-15.4.0.tar.gz"
@@ -174,8 +174,8 @@ SRC_URI:append = " https://pub.dev/api/archives/webdriver-3.2.0.tar.gz;name=webd
 SRC_URI[webdriver.sha256sum] = "28b82ec894fed45dd71c23ba62d1af973ed97dd59a4f5790a4d38b0b13e5657e"
 SRC_URI:append = " https://pub.dev/api/archives/xdg_directories-1.1.0.tar.gz;name=xdg_directories;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/xdg_directories-1.1.0;downloadfilename=pub-cache/xdg_directories-1.1.0.tar.gz"
 SRC_URI[xdg_directories.sha256sum] = "7a3f37b05d989967cdddcbb571f1ea834867ae2faa29725fd085180e0883aa15"
-SRC_URI:append = " https://pub.dev/api/archives/xml-7.0.1.tar.gz;name=xml;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/xml-7.0.1;downloadfilename=pub-cache/xml-7.0.1.tar.gz"
-SRC_URI[xml.sha256sum] = "67f0aff7be013d107995e9b75bf4e7f2c3ef2dfdb2c8e68024bba0a7fd5756a4"
+SRC_URI:append = " https://pub.dev/api/archives/xml-7.2.0.tar.gz;name=xml;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/xml-7.2.0;downloadfilename=pub-cache/xml-7.2.0.tar.gz"
+SRC_URI[xml.sha256sum] = "e50aca797a31e0cc84de6fad87088c28adc6ea9f0cc41528c4218024e2253f59"
 SRC_URI:append = " https://pub.dev/api/archives/yaml-3.1.4.tar.gz;name=yaml;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/yaml-3.1.4;downloadfilename=pub-cache/yaml-3.1.4.tar.gz"
 SRC_URI[yaml.sha256sum] = "f67cdd8e07d3c6329146aaef1ba043542b3134c12489f553ca9a7435d1068aea"
 
