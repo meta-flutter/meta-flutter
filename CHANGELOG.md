@@ -33,6 +33,17 @@ December 22, 2026
      examples and the tests app take the pub cache through SRC_URI.
      The repo is a pub workspace, so all seven resolve at its root and
      share one lockfile
+6. roll: src_files entries for one app no longer break the rest
+   - the repo's other apps got an unterminated SRC_URI string
+7. flutterfire: vendored
+   - the 17 plugin examples take the pub cache through SRC_URI, one
+     fragment and lockfile per app
+   - no melos bootstrap at build time; the roll writes the path
+     overrides melos would, as a pubspec_overrides.yaml next to each
+     recipe
+   - the auth example drops flutter_signin_button, which builds with
+     no font_awesome_flutter that Flutter 3.50 accepts.  The provider
+     buttons draw font_awesome_flutter 11 logos directly
 
 December 21, 2026
 1. third-party apps, batch 1: vendored, dart_pdf and geolocator rolled

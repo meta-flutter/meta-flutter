@@ -1,0 +1,84 @@
+From 8d03f39d4091e5515d491095c6b253c94fa77fb7 Mon Sep 17 00:00:00 2001
+From: Joel Winarske <joel.winarske@linux.com>
+Date: Wed, 23 Dec 2026 04:44:14 -0800
+Subject: [PATCH] firebase_auth example: drop flutter_signin_button
+
+flutter_signin_button 2.1.1 accepts any font_awesome_flutter from 9.0.0.
+10.x does not compile on Flutter 3.50, where IconData is final, and
+11.0.0 wraps its icons in FaIconData, which the package still passes
+to Icon.  Draw the provider buttons with font_awesome_flutter 11
+directly: an OutlinedButton per provider with its logo and name.
+
+Upstream-Status: Pending
+
+Signed-off-by: Joel Winarske <joel.winarske@linux.com>
+---
+ .../firebase_auth/example/lib/auth.dart       | 26 ++++++++++++++++---
+ .../firebase_auth/example/pubspec.yaml        |  2 +-
+ 2 files changed, 23 insertions(+), 5 deletions(-)
+
+diff --git a/packages/firebase_auth/firebase_auth/example/lib/auth.dart b/packages/firebase_auth/firebase_auth/example/lib/auth.dart
+index 0f8e10f75..f9824fbcd 100644
+--- a/packages/firebase_auth/firebase_auth/example/lib/auth.dart
++++ b/packages/firebase_auth/firebase_auth/example/lib/auth.dart
+@@ -12,12 +12,27 @@ import 'package:firebase_messaging/firebase_messaging.dart';
+ import 'package:flutter/foundation.dart';
+ import 'package:flutter/gestures.dart';
+ import 'package:flutter/material.dart';
+-import 'package:flutter_signin_button/flutter_signin_button.dart';
++import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+ import 'package:google_sign_in/google_sign_in.dart';
+ import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
+ 
+ typedef OAuthSignIn = void Function();
+ 
++enum Buttons {
++  Apple('Apple', FontAwesomeIcons.apple),
++  Google('Google', FontAwesomeIcons.google),
++  GitHub('GitHub', FontAwesomeIcons.github),
++  Microsoft('Microsoft', FontAwesomeIcons.microsoft),
++  Twitter('Twitter', FontAwesomeIcons.twitter),
++  Yahoo('Yahoo', FontAwesomeIcons.yahoo),
++  Facebook('Facebook', FontAwesomeIcons.facebook);
++
++  const Buttons(this.label, this.icon);
++
++  final String label;
++  final FaIconData icon;
++}
++
+ // If set to true, the app will request notification permissions to use
+ // silent verification for SMS MFA instead of Recaptcha.
+ const withSilentVerificationSMSMFA = true;
+@@ -254,9 +269,12 @@ class _AuthGateState extends State<AuthGate> {
+                                         : SizedBox(
+                                             width: double.infinity,
+                                             height: 50,
+-                                            child: SignInButton(
+-                                              button,
+-                                              onPressed: authButtons[button]!,
++                                            child: OutlinedButton.icon(
++                                              onPressed: authButtons[button],
++                                              icon: FaIcon(button.icon),
++                                              label: Text(
++                                                'Sign in with ${button.label}',
++                                              ),
+                                             ),
+                                           ),
+                                   ),
+diff --git a/packages/firebase_auth/firebase_auth/example/pubspec.yaml b/packages/firebase_auth/firebase_auth/example/pubspec.yaml
+index 0eaee35b8..772f46419 100644
+--- a/packages/firebase_auth/firebase_auth/example/pubspec.yaml
++++ b/packages/firebase_auth/firebase_auth/example/pubspec.yaml
+@@ -12,7 +12,7 @@ dependencies:
+   flutter:
+     sdk: flutter
+   flutter_facebook_auth: ^7.0.1
+-  flutter_signin_button: ^2.0.0
++  font_awesome_flutter: ^11.0.0
+   google_sign_in: ^6.1.0
+   google_sign_in_dartio: ^0.3.0
+ 
+-- 
+2.56.1
+
