@@ -1,5 +1,21 @@
 # Changelog
 
+December 23, 2026
+1. apps that need a webview are dropped; there is no production-ready
+   webview yet
+   - the roll skips a vendored app whose dependency graph reaches a
+     package named like webview or web_view, and prints the path.
+     "allow_webview": true in flutter-apps.json opts a repo out;
+     wonderous does
+   - googleads-mobile-flutter goes from flutter-apps.json with its 28
+     recipes and packagegroup: google_mobile_ads depends on
+     webview_flutter
+   - flutter/games ads sample, and FirebaseUI's auth, localizations and
+     oauth examples and tests app, which reach desktop_webview_window
+     through firebase_ui_oauth
+   - flutter/packages' webview_flutter and webview_flutter_android
+     examples, now in its ignore list until it is vendored
+
 December 22, 2026
 1. third-party apps, batch 3: vendored, tcna-packages on v3.0
    - tflite's live_object_detection_ssd_mobilenet, generative-ai-dart's
