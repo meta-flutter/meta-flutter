@@ -69,6 +69,8 @@
             "packages/video_player/video_player_android/example",
             "packages/video_player/video_player_avfoundation/example",
             "packages/web_benchmarks/testing/test_app",
+            "packages/webview_flutter/webview_flutter/example",
+            "packages/webview_flutter/webview_flutter_android/example",
             "packages/webview_flutter/webview_flutter_web/example",
             "packages/webview_flutter/webview_flutter_wkwebview/example",
             "packages/google_identity_services_web/example",
@@ -153,7 +155,8 @@
         "license_type": "MIT",
         "author": "gskinner team",
         "folder": "third-party",
-        "pubvendor": true
+        "pubvendor": true,
+        "allow_webview": true
     },
     {
         "uri": "https://github.com/mogol/flutter_secure_storage.git",
@@ -281,14 +284,6 @@
         "author": "Joel Winarske",
         "folder": "third-party",
         "pubvendor": true
-    },
-    {
-        "uri": "https://github.com/googleads/googleads-mobile-flutter.git",
-        "branch": "main",
-        "license_file": "LICENSE",
-        "license_type": "Apache-2.0",
-        "author": "Goolge Ads",
-        "folder": "first-party"
     },
     {
         "uri": "https://github.com/google/generative-ai-dart.git",

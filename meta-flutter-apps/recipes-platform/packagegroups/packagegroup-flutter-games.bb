@@ -11,7 +11,6 @@ PACKAGE_ARCH = "${MACHINE_ARCH}"
 inherit packagegroup
 
 RDEPENDS:${PN} += " \
-    flutter-games-samples-ads \
     flutter-games-samples-crossword \
     flutter-games-samples-multiplayer \
     flutter-games-templates-basic \
