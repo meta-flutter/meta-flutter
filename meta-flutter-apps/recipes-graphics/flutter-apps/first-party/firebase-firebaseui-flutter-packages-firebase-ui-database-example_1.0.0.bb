@@ -19,7 +19,14 @@ SRC_URI = "git://github.com/firebase/FirebaseUI-Flutter;lfs=0;branch=main;protoc
 
 PUBSPEC_APPNAME = "firebase_ui_database_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "firebase-firebaseui-flutter-packages-firebase-ui-database-example"
-PUBSPEC_IGNORE_LOCKFILE = "1"
+PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/firebase_ui_database/example"
 
 inherit flutter-app
+
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://firebase-firebaseui-flutter-packages-firebase-ui-database-example-pubspec.lock"
+require firebase-firebaseui-flutter-packages-firebase-ui-database-example-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}"
+PUBSPEC_LOCK_FILE = "firebase-firebaseui-flutter-packages-firebase-ui-database-example-pubspec.lock"
