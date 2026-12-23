@@ -15,6 +15,14 @@ December 23, 2026
      through firebase_ui_oauth
    - flutter/packages' webview_flutter and webview_flutter_android
      examples, now in its ignore list until it is vendored
+2. flutter/packages: vendored, 45 apps at fb89bf6d
+   - 7 recipes removed whose apps are no longer in the repo:
+     cross_file, flutter_adaptive_scaffold, flutter_image,
+     flutter_markdown, palette_generator and the two old
+     google_maps_flutter_ios examples
+   - cross_file_web example, google_adsense example and
+     shared_preferences_tool removed and ignored: web only, they
+     import dart:js_interop
 
 December 22, 2026
 1. third-party apps, batch 3: vendored, tcna-packages on v3.0
