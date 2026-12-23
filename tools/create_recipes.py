@@ -760,7 +760,9 @@ def create_recipe(directory,
         else:
             branch_option = f'nobranch=1'
 
-        if patch_dir and src_files:
+        # Only the app's own entries: in a repo where some apps have them,
+        # the others used to get an unterminated SRC_URI string.
+        if patch_dir and src_files and src_files.get(flutter_application_path):
             f.write('SRC_URI = " \\\n')
             f.write(f'    {fetcher}://{url};{lfs_option};{branch_option};protocol=https \\\n')
             files = src_files.get(f'{flutter_application_path}')
