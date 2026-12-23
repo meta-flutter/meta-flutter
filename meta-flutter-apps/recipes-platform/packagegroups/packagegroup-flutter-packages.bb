@@ -17,7 +17,6 @@ RDEPENDS:${PN} += " \
     flutter-packages-cross-file-cross-file-cross-file-example \
     flutter-packages-cross-file-cross-file-darwin-cross-file-darwin-example \
     flutter-packages-cross-file-cross-file-io-cross-file-io-example \
-    flutter-packages-cross-file-cross-file-web-cross-file-web-example \
     flutter-packages-cupertino-ui-cupertino-ui-examples \
     flutter-packages-espresso-example \
     flutter-packages-extension-google-sign-in-as-googleapis-auth-extension-google-sign-in-example \
@@ -25,7 +24,6 @@ RDEPENDS:${PN} += " \
     flutter-packages-flutter-shaders-example \
     flutter-packages-go-router-builder-go-router-builder-example \
     flutter-packages-go-router-go-router-examples \
-    flutter-packages-google-adsense-google-adsense-example \
     flutter-packages-google-fonts-google-fonts-tester \
     flutter-packages-google-maps-flutter-google-maps-flutter-google-maps-flutter-example \
     flutter-packages-google-maps-flutter-google-maps-flutter-ios-sdk10-google-maps-flutter-example \
@@ -52,7 +50,6 @@ RDEPENDS:${PN} += " \
     flutter-packages-rfw-example-local \
     flutter-packages-rfw-example-remote \
     flutter-packages-shared-preferences-shared-preferences-linux-shared-preferences-linux-example \
-    flutter-packages-shared-preferences-shared-preferences-shared-preferences-tool \
     flutter-packages-third-party-packages-flutter-svg-example \
     flutter-packages-two-dimensional-scrollables-two-dimensional-examples \
     flutter-packages-url-launcher-url-launcher-linux-url-launcher-example \
