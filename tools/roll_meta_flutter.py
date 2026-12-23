@@ -64,7 +64,8 @@ def get_repo(repo_path: str, output_path: str,
              pubvendor: bool = False,
              generate_recipes: bool = True,
              resolve_all: bool = False,
-             include_list: list = None):
+             include_list: list = None,
+             allow_webview: bool = False):
     """ Clone Git Repo """
 
     print(f'repo_path: {repo_path}')
@@ -211,7 +212,8 @@ def get_repo(repo_path: str, output_path: str,
                          pubvendor=pubvendor,
                          generate_recipes=generate_recipes,
                          resolve_all=resolve_all,
-                         include_list=include_list)
+                         include_list=include_list,
+                         allow_webview=allow_webview)
 
 
 def get_workspace_repos(repo_path, repos, output_path, package_output_path,
@@ -236,6 +238,7 @@ def get_workspace_repos(repo_path, repos, output_path, package_output_path,
                                     recipe_folder=r.get('folder'),
                                     ignore_list=r.get('ignore'),
                                     include_list=r.get('include'),
+                                    allow_webview=r.get('allow_webview', False),
                                     rdepends_list=r.get('rdepends'),
                                     output_path_override_list=r.get('output_folder'),
                                     compiler_requires_network_list=r.get('compiler_requires_network'),

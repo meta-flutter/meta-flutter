@@ -231,6 +231,16 @@ moves to that revision, in the same roll, or the app's entry sets
 regenerated lockfile does not resolve under the previous SDK either, so the
 SRCREV bump cannot land on a branch ahead of that branch's roll.
 
+### Apps that need a webview get no recipe
+
+There is no production-ready webview for the embedders yet.  When the roll
+vendors an app, it walks the app's dependency graph and skips the app if any
+package name contains `webview` or `web_view`: webview_flutter,
+desktop_webview_window, flutter_inappwebview and the like.  It prints the path
+that got there, e.g. `ads -> google_mobile_ads -> webview_flutter_android`.
+A repo whose apps run without the webview page sets `"allow_webview": true`.
+Apps that are not vendored yet are not checked; list them in `ignore`.
+
 ### The LICENSE operator differs between master and the release branches
 
 A `license_type` naming more than one license joins them with **`AND` on
