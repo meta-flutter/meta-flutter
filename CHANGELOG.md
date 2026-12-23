@@ -23,6 +23,11 @@ December 22, 2026
    - video_player_linux, generative-ai-dart, tcna-packages and
      flutter-tflite lacked the flag, so the next roll would have
      written their recipes without the vendored pub cache
+4. flutter/games: vendored
+   - the ads, crossword and multiplayer samples and the basic, card
+     and endless_runner templates take the pub cache through SRC_URI.
+     None ships a lockfile; the roll resolves one against the pinned
+     SDK
 
 December 21, 2026
 1. third-party apps, batch 1: vendored, dart_pdf and geolocator rolled

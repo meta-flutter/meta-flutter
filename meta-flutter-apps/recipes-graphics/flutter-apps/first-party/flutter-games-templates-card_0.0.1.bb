@@ -19,7 +19,14 @@ SRC_URI = "git://github.com/flutter/games.git;lfs=1;branch=main;protocol=https"
 
 PUBSPEC_APPNAME = "card"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-games-templates-card"
-PUBSPEC_IGNORE_LOCKFILE = "1"
+PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "templates/card"
 
 inherit flutter-app
+
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://flutter-games-templates-card-pubspec.lock"
+require flutter-games-templates-card-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}/${FLUTTER_APPLICATION_PATH}"
+PUBSPEC_LOCK_FILE = "flutter-games-templates-card-pubspec.lock"
