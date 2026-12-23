@@ -382,7 +382,8 @@
         "license_file": "LICENSE",
         "license_type": "Apache-2.0",
         "author": "Google",
-        "folder": "first-party"
+        "folder": "first-party",
+        "pubvendor": true
     },
     {
         "uri": "https://github.com/toyota-connected/tcna-packages.git",

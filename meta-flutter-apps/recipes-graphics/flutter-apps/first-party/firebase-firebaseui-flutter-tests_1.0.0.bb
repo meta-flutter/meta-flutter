@@ -19,7 +19,14 @@ SRC_URI = "git://github.com/firebase/FirebaseUI-Flutter;lfs=0;branch=main;protoc
 
 PUBSPEC_APPNAME = "tests"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "firebase-firebaseui-flutter-tests"
-PUBSPEC_IGNORE_LOCKFILE = "1"
+PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "tests"
 
 inherit flutter-app
+
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://firebase-firebaseui-flutter-tests-pubspec.lock"
+require firebase-firebaseui-flutter-tests-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}"
+PUBSPEC_LOCK_FILE = "firebase-firebaseui-flutter-tests-pubspec.lock"
