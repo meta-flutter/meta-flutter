@@ -220,9 +220,16 @@
         "license_type": "BSD-3-Clause",
         "author": "Google",
         "folder": "first-party",
+        "pubvendor": true,
         "ignore": [
             "tests"
-        ]
+        ],
+        "src_folder": "flutterfire",
+        "src_files": {
+            "packages/firebase_auth/firebase_auth/example": [
+                "0001-firebase_auth-example-drop-flutter_signin_button.patch"
+            ]
+        }
     },
     {
         "uri": "https://github.com/meta-flutter/tests",
