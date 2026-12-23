@@ -19,10 +19,17 @@ SRC_URI = "git://github.com/google/generative-ai-dart.git;lfs=1;branch=main;prot
 
 PUBSPEC_APPNAME = "generative_ai_flutter"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "google-generative-ai-dart-samples-flutter-app-generative-ai-flutter"
-PUBSPEC_IGNORE_LOCKFILE = "1"
+PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "samples/flutter_app"
 GOOGLE_API_KEY ??= ""
 FLUTTER_BUILD_ARGS = "bundle --dart-define API_KEY=${GOOGLE_API_KEY}"
 APP_AOT_EXTRA = "-DAPI_KEY=${GOOGLE_API_KEY}"
 
 inherit flutter-app
+
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://google-generative-ai-dart-samples-flutter-app-generative-ai-flutter-pubspec.lock"
+require google-generative-ai-dart-samples-flutter-app-generative-ai-flutter-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}/${FLUTTER_APPLICATION_PATH}"
+PUBSPEC_LOCK_FILE = "google-generative-ai-dart-samples-flutter-app-generative-ai-flutter-pubspec.lock"
