@@ -271,7 +271,8 @@
         "license_file": "LICENSE",
         "license_type": "BSD-3-Clause",
         "author": "Joel Winarske",
-        "folder": "third-party"
+        "folder": "third-party",
+        "pubvendor": true
     },
     {
         "uri": "https://github.com/googleads/googleads-mobile-flutter.git",
@@ -288,6 +289,7 @@
         "license_type": "Apache-2.0",
         "author": "Google",
         "folder": "first-party",
+        "pubvendor": true,
         "variables": {
             "samples/flutter_app": [
                 "GOOGLE_API_KEY ??= \"\"",
@@ -388,6 +390,7 @@
         "license_type": "BSD-3-Clause",
         "author": "Toyota Connected North America",
         "folder": "third-party",
+        "pubvendor": true,
         "ignore": [
             "packages/flatpak",
             "packages/webview/webview_flutter_linux/example"
@@ -410,6 +413,7 @@
         "license_type": "Apache-2.0",
         "author": "Amish Garg",
         "folder": "first-party",
+        "pubvendor": true,
         "ignore": [
             "example/audio_classification",
             "example/bertqa",
