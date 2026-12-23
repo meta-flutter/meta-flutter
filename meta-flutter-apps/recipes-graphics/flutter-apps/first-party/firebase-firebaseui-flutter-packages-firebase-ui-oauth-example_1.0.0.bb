@@ -21,7 +21,14 @@ S = "${WORKDIR}/git"
 
 PUBSPEC_APPNAME = "firebase_ui_oauth_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "firebase-firebaseui-flutter-packages-firebase-ui-oauth-example"
-PUBSPEC_IGNORE_LOCKFILE = "1"
+PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/firebase_ui_oauth/example"
 
 inherit flutter-app
+
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://firebase-firebaseui-flutter-packages-firebase-ui-oauth-example-pubspec.lock"
+require firebase-firebaseui-flutter-packages-firebase-ui-oauth-example-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}"
+PUBSPEC_LOCK_FILE = "firebase-firebaseui-flutter-packages-firebase-ui-oauth-example-pubspec.lock"

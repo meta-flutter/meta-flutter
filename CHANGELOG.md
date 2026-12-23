@@ -28,6 +28,11 @@ December 22, 2026
      and endless_runner templates take the pub cache through SRC_URI.
      None ships a lockfile; the roll resolves one against the pinned
      SDK
+5. FirebaseUI-Flutter: vendored
+   - the auth, database, firestore, localizations, oauth and storage
+     examples and the tests app take the pub cache through SRC_URI.
+     The repo is a pub workspace, so all seven resolve at its root and
+     share one lockfile
 
 December 21, 2026
 1. third-party apps, batch 1: vendored, dart_pdf and geolocator rolled
