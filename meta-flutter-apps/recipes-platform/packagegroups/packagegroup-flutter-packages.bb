@@ -57,7 +57,5 @@ RDEPENDS:${PN} += " \
     flutter-packages-two-dimensional-scrollables-two-dimensional-examples \
     flutter-packages-url-launcher-url-launcher-linux-url-launcher-example \
     flutter-packages-vector-graphics-example \
-    flutter-packages-webview-flutter-webview-flutter-android-webview-flutter-android-example \
-    flutter-packages-webview-flutter-webview-flutter-webview-flutter-example \
     flutter-packages-xdg-directories-xdg-directories-example \
 "
