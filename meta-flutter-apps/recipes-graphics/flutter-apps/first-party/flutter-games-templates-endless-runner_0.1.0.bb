@@ -19,7 +19,14 @@ SRC_URI = "git://github.com/flutter/games.git;lfs=1;branch=main;protocol=https"
 
 PUBSPEC_APPNAME = "endless_runner"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-games-templates-endless-runner"
-PUBSPEC_IGNORE_LOCKFILE = "1"
+PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "templates/endless_runner"
 
 inherit flutter-app
+
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://flutter-games-templates-endless-runner-pubspec.lock"
+require flutter-games-templates-endless-runner-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}/${FLUTTER_APPLICATION_PATH}"
+PUBSPEC_LOCK_FILE = "flutter-games-templates-endless-runner-pubspec.lock"
