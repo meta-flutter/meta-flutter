@@ -355,8 +355,12 @@ python () {
     bb.build.addtask('do_archive_pub_cache', None, 'do_prepare_recipe_sysroot', d)
     d.appendVarFlag('do_archive_pub_cache', 'depends',
                     ' cargo-native:do_populate_sysroot')
-    bb.build.addtask('do_flutter_cargo_setup', 'do_compile',
-                     'do_restore_pub_cache do_rust_gen_targets do_rust_create_wrappers', d)
+    # With a vendored pub cache, a hosted hook package's Cargo.lock is in
+    # PUB_CACHE once do_seed_pub_cache has run, and the setup may edit it.
+    after = 'do_restore_pub_cache do_rust_gen_targets do_rust_create_wrappers'
+    if bb.data.inherits_class('pub-cache', d):
+        after += ' do_patch do_seed_pub_cache'
+    bb.build.addtask('do_flutter_cargo_setup', 'do_compile', after, d)
 }
 
 FLUTTER_CARGO_HOME = "${WORKDIR}/flutter-cargo-home"
@@ -417,6 +421,105 @@ def flutter_cargo_vendor(d, pub_root, env):
     with open(vendor + '.toml', 'w') as f:
         f.write(r.stdout)
 
+# A vendored pub cache (pub-cache.bbclass) has no task with the network, so
+# the crates come through SRC_URI instead: <recipe>-crates.inc, which the roll
+# writes from the same Cargo.lock files. crate:// URLs unpack to
+# ${UNPACKDIR}/cargo_home/bitbake; a git dependency unpacks to
+# ${UNPACKDIR}/cargo-git/<name>.
+FLUTTER_CARGO_GIT_VENDOR = "${WORKDIR}/flutter-cargo-git"
+
+def flutter_cargo_git_checkouts(d):
+    """{repository URL: checkout} for the git dependencies in SRC_URI."""
+    checkouts = {}
+    fetcher = bb.fetch.Fetch((d.getVar('SRC_URI') or '').split(), d)
+    for url in fetcher.urls:
+        ud = fetcher.ud[url]
+        dest = ud.parm.get('destsuffix', '')
+        if ud.type in ('git', 'gitsm') and dest.startswith('cargo-git/'):
+            repo = f'{ud.proto}://{ud.host}{ud.path}'
+            checkouts[repo] = os.path.join(d.getVar('UNPACKDIR'), dest)
+    return checkouts
+
+def flutter_cargo_crate_dirs(checkout):
+    """{crate name: directory} for each package in a git checkout."""
+    import re
+    dirs = {}
+    for root, subdirs, files in os.walk(checkout):
+        subdirs[:] = sorted(s for s in subdirs if not s.startswith('.') and s != 'target')
+        if 'Cargo.toml' not in files:
+            continue
+        with open(os.path.join(root, 'Cargo.toml')) as f:
+            text = f.read()
+        m = re.search(r'^\[package\][^\[]*?^name\s*=\s*"([^"]+)"', text, re.M | re.S)
+        if m:
+            dirs.setdefault(m.group(1), root)
+    return dirs
+
+def flutter_cargo_bitbake_config(d, crates):
+    """Cargo config for the crates bitbake fetched.
+
+    crates-io is replaced by the crates bitbake unpacked. A git source is
+    replaced the way cargo vendor does it, so the lockfile stays as it is
+    and --locked holds: each crate the lockfiles take from that source gets
+    a directory in FLUTTER_CARGO_GIT_VENDOR, a link to it in the checkout,
+    and an empty .cargo-checksum.json (git sources carry no checksum). A
+    [patch] would not do: a manifest that patches crates-io to a git
+    repository, as ihs_wl_server's does, is not patched again.
+    """
+    import re
+    config = f'[source.bitbake]\ndirectory = "{crates}"\n'
+    config += '\n[source.crates-io]\nreplace-with = "bitbake"\n'
+
+    checkouts = flutter_cargo_git_checkouts(d)
+    if not checkouts:
+        return config
+
+    # (source, crate, version) for every git package in the lockfiles.
+    packages = set()
+    for top in (d.getVar('S'), d.getVar('PUB_CACHE')):
+        for root, subdirs, files in os.walk(top):
+            subdirs[:] = [s for s in subdirs if not s.startswith('.') and s != 'target']
+            if 'Cargo.lock' not in files:
+                continue
+            cur = {}
+            with open(os.path.join(root, 'Cargo.lock')) as f:
+                for line in f:
+                    line = line.strip()
+                    if line == '[[package]]':
+                        cur = {}
+                    m = re.match(r'^(name|version|source) = "(.*)"$', line)
+                    if m:
+                        cur[m.group(1)] = m.group(2)
+                        if m.group(1) == 'source' and m.group(2).startswith('git+'):
+                            packages.add((m.group(2).split('#')[0], cur['name'], cur['version']))
+
+    vendor = d.getVar('FLUTTER_CARGO_GIT_VENDOR')
+    bb.utils.remove(vendor, recurse=True)
+    bb.utils.mkdirhier(vendor)
+    sources = set()
+    for source, name, version in sorted(packages):
+        repo = source[len('git+'):].split('?')[0]
+        if repo not in checkouts:
+            bb.fatal(f'{name} {version}: {repo} is not in SRC_URI; regenerate the crates.inc')
+        dirs = flutter_cargo_crate_dirs(checkouts[repo])
+        if name not in dirs:
+            bb.fatal(f'{name}: not found in the checkout of {repo}')
+        with open(os.path.join(dirs[name], '.cargo-checksum.json'), 'w') as f:
+            f.write('{"files":{},"package":null}')
+        os.symlink(dirs[name], os.path.join(vendor, f'{name}-{version}'))
+        sources.add(source)
+
+    for source in sorted(sources):
+        repo, _, query = source[len('git+'):].partition('?')
+        config += f'\n[source."{source}"]\ngit = "{repo}"\n'
+        for kv in filter(None, query.split('&')):
+            k, _, v = kv.partition('=')
+            if k in ('rev', 'tag', 'branch'):
+                config += f'{k} = "{v}"\n'
+        config += 'replace-with = "flutter-cargo-git"\n'
+    config += f'\n[source.flutter-cargo-git]\ndirectory = "{vendor}"\n'
+    return config
+
 python do_flutter_cargo_setup() {
     import re
     import stat
@@ -429,12 +532,15 @@ python do_flutter_cargo_setup() {
     host = d.getVar('RUST_HOST_SYS')
     build = d.getVar('RUST_BUILD_SYS')
     config = ''
+    crates = os.path.join(d.getVar('UNPACKDIR'), 'cargo_home', 'bitbake')
     if os.path.exists(vendor + '.toml'):
         # The archive is shared between machines, and the path in it is the
         # WORKDIR of whichever built it.
         with open(vendor + '.toml') as f:
             config = re.sub(r'^directory = .*$', f'directory = "{vendor}"',
                             f.read(), flags=re.M)
+    elif os.path.isdir(crates):
+        config = flutter_cargo_bitbake_config(d, crates)
     config += f'\n[target.{host}]\nlinker = "{d.getVar("RUST_TARGET_CCLD")}"\n'
     if build != host:
         config += f'\n[target.{build}]\nlinker = "{d.getVar("RUST_BUILD_CCLD")}"\n'
