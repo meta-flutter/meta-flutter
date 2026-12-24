@@ -24,6 +24,10 @@ December 23, 2026
      shared_preferences_tool removed and ignored: web only, they
      import dart:js_interop
 3. flutter/codelabs: roll to 070a4f24, 7 apps
+4. packagekit_dart catalog and ffi-plugin-test: pub cache vendored.
+   packagekit_dart gets a flutter-apps.json entry with
+   "generate_recipes": false, as bluez_native has, so the roll keeps
+   its lockfile; its recipe stays hand-written
 
 December 22, 2026
 1. third-party apps, batch 3: vendored, tcna-packages on v3.0
