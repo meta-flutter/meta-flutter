@@ -7,7 +7,7 @@
 # Lockfile: the project's own, unchanged
 
 PUB_CACHE_LOCAL ?= "pub_cache"
-PUBSPEC_LOCK_SHA256 = "5b659f304698cc0d28c8113c151efccaffed7a8a6fdfcc7359bb5318466a36f2"
+PUBSPEC_LOCK_SHA256 = "6817d8aa3fdd6253382cd7da99a2329462eb7c05795cbd2217119d0619d9fe2a"
 
 # Hosted packages
 SRC_URI:append = " https://pub.dev/api/archives/async-2.13.1.tar.gz;name=async;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/async-2.13.1;downloadfilename=pub-cache/async-2.13.1.tar.gz"
@@ -28,8 +28,8 @@ SRC_URI:append = " https://pub.dev/api/archives/fake_async-1.3.3.tar.gz;name=fak
 SRC_URI[fake_async.sha256sum] = "5368f224a74523e8d2e7399ea1638b37aecfca824a3cc4dfdf77bf1fa905ac44"
 SRC_URI:append = " https://pub.dev/api/archives/flutter_lints-6.0.0.tar.gz;name=flutter_lints;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/flutter_lints-6.0.0;downloadfilename=pub-cache/flutter_lints-6.0.0.tar.gz"
 SRC_URI[flutter_lints.sha256sum] = "3105dc8492f6183fb076ccf1f351ac3d60564bff92e20bfc4af9cc1651f4e7e1"
-SRC_URI:append = " https://pub.dev/api/archives/go_router-18.1.4.tar.gz;name=go_router;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/go_router-18.1.4;downloadfilename=pub-cache/go_router-18.1.4.tar.gz"
-SRC_URI[go_router.sha256sum] = "d4105f50c438c37d0d1372b1fbf1617fe9be398b559fa29d2067756ebbd42b69"
+SRC_URI:append = " https://pub.dev/api/archives/go_router-18.2.1.tar.gz;name=go_router;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/go_router-18.2.1;downloadfilename=pub-cache/go_router-18.2.1.tar.gz"
+SRC_URI[go_router.sha256sum] = "e6a22be350fee0b36b17cbb9f786fec804d314b9187149353877a575ef25ef2c"
 SRC_URI:append = " https://pub.dev/api/archives/intl-0.20.3.tar.gz;name=intl;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/intl-0.20.3;downloadfilename=pub-cache/intl-0.20.3.tar.gz"
 SRC_URI[intl.sha256sum] = "1ca20c894b1717686a2319b8548763d812bc0aabdac580420a44c5178c57a867"
 SRC_URI:append = " https://pub.dev/api/archives/leak_tracker-11.0.2.tar.gz;name=leak_tracker;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/leak_tracker-11.0.2;downloadfilename=pub-cache/leak_tracker-11.0.2.tar.gz"
@@ -48,8 +48,8 @@ SRC_URI:append = " https://pub.dev/api/archives/matcher-0.12.20.tar.gz;name=matc
 SRC_URI[matcher.sha256sum] = "31bd099b47c10cd1aeb55146a2d46ce0277630ecef3f7dae54ad7873f36696cd"
 SRC_URI:append = " https://pub.dev/api/archives/material_color_utilities-0.13.0.tar.gz;name=material_color_utilities;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/material_color_utilities-0.13.0;downloadfilename=pub-cache/material_color_utilities-0.13.0.tar.gz"
 SRC_URI[material_color_utilities.sha256sum] = "9c337007e82b1889149c82ed242ed1cb24a66044e30979c44912381e9be4c48b"
-SRC_URI:append = " https://pub.dev/api/archives/material_ui-1.12.0.tar.gz;name=material_ui;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/material_ui-1.12.0;downloadfilename=pub-cache/material_ui-1.12.0.tar.gz"
-SRC_URI[material_ui.sha256sum] = "222670e8b0340f8dd873b21e7a5fcc7fd1872402faa3b21848cd6d96366a3c88"
+SRC_URI:append = " https://pub.dev/api/archives/material_ui-1.14.0.tar.gz;name=material_ui;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/material_ui-1.14.0;downloadfilename=pub-cache/material_ui-1.14.0.tar.gz"
+SRC_URI[material_ui.sha256sum] = "78e38fa3f51c5210da9f4880a5ced6104286d03bec9852bc36339f204e80c626"
 SRC_URI:append = " https://pub.dev/api/archives/meta-1.19.0.tar.gz;name=meta;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/meta-1.19.0;downloadfilename=pub-cache/meta-1.19.0.tar.gz"
 SRC_URI[meta.sha256sum] = "307249ce4ff29d58a18e97f6345f539382eb9c9c29ecda628900f31de0443dd9"
 SRC_URI:append = " https://pub.dev/api/archives/path-1.9.1.tar.gz;name=path;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/path-1.9.1;downloadfilename=pub-cache/path-1.9.1.tar.gz"

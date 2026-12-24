@@ -7,7 +7,7 @@
 # Lockfile: the project's own, unchanged
 
 PUB_CACHE_LOCAL ?= "pub_cache"
-PUBSPEC_LOCK_SHA256 = "d2180dc6cc6d02b8aace8bbd5ba224663f1c878110cb0ba94cd211727e0a01ba"
+PUBSPEC_LOCK_SHA256 = "c2a29875a6e80a171741dfc1ecad49a0713979b5defa7f239fcd3f412bb69179"
 
 # Hosted packages
 SRC_URI:append = " https://pub.dev/api/archives/_fe_analyzer_shared-111.0.0.tar.gz;name=_fe_analyzer_shared;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/_fe_analyzer_shared-111.0.0;downloadfilename=pub-cache/_fe_analyzer_shared-111.0.0.tar.gz"
@@ -140,8 +140,8 @@ SRC_URI:append = " https://pub.dev/api/archives/term_glyph-1.2.2.tar.gz;name=ter
 SRC_URI[term_glyph.sha256sum] = "7f554798625ea768a7518313e58f83891c7f5024f88e46e7182a4558850a4b8e"
 SRC_URI:append = " https://pub.dev/api/archives/test_api-0.7.14.tar.gz;name=test_api;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/test_api-0.7.14;downloadfilename=pub-cache/test_api-0.7.14.tar.gz"
 SRC_URI[test_api.sha256sum] = "0a10344e901e5b2e63819567951cb6a06673ed6b84f40462188ff5a0c41f371f"
-SRC_URI:append = " https://pub.dev/api/archives/two_dimensional_scrollables-0.5.6.tar.gz;name=two_dimensional_scrollables;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/two_dimensional_scrollables-0.5.6;downloadfilename=pub-cache/two_dimensional_scrollables-0.5.6.tar.gz"
-SRC_URI[two_dimensional_scrollables.sha256sum] = "edca2bc2334d3acc9caafb4a5b3cb7506ed6edf369567b73b4b58d95daf6ff8b"
+SRC_URI:append = " https://pub.dev/api/archives/two_dimensional_scrollables-0.5.9.tar.gz;name=two_dimensional_scrollables;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/two_dimensional_scrollables-0.5.9;downloadfilename=pub-cache/two_dimensional_scrollables-0.5.9.tar.gz"
+SRC_URI[two_dimensional_scrollables.sha256sum] = "a94fe05efd0608a21916af611ed9dec0f8b04abcdac37eced3386bad2cea9942"
 SRC_URI:append = " https://pub.dev/api/archives/typed_data-1.4.0.tar.gz;name=typed_data;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/typed_data-1.4.0;downloadfilename=pub-cache/typed_data-1.4.0.tar.gz"
 SRC_URI[typed_data.sha256sum] = "f9049c039ebfeb4cf7a7104a675823cd72dba8297f264b6637062516699fa006"
 SRC_URI:append = " https://pub.dev/api/archives/uuid-4.6.0.tar.gz;name=uuid;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/uuid-4.6.0;downloadfilename=pub-cache/uuid-4.6.0.tar.gz"
