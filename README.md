@@ -241,6 +241,19 @@ that got there, e.g. `ads -> google_mobile_ads -> webview_flutter_android`.
 A repo whose apps run without the webview page sets `"allow_webview": true`.
 Apps that are not vendored yet are not checked; list them in `ignore`.
 
+### A cargo build hook's crates come through SRC_URI too
+
+A vendored app whose dependencies include a build hook that runs cargo (a
+package with `hook/build.dart` and a `Cargo.lock` at its root or up to two
+directories above) gets a third file beside the lockfile and pubcache.inc:
+`<recipe>-crates.inc`.  It holds a `crate://` URL for each registry crate in
+those lockfiles, and a named `git://` URL for each git dependency.
+flutter-app-native (`FLUTTER_NATIVE_CARGO = "1"`) replaces crates-io with
+the unpacked crates, and each git source with a directory of its crates,
+the way `cargo vendor` does, so the lockfile is used as it is.  The recipe
+`require`s the file; the roll rewrites it, and removes it once no hook
+needs cargo.
+
 ### The LICENSE operator differs between master and the release branches
 
 A `license_type` naming more than one license joins them with **`AND` on

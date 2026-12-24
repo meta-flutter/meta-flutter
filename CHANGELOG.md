@@ -28,6 +28,12 @@ December 23, 2026
    packagekit_dart gets a flutter-apps.json entry with
    "generate_recipes": false, as bluez_native has, so the roll keeps
    its lockfile; its recipe stays hand-written
+5. a vendored app's cargo build hooks get their crates through SRC_URI:
+   the roll writes <recipe>-crates.inc from each hook's Cargo.lock, and
+   flutter-app-native replaces crates-io and each git source with the
+   unpacked crates, as cargo vendor does.  The archive route, which ran
+   cargo vendor with the network, stays for apps not yet vendored
+6. ihs-wl-server-example: pub cache and crates vendored
 
 December 22, 2026
 1. third-party apps, batch 3: vendored, tcna-packages on v3.0
