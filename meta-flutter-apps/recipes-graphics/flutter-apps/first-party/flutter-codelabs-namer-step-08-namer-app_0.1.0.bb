@@ -14,7 +14,7 @@ SECTION = "graphics"
 LICENSE = "BSD-3-Clause"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=9d8e3b6e2d6f5ebb2e15ef8b4c937df3"
 
-SRCREV = "b416c9276a54748cd195e55034d8cc91ae404303"
+SRCREV = "70931fb048a11a3152ef4c713f9d69027a9cab38"
 SRC_URI = "git://github.com/flutter/codelabs.git;lfs=1;branch=main;protocol=https"
 
 PUBSPEC_APPNAME = "namer_app"
