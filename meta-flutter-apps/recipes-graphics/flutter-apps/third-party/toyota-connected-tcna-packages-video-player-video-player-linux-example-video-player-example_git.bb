@@ -14,7 +14,7 @@ SECTION = "graphics"
 LICENSE = "BSD-3-Clause"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=d73cf6ba84211d8b7fd0d2865b678fe8"
 
-SRCREV = "109b3700844a74ba0e0cafc0b9c4650864ff5104"
+SRCREV = "9fbf4120c3a964264d0f118e72bc625f5af5d3a3"
 SRC_URI = "git://github.com/toyota-connected/tcna-packages.git;lfs=0;branch=v3.0;protocol=https"
 
 PUBSPEC_APPNAME = "video_player_example"
