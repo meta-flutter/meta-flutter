@@ -7,7 +7,7 @@
 # Lockfile: the project's own, unchanged
 
 PUB_CACHE_LOCAL ?= "pub_cache"
-PUBSPEC_LOCK_SHA256 = "06c04be3f8e2f27b618b29c28072c51b2e215e3ff26452bcc37b4fc88cce8d70"
+PUBSPEC_LOCK_SHA256 = "beab01b29c9afe6a36ab72c169f26f3b4e24050f440a4070f8e4b4bb19b9957c"
 
 # Hosted packages
 SRC_URI:append = " https://pub.dev/api/archives/async-2.13.1.tar.gz;name=async;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/async-2.13.1;downloadfilename=pub-cache/async-2.13.1.tar.gz"
@@ -46,8 +46,8 @@ SRC_URI:append = " https://pub.dev/api/archives/matcher-0.12.20.tar.gz;name=matc
 SRC_URI[matcher.sha256sum] = "31bd099b47c10cd1aeb55146a2d46ce0277630ecef3f7dae54ad7873f36696cd"
 SRC_URI:append = " https://pub.dev/api/archives/material_color_utilities-0.13.0.tar.gz;name=material_color_utilities;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/material_color_utilities-0.13.0;downloadfilename=pub-cache/material_color_utilities-0.13.0.tar.gz"
 SRC_URI[material_color_utilities.sha256sum] = "9c337007e82b1889149c82ed242ed1cb24a66044e30979c44912381e9be4c48b"
-SRC_URI:append = " https://pub.dev/api/archives/material_ui-1.12.0.tar.gz;name=material_ui;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/material_ui-1.12.0;downloadfilename=pub-cache/material_ui-1.12.0.tar.gz"
-SRC_URI[material_ui.sha256sum] = "222670e8b0340f8dd873b21e7a5fcc7fd1872402faa3b21848cd6d96366a3c88"
+SRC_URI:append = " https://pub.dev/api/archives/material_ui-1.14.0.tar.gz;name=material_ui;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/material_ui-1.14.0;downloadfilename=pub-cache/material_ui-1.14.0.tar.gz"
+SRC_URI[material_ui.sha256sum] = "78e38fa3f51c5210da9f4880a5ced6104286d03bec9852bc36339f204e80c626"
 SRC_URI:append = " https://pub.dev/api/archives/meta-1.19.0.tar.gz;name=meta;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/meta-1.19.0;downloadfilename=pub-cache/meta-1.19.0.tar.gz"
 SRC_URI[meta.sha256sum] = "307249ce4ff29d58a18e97f6345f539382eb9c9c29ecda628900f31de0443dd9"
 SRC_URI:append = " https://pub.dev/api/archives/nested-1.0.0.tar.gz;name=nested;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/nested-1.0.0;downloadfilename=pub-cache/nested-1.0.0.tar.gz"
