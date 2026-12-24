@@ -29,3 +29,14 @@ inherit flutter-app-native
 # packagekit_nc drives the PackageKit D-Bus service. There is no packagekit
 # recipe in oe-core or meta-openembedded, so the daemon must come from another
 # layer; left out of RDEPENDS rather than naming an unbuildable package.
+
+# The roll writes both files from the packagekit_dart entry in
+# meta-flutter-apps/conf/flutter-apps.json, whose rev has to match SRCREV.
+# pub-cache after flutter-app-native, as in the bluez_native recipe.
+PUBVENDOR_NAME = "jwinarske-packagekit-dart-example-packagekit-catalog"
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://${PUBVENDOR_NAME}-pubspec.lock"
+require ${PUBVENDOR_NAME}-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}/${FLUTTER_APPLICATION_PATH}"
+PUBSPEC_LOCK_FILE = "${PUBVENDOR_NAME}-pubspec.lock"

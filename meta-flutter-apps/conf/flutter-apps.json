@@ -468,6 +468,17 @@
         "generate_recipes": false
     },
     {
+        "uri": "https://github.com/jwinarske/packagekit_dart.git",
+        "branch": "main",
+        "rev": "706534b5e5b6ef36df8b0a34a2922c94c2df948f",
+        "license_file": "LICENSE",
+        "license_type": "Apache-2.0",
+        "author": "Joel Winarske",
+        "folder": "third-party",
+        "pubvendor": true,
+        "generate_recipes": false
+    },
+    {
         "uri": "https://github.com/jwinarske/firebase_ffi.git",
         "branch": "main",
         "rev": "f6ef2bc8e18f29145976d3407300a2b5c296eeb3",

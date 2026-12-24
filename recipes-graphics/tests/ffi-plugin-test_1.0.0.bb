@@ -48,6 +48,13 @@ FLUTTER_APPLICATION_INSTALL_SUFFIX = "ffi-plugin-test"
 
 inherit flutter-app
 
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://ffi-plugin-test-pubspec.lock"
+require ffi-plugin-test-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}/${FLUTTER_APPLICATION_PATH}"
+PUBSPEC_LOCK_FILE = "ffi-plugin-test-pubspec.lock"
+
 # Unless flutter lists the plugin, the checks see no plugins and the build
 # passes without testing anything. flutter writes the list only for a project
 # with a platform directory, which is why the app carries linux/.
