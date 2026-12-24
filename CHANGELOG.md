@@ -33,6 +33,7 @@ December 23, 2026
    flutter-app-native replaces crates-io and each git source with the
    unpacked crates, as cargo vendor does.  The archive route, which ran
    cargo vendor with the network, stays for apps not yet vendored
+6. ihs-wl-server-example: pub cache and crates vendored
 
 December 22, 2026
 1. third-party apps, batch 3: vendored, tcna-packages on v3.0
