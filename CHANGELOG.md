@@ -1,5 +1,11 @@
 # Changelog
 
+December 24, 2026
+1. ivi-homescreen and flutter-auto: roll to 3.2.2 (0495cc86), with
+   ivi-homescreen-plugins v3.0.8.  The integration test apps follow;
+   their pub caches are unchanged
+2. tcna-packages: roll v3.0 to 9fbf4120
+
 December 23, 2026
 1. apps that need a webview are dropped; there is no production-ready
    webview yet
