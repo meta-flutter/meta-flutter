@@ -64,8 +64,8 @@ REQUIRED_DISTRO_FEATURES = "\
     ${@bb.utils.contains_any('PACKAGECONFIG', 'backend-wayland-egl backend-drm-kms-egl backend-headless-egl', 'opengl', '', d)} \
 "
 
-HOMESCREEN_COMMIT ??= "4bf4842c8f257f09ce1e5f5b8f29e695376f9933"
-PLUGINS_COMMIT ??= "496f0878d0192d7e6af7d6c90dc1c8734acb474d"
+HOMESCREEN_COMMIT ??= "0495cc866530af1f2ecd6dfa92ba1bd166778985"
+PLUGINS_COMMIT ??= "a1f81e909cae75d21fce6177aac087d3c500e8fb"
 # v4l2-webrtc-codec supplies the V4L2 M2M encoder sources the embedder compiles
 # in directly (it installs nothing, so it is consumed as a source tree via
 # V4L2WC_DIR rather than as a library).
