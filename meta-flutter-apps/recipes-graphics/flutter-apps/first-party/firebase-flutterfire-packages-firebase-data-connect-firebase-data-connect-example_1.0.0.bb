@@ -21,6 +21,12 @@ PUBSPEC_APPNAME = "firebase_data_connect_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "firebase-flutterfire-packages-firebase-data-connect-firebase-data-connect-example"
 PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/firebase_data_connect/firebase_data_connect/example"
+# sqlite3's build hook downloads a prebuilt; take the system one.
+# Hooks read user_defines only from the workspace root.
+DEPENDS += "sqlite3"
+FLUTTER_PUB_ROOT = ""
+FLUTTER_NATIVE_USER_DEFINES = '{"sqlite3": {"source": "system", "name": "${libdir}/libsqlite3.so.0"}}'
+inherit flutter-app-native
 
 inherit flutter-app
 
@@ -30,3 +36,7 @@ require firebase-flutterfire-packages-firebase-data-connect-firebase-data-connec
 inherit pub-cache
 PUBSPEC_APP_DIR = "${S}"
 PUBSPEC_LOCK_FILE = "firebase-flutterfire-packages-firebase-data-connect-firebase-data-connect-example-pubspec.lock"
+
+RDEPENDS:${PN} += " \
+    libsqlite3 \
+"
