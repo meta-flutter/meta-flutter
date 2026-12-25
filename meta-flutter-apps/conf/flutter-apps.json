@@ -222,7 +222,7 @@
     },
     {
         "uri": "https://github.com/firebase/flutterfire.git",
-        "branch": "master",
+        "branch": "main",
         "license_file": "LICENSE",
         "license_type": "BSD-3-Clause",
         "author": "Google",
@@ -230,13 +230,7 @@
         "pubvendor": true,
         "ignore": [
             "tests"
-        ],
-        "src_folder": "flutterfire",
-        "src_files": {
-            "packages/firebase_auth/firebase_auth/example": [
-                "0001-firebase_auth-example-drop-flutter_signin_button.patch"
-            ]
-        }
+        ]
     },
     {
         "uri": "https://github.com/meta-flutter/tests",
