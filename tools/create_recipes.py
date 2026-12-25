@@ -1007,7 +1007,7 @@ def create_recipe(directory,
 
         # variables
         if variables:
-            values = variables.get(f'{flutter_application_path}')
+            values = variables.get(flutter_application_path) or []
             for var in values:
                 f.write(f'{var}\n')
         f.write('\n')
