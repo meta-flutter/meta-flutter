@@ -245,6 +245,7 @@
         "license_type": "BSD-3-Clause",
         "author": "Misc",
         "folder": "third-party",
+        "pubvendor": true,
         "ignore": [
             "localization",
             "plugins"
