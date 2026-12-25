@@ -8,6 +8,18 @@ December 24, 2026
 3. meta-flutter/tests: vendored.  test_egl now allows Dart 3 and
    joins packagegroup-meta-flutter-tests; localization and plugins
    still need Dart 2 and are skipped
+4. flutterfire: follow main, 1964f136.  The entry tracked master,
+   which stopped at d41e30a8 in July 2024
+   - the examples share main's pub workspace and its lockfile; the
+     pubspec_overrides files go
+   - new: cloud_firestore pipeline, firebase_ai and
+     firebase_data_connect examples
+   - removed, gone upstream: firebase_dynamic_links,
+     firebase_ml_model_downloader and firebase_vertexai examples
+   - the firebase_auth example patch goes; main dropped
+     flutter_signin_button itself
+   - firebase_data_connect example: sqlite3's build hook takes the
+     system library instead of downloading a prebuilt
 
 December 23, 2026
 1. apps that need a webview are dropped; there is no production-ready
