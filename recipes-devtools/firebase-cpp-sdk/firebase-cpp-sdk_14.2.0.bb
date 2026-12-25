@@ -239,6 +239,10 @@ do_configure:prepend() {
     # and a presence test then skips the copy and fails again on a directory
     # with no CMakeLists.txt. Everything under external/ is generated.
     rm -rf ${B}/external
+    # Firestore configures its external sources with a cmake of its own and
+    # no toolchain file; its compiler check then links with no sysroot.
+    # cmake reads the toolchain from the environment when none is given.
+    ${@'export CMAKE_TOOLCHAIN_FILE=${WORKDIR}/toolchain.cmake' if bb.utils.contains('PACKAGECONFIG', 'firestore', True, False, d) else ''}
     install -d ${EXTERNAL_SRC}
     for dep in boringssl curl flatbuffers leveldb zlib; do
         cp -a ${EXTERNALS}/$dep ${EXTERNAL_SRC}/$dep
