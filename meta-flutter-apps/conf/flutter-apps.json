@@ -230,7 +230,22 @@
         "pubvendor": true,
         "ignore": [
             "tests"
-        ]
+        ],
+        "rdepends": {
+            "packages/firebase_data_connect/firebase_data_connect/example": [
+                "libsqlite3"
+            ]
+        },
+        "variables": {
+            "packages/firebase_data_connect/firebase_data_connect/example": [
+                "# sqlite3's build hook downloads a prebuilt; take the system one.",
+                "# Hooks read user_defines only from the workspace root.",
+                "DEPENDS += \"sqlite3\"",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FLUTTER_NATIVE_USER_DEFINES = '{\"sqlite3\": {\"source\": \"system\", \"name\": \"${libdir}/libsqlite3.so.0\"}}'",
+                "inherit flutter-app-native"
+            ]
+        }
     },
     {
         "uri": "https://github.com/meta-flutter/tests",
