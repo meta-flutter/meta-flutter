@@ -162,6 +162,9 @@ class FlutterAppsTest(OERuntimeTestCase):
             status, rc = self.target.run(f'cat /tmp/{app}.rc')
             if status == 0 and rc.strip().isdigit():
                 r['exit'] = int(rc.strip())
+            # A SIGKILL leaves nothing in the app's log; the kernel may say why.
+            _, dmesg = self.target.run('dmesg | tail -n 20')
+            r['dmesg'] = dmesg.splitlines()
         self.target.run(f'rm -f /tmp/wayland-screenshot-*.png; '
                         f'cd /tmp && {ENV} weston-screenshooter')
         status, shot = self.target.run('ls /tmp/wayland-screenshot-*.png | head -n 1')
