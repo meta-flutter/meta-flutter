@@ -33,8 +33,8 @@ LIC_FILES_CHKSUM = "\
 # gitsm: native/third_party/sdbus-cpp is a submodule, add_subdirectory'd by the
 # native build hook. From 0.3.4 it is built shared rather than static, and the
 # hook declares it as a second asset, so libsdbus-c++.so.2 installs alongside
-# libbluez_nc.so and is resolved from there -- by $ORIGIN in the library's
-# RUNPATH, and by the ld.so.conf.d fragment flutter-app-native writes.
+# libbluez_nc.so and is resolved from there, by $ORIGIN in the library's
+# RUNPATH.
 SRCREV = "3655dc75016c41057d5b67e436b2e4eb15fe91da"
 SRC_URI = "gitsm://github.com/jwinarske/bluez_native.git;branch=main;protocol=https"
 
@@ -83,20 +83,20 @@ PUBSPEC_LOCK_FILE = "${PUBVENDOR_NAME}-pubspec.lock"
 # flutter-app-native installs the native assets twice: once inside the Flutter
 # bundle, at data/flutter_assets/native_assets/linux, because flutter-app.inc
 # copies the whole bundle, and once at lib/native_assets, which is the copy the
-# class puts on the linker search path through ld.so.conf.d. Two directories,
+# engine opens. Two directories,
 # one soname, so each library registers as two shlib providers -- and when
 # libbluez_nc.so's NEEDED libsdbus-c++.so.2 is resolved, both match and
 # do_package fails with "Multiple shlib providers".
 #
 # libbluez_nc.so has always been installed twice as well. It never tripped this
-# because it is dlopened by bare name rather than linked, so nothing resolves a
+# because it is dlopened rather than linked, so nothing resolves a
 # NEEDED against it. 0.3.4 is the first version to bundle a library that is
 # both duplicated and actually linked.
 #
 # PRIVATE_LIBS is the right answer rather than a workaround: neither library is
 # something this package offers to others. libbluez_nc.so is an app asset the
-# engine dlopens, and libsdbus-c++.so.2 is resolved beside it by $ORIGIN and by
-# the ld.so.conf.d fragment, not by a package dependency. Any native-assets app
+# engine dlopens, and libsdbus-c++.so.2 is resolved beside it by $ORIGIN, not
+# by a package dependency. Any native-assets app
 # that bundles a versioned library will need the same.
 PRIVATE_LIBS:${PN} = "libbluez_nc.so libsdbus-c++.so.2"
 
