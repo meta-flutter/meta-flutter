@@ -14,8 +14,8 @@ SECTION = "graphics"
 LICENSE = "BSD-3-Clause"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=93a5f7c47732566fb2849f7dcddabeaf"
 
-SRCREV = "d41e30a808b47458d7ebd402862bcd55d8563ccb"
-SRC_URI = "git://github.com/firebase/flutterfire.git;lfs=0;branch=master;protocol=https"
+SRCREV = "1964f136b0a712a751c4a546d6355443d46d919c"
+SRC_URI = "git://github.com/firebase/flutterfire.git;lfs=0;branch=main;protocol=https"
 
 PUBSPEC_APPNAME = "cloud_firestore_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "firebase-flutterfire-packages-cloud-firestore-cloud-firestore-example"
@@ -28,7 +28,5 @@ FILESEXTRAPATHS:prepend := "${THISDIR}:"
 SRC_URI += "file://firebase-flutterfire-packages-cloud-firestore-cloud-firestore-example-pubspec.lock"
 require firebase-flutterfire-packages-cloud-firestore-cloud-firestore-example-pubcache.inc
 inherit pub-cache
-PUBSPEC_APP_DIR = "${S}/${FLUTTER_APPLICATION_PATH}"
+PUBSPEC_APP_DIR = "${S}"
 PUBSPEC_LOCK_FILE = "firebase-flutterfire-packages-cloud-firestore-cloud-firestore-example-pubspec.lock"
-SRC_URI += "file://firebase-flutterfire-packages-cloud-firestore-cloud-firestore-example-pubspec_overrides.yaml"
-PUBSPEC_OVERRIDES_FILE = "firebase-flutterfire-packages-cloud-firestore-cloud-firestore-example-pubspec_overrides.yaml"
