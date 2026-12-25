@@ -632,9 +632,11 @@ jobs:
             echo "::error::$native_app installed no native assets for jit_release"
             exit 1
           fi
-          conf=$(ipk_data $native_app | tar xO ./etc/ld.so.conf.d/flutter-$native_app.conf)
-          if ! grep -q '/jit_release/lib/native_assets$' <<< "$conf"; then
-            echo "::error::$native_app has no ld.so.conf.d entry for jit_release"
+          # Each bundled library is named by its path on target, so dlopen
+          # does not search for it.
+          manifest=$(ipk_data $native_app | tar xO --wildcards '*/jit_release/data/flutter_assets/NativeAssetsManifest.json')
+          if ! grep -qE '"absolute","/[^"]+/jit_release/lib/native_assets/[^"/]+\.so"' <<< "$manifest"; then
+            echo "::error::$native_app's NativeAssetsManifest.json does not name its libraries by path"
             exit 1
           fi
           grep -E '/jit_release/lib/native_assets/' <<< "$list"
