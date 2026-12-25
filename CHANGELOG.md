@@ -5,6 +5,9 @@ December 24, 2026
    ivi-homescreen-plugins v3.0.8.  The integration test apps follow;
    their pub caches are unchanged
 2. tcna-packages: roll v3.0 to 9fbf4120
+3. meta-flutter/tests: vendored.  test_egl now allows Dart 3 and
+   joins packagegroup-meta-flutter-tests; localization and plugins
+   still need Dart 2 and are skipped
 
 December 23, 2026
 1. apps that need a webview are dropped; there is no production-ready
