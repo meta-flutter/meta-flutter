@@ -235,16 +235,16 @@ python flutter_native_path_setup() {
 # ["absolute", "libfoo.so"] with no directory. The engine hands that straight to
 # dlopen (runtime/dart_isolate.cc, path_type == kAbsolute ->
 # NativeAssets::DlopenAbsolute), and a name with no slash is resolved by the
-# dynamic linker: DT_RUNPATH, LD_LIBRARY_PATH, ld.so.cache, default directories.
-# flutter_assets/ is never consulted -- NativeAssetsManager only parses the
-# manifest, it does not resolve against the asset store.
+# dynamic linker.  Through a shared search path, two apps that bundle a
+# library of the same name get whichever copy is found first, though each
+# was built for its own app.
 #
-# So bundling the library is not enough; the directory holding it has to be on
-# the linker search path. Hence the ld.so.conf.d fragment below.
-#
-# The libraries go in their own subdirectory rather than beside libapp.so, so
-# that adding it to the search path does not also make libapp.so and the
-# libflutter_engine.so symlink globally resolvable by name.
+# So both mappings name each library by its path on target: the one the
+# kernel is compiled with (flutter_native_assets_on_target in
+# conf/include/common.inc), and NativeAssetsManifest.json in the bundle,
+# rewritten below.
+
+# The libraries go in their own subdirectory rather than beside libapp.so.
 #
 # release, profile and jit_release get them, the modes whose kernel build_app
 # in conf/include/common.inc compiles with --native-assets. debug is left out
@@ -293,21 +293,16 @@ do_install:append() {
         return 0
     fi
 
-    # dlopen resolves these by bare name, so the directory has to be searched.
-    # ldconfig runs at rootfs assembly, which is what turns this into cache
-    # entries; an image built without it will not find the libraries.
-    install -d ${D}${sysconfdir}/ld.so.conf.d
-    conf="${D}${sysconfdir}/ld.so.conf.d/flutter-${PN}.conf"
-    : > "$conf"
+    # The bundle's manifest gets the same on-target paths as the kernel.
     for dest in $installed; do
-        echo "$dest" >> "$conf"
+        manifest="${D}$(dirname $(dirname $dest))/data/flutter_assets/NativeAssetsManifest.json"
+        [ -f "$manifest" ] || bbfatal "no native assets manifest at $manifest"
+        sed -i -E 's#\["absolute","([^"/]+)"\]#["absolute","'$dest'/\1"]#g' "$manifest"
+        grep -q '"absolute","/' "$manifest" || \
+            bbfatal "native assets manifest names no on-target path: $manifest"
+        bbnote "native assets manifest: $(cat $manifest)"
     done
 }
-
-# :append rather than +=: conf/include/flutter-app.inc assigns FILES:${PN}
-# outright, and it is inherited at the bottom of this file, so a += here is
-# parsed first and then thrown away. Same trap as PUB_CACHE in common.inc.
-FILES:${PN}:append = " ${sysconfdir}/ld.so.conf.d/flutter-${PN}.conf"
 
 # Ensure do_compile has a clean slate when it runs.
 #
