@@ -18,6 +18,8 @@ December 24, 2026
      firebase_ml_model_downloader and firebase_vertexai examples
    - the firebase_auth example patch goes; main dropped
      flutter_signin_button itself
+   - firebase_data_connect example: sqlite3's build hook takes the
+     system library instead of downloading a prebuilt
 
 December 23, 2026
 1. apps that need a webview are dropped; there is no production-ready
