@@ -771,6 +771,15 @@ def generate_crates_inc(pub_root, recipe_name, output_path) -> bool:
     return True
 
 
+def app_src_files(src_files, flutter_application_path):
+    """An app's src_files entries.  The key "*" names every app of the repo:
+    a patch to a pub workspace changes the lockfile they all share, so each
+    of their recipes has to apply it.  It comes before the app's own."""
+    if not src_files:
+        return []
+    return (src_files.get('*') or []) + (src_files.get(flutter_application_path) or [])
+
+
 def apply_src_patches(directory: str, flutter_application_path: str,
                       src_folder: str, src_files: dict, patch_dir: str) -> bool:
     """Apply an app's src_files patches to its clone.
@@ -784,7 +793,7 @@ def apply_src_patches(directory: str, flutter_application_path: str,
 
     if not (patch_dir and src_folder and src_files):
         return True
-    for entry in src_files.get(flutter_application_path) or []:
+    for entry in app_src_files(src_files, flutter_application_path):
         name = entry.split(';')[0]
         if not name.endswith('.patch'):
             continue
@@ -964,10 +973,10 @@ def create_recipe(directory,
 
         # Only the app's own entries: in a repo where some apps have them,
         # the others used to get an unterminated SRC_URI string.
-        if patch_dir and src_files and src_files.get(flutter_application_path):
+        if patch_dir and app_src_files(src_files, flutter_application_path):
             f.write('SRC_URI = " \\\n')
             f.write(f'    {fetcher}://{url};{lfs_option};{branch_option};protocol=https \\\n')
-            files = src_files.get(f'{flutter_application_path}')
+            files = app_src_files(src_files, flutter_application_path)
             if files:
                 for file in files:
                     if src_folder:
