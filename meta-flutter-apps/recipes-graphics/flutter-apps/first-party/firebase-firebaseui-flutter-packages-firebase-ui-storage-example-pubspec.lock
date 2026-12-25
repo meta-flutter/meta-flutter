@@ -121,6 +121,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "8.13.1"
+  cbor:
+    dependency: transitive
+    description:
+      name: cbor
+      sha256: cc6a3e09a7eda8d3d5ee749c37676167a5404d3c5fde2f258a3ee46f00cc7e29
+      url: "https://pub.dev"
+    source: hosted
+    version: "6.5.7"
   characters:
     dependency: transitive
     description:
@@ -169,6 +177,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.0.0"
+  cloud_firestore_ffi:
+    dependency: transitive
+    description:
+      name: cloud_firestore_ffi
+      sha256: f96cf4b7741e6831b6b52da3514811c3f7ef5a1bd36e6564782124a3e9e319f1
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.2"
   cloud_firestore_platform_interface:
     dependency: transitive
     description:
@@ -189,10 +205,10 @@ packages:
     dependency: transitive
     description:
       name: code_assets
-      sha256: "1ef22a0be3af9370bd9481ac76db114db92bfe75d5ca2b2d7bc911764478a4d9"
+      sha256: bf394f466ba9205f1812a0433b392d6af280f155f56651eda7c18cc32ed493b8
       url: "https://pub.dev"
     source: hosted
-    version: "2.2.0"
+    version: "1.2.1"
   code_builder:
     dependency: transitive
     description:
@@ -417,6 +433,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "5.0.0"
+  firebase_core_ffi:
+    dependency: transitive
+    description:
+      name: firebase_core_ffi
+      sha256: f5062558332e9d7ddaba430de09898b5b266c623c9d32d5dcca5bf3413736cd6
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.0"
   firebase_core_platform_interface:
     dependency: transitive
     description:
@@ -441,6 +465,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "13.0.0"
+  firebase_database_ffi:
+    dependency: transitive
+    description:
+      name: firebase_database_ffi
+      sha256: "71bf0c2a6d558a8968e220f83333dbc1b4cb7011734ca2e9a1625cf676794788"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.1"
   firebase_database_platform_interface:
     dependency: transitive
     description:
@@ -457,6 +489,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.2.8+15"
+  firebase_ffi:
+    dependency: transitive
+    description:
+      name: firebase_ffi
+      sha256: c40edb8c018e268699115bbe2d126de694c96c58f3fa6995f53064ada4c6815b
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.3"
   firebase_storage:
     dependency: transitive
     description:
@@ -465,6 +505,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "14.0.0"
+  firebase_storage_ffi:
+    dependency: transitive
+    description:
+      name: firebase_storage_ffi
+      sha256: "62bbb32d8fbf43211d0dc38c047d93d7ffff7fde245155de8bfeb6930ea99850"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.1"
   firebase_storage_platform_interface:
     dependency: transitive
     description:
@@ -687,6 +735,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.3"
+  hex:
+    dependency: transitive
+    description:
+      name: hex
+      sha256: "4e7cd54e4b59ba026432a6be2dd9d96e4c5205725194997193bf871703b82c4a"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.0"
   hooks:
     dependency: transitive
     description:
@@ -856,10 +912,10 @@ packages:
     dependency: transitive
     description:
       name: objective_c
-      sha256: c965d264fd4b0b4dd402dce9d049b70656bf98d3ca108b9bc55d2544ceadbe5e
+      sha256: b7fb95a6d9a4f009edd63dc5ac69f07420b23a16161c6dd8660290b59c602e8e
       url: "https://pub.dev"
     source: hosted
-    version: "9.6.4"
+    version: "9.5.0"
   package_config:
     dependency: transitive
     description:
@@ -936,10 +992,10 @@ packages:
     dependency: transitive
     description:
       name: petitparser
-      sha256: e26319313eacfffd9bd6050936e8f737348774320a1413df686c5568abfa14f8
+      sha256: c57b021ad4ce3cb6a3bb9b8d7dbd204b4d4326456c06557255dc11d454ed2db5
       url: "https://pub.dev"
     source: hosted
-    version: "7.3.0"
+    version: "7.4.0"
   platform:
     dependency: transitive
     description:
@@ -1016,10 +1072,10 @@ packages:
     dependency: transitive
     description:
       name: shared_preferences_foundation
-      sha256: "89435cb71ecb1ad1bf29ef73a381f871a06f433d4182b7e2ba7243b02b2c544b"
+      sha256: "2ec3934efa51e46117f23031cc141b8fc878e8525b94ec1ea4f7f586cf1b47ea"
       url: "https://pub.dev"
     source: hosted
-    version: "2.6.2"
+    version: "2.5.7"
   shared_preferences_linux:
     dependency: transitive
     description:

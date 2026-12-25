@@ -18,7 +18,7 @@ LIC_FILES_CHKSUM = "file://LICENSE;md5=46382638866a5bb9f04134b101d78fb2"
 # Keep equal to SRCREV_ffi in firebase-cpp-sdk: the SDK is built with the
 # patches from this revision, and the apps' native library is written
 # against that SDK.
-SRCREV = "f6ef2bc8e18f29145976d3407300a2b5c296eeb3"
+SRCREV = "8e8070a4d257d45171a444cf87d831133e5cfd7b"
 SRC_URI = "git://github.com/jwinarske/firebase_ffi.git;branch=main;protocol=https"
 
 # What a firebase_ffi app needs that is not specific to this repository:
