@@ -150,7 +150,20 @@
         "license_type": "Apache-2.0 AND BSD-3-Clause AND OFL-1.1",
         "folder": "first-party",
         "author": "Google",
-        "pubvendor": true
+        "pubvendor": true,
+        "src_folder": "games",
+        "src_files": {
+            "samples/multiplayer": [
+                "0001-multiplayer-run-on-Linux-through-firebase_ffi.patch"
+            ]
+        },
+        "variables": {
+            "samples/multiplayer": [
+                "FIREBASE_FFI_PRODUCTS = \"auth database firestore\"",
+                "FIREBASE_FFI_NEEDS_FIRESTORE = \"1\"",
+                "inherit firebase-ffi-app"
+            ]
+        }
     },
     {
         "uri": "https://github.com/gskinnerTeam/flutter-wonderous-app.git",
@@ -244,6 +257,62 @@
                 "FLUTTER_PUB_ROOT = \"\"",
                 "FLUTTER_NATIVE_USER_DEFINES = '{\"sqlite3\": {\"source\": \"system\", \"name\": \"${libdir}/libsqlite3.so.0\"}}'",
                 "inherit flutter-app-native"
+            ],
+            "packages/firebase_core/firebase_core/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database\"",
+                "inherit firebase-ffi-app"
+            ],
+            "packages/cloud_firestore/cloud_firestore/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database firestore\"",
+                "FIREBASE_FFI_NEEDS_FIRESTORE = \"1\"",
+                "inherit firebase-ffi-app"
+            ],
+            "packages/firebase_auth/firebase_auth/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database\"",
+                "inherit firebase-ffi-app"
+            ],
+            "packages/firebase_database/firebase_database/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database\"",
+                "inherit firebase-ffi-app"
+            ],
+            "packages/firebase_storage/firebase_storage/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database storage\"",
+                "inherit firebase-ffi-app"
+            ],
+            "packages/cloud_functions/cloud_functions/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database functions\"",
+                "inherit firebase-ffi-app"
+            ],
+            "packages/firebase_remote_config/firebase_remote_config/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database remote_config\"",
+                "inherit firebase-ffi-app"
+            ],
+            "packages/firebase_app_check/firebase_app_check/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database app_check firestore\"",
+                "FIREBASE_FFI_NEEDS_FIRESTORE = \"1\"",
+                "inherit firebase-ffi-app"
+            ]
+        },
+        "src_folder": "flutterfire",
+        "src_files": {
+            "*": [
+                "0001-examples-run-on-Linux-through-firebase_ffi.patch"
             ]
         }
     },
@@ -399,7 +468,34 @@
         "license_type": "Apache-2.0",
         "author": "Google",
         "folder": "first-party",
-        "pubvendor": true
+        "pubvendor": true,
+        "src_folder": "firebaseui",
+        "src_files": {
+            "*": [
+                "0001-examples-run-on-Linux-through-firebase_ffi.patch"
+            ]
+        },
+        "variables": {
+            "packages/firebase_ui_firestore/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database firestore\"",
+                "FIREBASE_FFI_NEEDS_FIRESTORE = \"1\"",
+                "inherit firebase-ffi-app"
+            ],
+            "packages/firebase_ui_database/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database\"",
+                "inherit firebase-ffi-app"
+            ],
+            "packages/firebase_ui_storage/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database storage\"",
+                "inherit firebase-ffi-app"
+            ]
+        }
     },
     {
         "uri": "https://github.com/toyota-connected/tcna-packages.git",
@@ -491,7 +587,7 @@
     {
         "uri": "https://github.com/jwinarske/firebase_ffi.git",
         "branch": "main",
-        "rev": "f6ef2bc8e18f29145976d3407300a2b5c296eeb3",
+        "rev": "8e8070a4d257d45171a444cf87d831133e5cfd7b",
         "license_file": "LICENSE",
         "license_type": "Apache-2.0",
         "author": "Joel Winarske",
