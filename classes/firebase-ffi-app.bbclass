@@ -5,8 +5,9 @@
 #
 # A Flutter app that reaches Firebase through firebase_ffi.  The recipe
 # sets FIREBASE_FFI_PRODUCTS, and FIREBASE_FFI_NEEDS_FIRESTORE = "1" if
-# the app cannot run without Firestore, then inherits this.  The app's
-# pubspec.yaml has to carry a hooks: block; this class rewrites it.
+# the app cannot run without Firestore, then inherits this.  This class
+# writes the hooks: block of the pubspec at FLUTTER_PUB_ROOT, replacing
+# the one there or adding one.
 #
 
 # The native library is firebase_ffi's own build hook, not an embedder plugin:
@@ -57,8 +58,10 @@ python firebase_ffi_write_user_defines() {
     import os
     import re
 
+    # The hook reads user_defines only from the pub root: the workspace root
+    # for an app in a pub workspace, which sets FLUTTER_PUB_ROOT.
     pubspec = os.path.join(d.getVar('S'),
-                           d.getVar('FLUTTER_APPLICATION_PATH'),
+                           d.getVar('FLUTTER_PUB_ROOT'),
                            'pubspec.yaml')
     with open(pubspec) as handle:
         text = handle.read()
@@ -73,9 +76,11 @@ python firebase_ffi_write_user_defines() {
     # it, such as dependency_overrides, stays.
     found = re.search(r'^hooks:\n(?:[ \t]+.*(?:\n|\Z)|[ \t]*\n)*', text, re.M)
     if not found:
-        bb.fatal('%s: no hooks: block in %s; upstream moved the '
-                 'user_defines and the build hook is no longer being configured'
-                 % (d.getVar('PN'), pubspec))
+        # A pubspec that has none, such as a workspace root the app's patch
+        # did not touch, gets one at the end.
+        if text and not text.endswith('\n'):
+            text += '\n'
+        found = re.search(r'\Z', text)
 
     products = firebase_ffi_products(d)
     if not products:
@@ -173,7 +178,7 @@ firebase_ffi_assert_linked() {
             done
             # The hook's own CMakeCache.txt is the answer: firebase_cpp_sdk_DIR
             # is either the directory find_package resolved or NOTFOUND.
-            find ${S}/${FLUTTER_APPLICATION_PATH}/.dart_tool -name CMakeCache.txt 2>/dev/null |
+            find ${S}/${FLUTTER_PUB_ROOT}/.dart_tool -name CMakeCache.txt 2>/dev/null |
             while read -r cache; do
                 bbwarn "  cache: $cache"
                 grep -E "^(firebase_cpp_sdk_DIR|CMAKE_PREFIX_PATH|CMAKE_SYSROOT|CMAKE_FIND_ROOT_PATH|FDB_WITH_FIREBASE)" \
