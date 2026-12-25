@@ -15,12 +15,19 @@ LICENSE = "Apache-2.0"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=3b83ef96387f14655fc854ddc3c6bd57"
 
 SRCREV = "4c424174e759640e37d04cc2f8d293f352b03f7b"
-SRC_URI = "git://github.com/firebase/FirebaseUI-Flutter;lfs=0;branch=main;protocol=https"
+SRC_URI = " \
+    git://github.com/firebase/FirebaseUI-Flutter;lfs=0;branch=main;protocol=https \
+    file://firebaseui/0001-examples-run-on-Linux-through-firebase_ffi.patch \
+"
 
 PUBSPEC_APPNAME = "firebase_ui_storage_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "firebase-firebaseui-flutter-packages-firebase-ui-storage-example"
 PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/firebase_ui_storage/example"
+# firebase_ffi reads its user_defines at the workspace root.
+FLUTTER_PUB_ROOT = ""
+FIREBASE_FFI_PRODUCTS = "auth database storage"
+inherit firebase-ffi-app
 
 inherit flutter-app
 

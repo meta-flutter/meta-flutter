@@ -14,12 +14,18 @@ SECTION = "graphics"
 LICENSE = "CLOSED"
 
 SRCREV = "e3ba3c566e332c6f6c0dd54ce2a6306b7abf114b"
-SRC_URI = "git://github.com/flutter/games.git;lfs=1;branch=main;protocol=https"
+SRC_URI = " \
+    git://github.com/flutter/games.git;lfs=1;branch=main;protocol=https \
+    file://games/0001-multiplayer-run-on-Linux-through-firebase_ffi.patch \
+"
 
 PUBSPEC_APPNAME = "multiplayer"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-games-samples-multiplayer"
 PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "samples/multiplayer"
+FIREBASE_FFI_PRODUCTS = "auth database firestore"
+FIREBASE_FFI_NEEDS_FIRESTORE = "1"
+inherit firebase-ffi-app
 
 inherit flutter-app
 
