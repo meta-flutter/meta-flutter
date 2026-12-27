@@ -14,8 +14,11 @@ SECTION = "graphics"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=c52243a14a066c83e50525d9ad046678"
 
-SRCREV = "6b23853e7a519bdf6179163404bb5100a5014ba0"
-SRC_URI = "git://github.com/rive-app/rive-flutter.git;lfs=1;branch=master;protocol=https"
+SRCREV = "2ab6cc7ab8259155b59744414ba2f5fec75615dc"
+SRC_URI = " \
+    git://github.com/rive-app/rive-flutter.git;lfs=1;branch=master;protocol=https \
+    file://rive-flutter/0001-example-take-rive_native-from-meta-flutter-rive-native.patch \
+"
 
 S = "${WORKDIR}/git"
 
@@ -34,5 +37,5 @@ PUBSPEC_APP_DIR = "${S}/${FLUTTER_APPLICATION_PATH}"
 PUBSPEC_LOCK_FILE = "rive-app-rive-flutter-example-rive-example-pubspec.lock"
 
 RDEPENDS:${PN} += " \
-    rive-text \
+    rive-native-plugin \
 "
