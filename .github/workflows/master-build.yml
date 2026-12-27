@@ -533,6 +533,19 @@ jobs:
           bitbake --runall=fetch "$APP"
           BB_NO_NETWORK=1 bitbake "$APP"
 
+      - name: Build rive-native-plugin and the rive example
+        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
+        shell: bash
+        working-directory: ../master-linux-dummy
+        run: |
+          . ./openembedded-core/oe-init-build-env
+          # Rive's premake scripts clone what they do not find: fetch, then
+          # build with the network off, so a dependency missing from
+          # SRC_URI fails here.
+          APPS="rive-native-plugin rive-app-rive-flutter-example-rive-example"
+          bitbake --runall=fetch $APPS
+          BB_NO_NETWORK=1 bitbake $APPS
+
       - name: Build the firebase_ffi apps
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
         shell: bash
