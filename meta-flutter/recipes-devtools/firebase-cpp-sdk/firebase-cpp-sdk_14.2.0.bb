@@ -88,7 +88,7 @@ SRC_URI += "\
 
 # v14.2.0
 SRCREV_sdk = "99051b59a62d083d66adc9ec1f81b7d8c17ab1a6"
-SRCREV_ffi = "f6ef2bc8e18f29145976d3407300a2b5c296eeb3"
+SRCREV_ffi = "8e8070a4d257d45171a444cf87d831133e5cfd7b"
 # fips-20220613
 SRCREV_boringssl = "df031c2b1322905d1e91b87488b90302a59e1886"
 # curl-8_23_0
@@ -231,6 +231,10 @@ do_configure:prepend() {
     # and a presence test then skips the copy and fails again on a directory
     # with no CMakeLists.txt. Everything under external/ is generated.
     rm -rf ${B}/external
+    # Firestore configures its external sources with a cmake of its own and
+    # no toolchain file; its compiler check then links with no sysroot.
+    # cmake reads the toolchain from the environment when none is given.
+    ${@'export CMAKE_TOOLCHAIN_FILE=${WORKDIR}/toolchain.cmake' if bb.utils.contains('PACKAGECONFIG', 'firestore', True, False, d) else ''}
     install -d ${EXTERNAL_SRC}
     for dep in boringssl curl flatbuffers leveldb zlib; do
         cp -a ${EXTERNALS}/$dep ${EXTERNAL_SRC}/$dep

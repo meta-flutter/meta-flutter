@@ -13,6 +13,8 @@
 # FLUTTER_APPS_SETTLE: seconds to wait before checking (default 15).
 # FLUTTER_APPS_SKIP: install suffixes of apps not to start, such as ones that
 # need a GPU or a DRM/KMS backend.  Reported as skipped.
+# FLUTTER_APPS_ENV: VAR=value pairs added to every app's environment, such
+# as FIREBASE_EMULATOR_HOST=10.0.2.2 for the host under slirp.
 #
 # Needs weston with the headless backend, weston-examples for
 # weston-screenshooter, and an embedder.  No GPU: weston renders with pixman
@@ -26,7 +28,7 @@
 #   CORE_IMAGE_EXTRA_INSTALL += "ivi-homescreen weston-examples packagegroup-flutter-samples"
 #   # The test reads these from the image's testdata.json, written with the
 #   # rootfs; without this a change to them needs a rootfs rebuild by hand.
-#   write_image_test_data[vardeps] += "FLUTTER_APPS_EMBEDDER FLUTTER_APPS_SETTLE FLUTTER_APPS_SKIP"
+#   write_image_test_data[vardeps] += "FLUTTER_APPS_EMBEDDER FLUTTER_APPS_SETTLE FLUTTER_APPS_SKIP FLUTTER_APPS_ENV"
 #
 #   bitbake core-image-weston && bitbake -c testimage core-image-weston
 
@@ -119,6 +121,7 @@ class FlutterAppsTest(OERuntimeTestCase):
         cls.embedder = cls.td.get('FLUTTER_APPS_EMBEDDER') or 'homescreen -b'
         cls.settle = int(cls.td.get('FLUTTER_APPS_SETTLE') or 15)
         cls.skip = set((cls.td.get('FLUTTER_APPS_SKIP') or '').split())
+        cls.env = ' '.join([ENV] + (cls.td.get('FLUTTER_APPS_ENV') or '').split())
 
     def _weston(self):
         self.target.run('systemctl stop weston.service weston.socket 2>/dev/null; '
@@ -148,7 +151,7 @@ class FlutterAppsTest(OERuntimeTestCase):
         # checks and exits 0, as some integration tests do, is told apart from
         # one that crashed.  It starts in the bundle directory, where an app
         # that loads a native library from lib/ over FFI finds it.
-        self.target.run(f'rm -f /tmp/{app}.rc; (cd {bundle} && {ENV} {self.embedder} '
+        self.target.run(f'rm -f /tmp/{app}.rc; (cd {bundle} && {self.env} {self.embedder} '
                         f'{bundle} </dev/null >{log} 2>&1 & echo $! > /tmp/{app}.pid; '
                         f'wait $!; echo $? > /tmp/{app}.rc) >/dev/null 2>&1 &')
         time.sleep(self.settle)
@@ -159,6 +162,9 @@ class FlutterAppsTest(OERuntimeTestCase):
             status, rc = self.target.run(f'cat /tmp/{app}.rc')
             if status == 0 and rc.strip().isdigit():
                 r['exit'] = int(rc.strip())
+            # A SIGKILL leaves nothing in the app's log; the kernel may say why.
+            _, dmesg = self.target.run('dmesg | tail -n 20')
+            r['dmesg'] = dmesg.splitlines()
         self.target.run(f'rm -f /tmp/wayland-screenshot-*.png; '
                         f'cd /tmp && {ENV} weston-screenshooter')
         status, shot = self.target.run('ls /tmp/wayland-screenshot-*.png | head -n 1')
