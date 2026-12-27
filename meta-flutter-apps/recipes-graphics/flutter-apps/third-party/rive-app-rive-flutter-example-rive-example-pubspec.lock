@@ -5,10 +5,10 @@ packages:
     dependency: transitive
     description:
       name: archive
-      sha256: "2fda90592c0afd219c5e285618a98da835cd10df38372666093d25dfe457a2d0"
+      sha256: "391f231752160a87b9952569cbc03a4001a7bd8782fa9429ea6c4bde077af9b9"
       url: "https://pub.dev"
     source: hosted
-    version: "4.7.1"
+    version: "4.8.3"
   args:
     dependency: transitive
     description:
@@ -253,15 +253,16 @@ packages:
       path: ".."
       relative: true
     source: path
-    version: "0.15.0-dev.6"
+    version: "0.15.0"
   rive_native:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: rive_native
-      sha256: "7a993688ea1b4ee992be5c55f577b1bfdbbdfd3ab50c409a59dcc7837ebf2574"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.2.0-dev.6"
+      path: "."
+      ref: "7781c44ff66a3f22e3625ed4182fccb2591ce717"
+      resolved-ref: "7781c44ff66a3f22e3625ed4182fccb2591ce717"
+      url: "https://github.com/meta-flutter/rive-native.git"
+    source: git
+    version: "0.2.0"
   sky_engine:
     dependency: transitive
     description: flutter

@@ -450,14 +450,21 @@
     {
         "uri": "https://github.com/rive-app/rive-flutter.git",
         "branch": "master",
+        "rev": "2ab6cc7ab8259155b59744414ba2f5fec75615dc",
         "license_file": "LICENSE",
         "license_type": "MIT",
         "author": "Rive",
         "folder": "third-party",
         "pubvendor": true,
+        "src_folder": "rive-flutter",
+        "src_files": {
+            "example": [
+                "0001-example-take-rive_native-from-meta-flutter-rive-native.patch"
+            ]
+        },
         "rdepends": {
             "example": [
-                "rive-text"
+                "rive-native-plugin"
             ]
         }
     },
