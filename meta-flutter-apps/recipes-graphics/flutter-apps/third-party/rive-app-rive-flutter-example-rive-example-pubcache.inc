@@ -7,11 +7,11 @@
 # Lockfile: created by the roll; none is shipped
 
 PUB_CACHE_LOCAL ?= "pub_cache"
-PUBSPEC_LOCK_SHA256 = "6e0304a08efa32ea37b0a1d8348749ea23550510445dd6301471301596c76ead"
+PUBSPEC_LOCK_SHA256 = "5efac90a046b7b4c8e445f7d127f441932b6389d619b4cf394298f911f12e22b"
 
 # Hosted packages
-SRC_URI:append = " https://pub.dev/api/archives/archive-4.7.1.tar.gz;name=archive;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/archive-4.7.1;downloadfilename=pub-cache/archive-4.7.1.tar.gz"
-SRC_URI[archive.sha256sum] = "2fda90592c0afd219c5e285618a98da835cd10df38372666093d25dfe457a2d0"
+SRC_URI:append = " https://pub.dev/api/archives/archive-4.8.3.tar.gz;name=archive;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/archive-4.8.3;downloadfilename=pub-cache/archive-4.8.3.tar.gz"
+SRC_URI[archive.sha256sum] = "391f231752160a87b9952569cbc03a4001a7bd8782fa9429ea6c4bde077af9b9"
 SRC_URI:append = " https://pub.dev/api/archives/args-2.7.0.tar.gz;name=args;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/args-2.7.0;downloadfilename=pub-cache/args-2.7.0.tar.gz"
 SRC_URI[args.sha256sum] = "d0481093c50b1da8910eb0bb301626d4d8eb7284aa739614d2b394ee09e3ea04"
 SRC_URI:append = " https://pub.dev/api/archives/async-2.13.1.tar.gz;name=async;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/async-2.13.1;downloadfilename=pub-cache/async-2.13.1.tar.gz"
@@ -64,8 +64,6 @@ SRC_URI:append = " https://pub.dev/api/archives/posix-6.5.4.tar.gz;name=posix;su
 SRC_URI[posix.sha256sum] = "613646d076944f3acc125830af935b48d4b8a57a388691547bbfd25b434f4d63"
 SRC_URI:append = " https://pub.dev/api/archives/process-5.0.6.tar.gz;name=process;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/process-5.0.6;downloadfilename=pub-cache/process-5.0.6.tar.gz"
 SRC_URI[process.sha256sum] = "4242ba3508d37e01808bdf71ad1d5bb93a8d671bf2e7450e6b1b353fb0808891"
-SRC_URI:append = " https://pub.dev/api/archives/rive_native-0.2.0-dev.6.tar.gz;name=rive_native;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/rive_native-0.2.0-dev.6;downloadfilename=pub-cache/rive_native-0.2.0-dev.6.tar.gz"
-SRC_URI[rive_native.sha256sum] = "7a993688ea1b4ee992be5c55f577b1bfdbbdfd3ab50c409a59dcc7837ebf2574"
 SRC_URI:append = " https://pub.dev/api/archives/source_span-1.10.2.tar.gz;name=source_span;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/source_span-1.10.2;downloadfilename=pub-cache/source_span-1.10.2.tar.gz"
 SRC_URI[source_span.sha256sum] = "56a02f1f4cd1a2d96303c0144c93bd6d909eea6bee6bf5a0e0b685edbd4c47ab"
 SRC_URI:append = " https://pub.dev/api/archives/stack_trace-1.12.2.tar.gz;name=stack_trace;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/stack_trace-1.12.2;downloadfilename=pub-cache/stack_trace-1.12.2.tar.gz"
@@ -106,5 +104,13 @@ SRC_URI:append = " https://pub.dev/api/archives/web-1.1.2.tar.gz;name=web;subdir
 SRC_URI[web.sha256sum] = "e119e82ac4795c7925103b7cf3768191f33941b99e7ccffbd6c645201d9f606b"
 SRC_URI:append = " https://pub.dev/api/archives/webdriver-3.2.0.tar.gz;name=webdriver;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/webdriver-3.2.0;downloadfilename=pub-cache/webdriver-3.2.0.tar.gz"
 SRC_URI[webdriver.sha256sum] = "28b82ec894fed45dd71c23ba62d1af973ed97dd59a4f5790a4d38b0b13e5657e"
+
+# Git packages
+SRC_URI:append = " git://github.com/meta-flutter/rive-native.git;name=rive_native;protocol=https;destsuffix=${PUB_CACHE_LOCAL}/git/cache/rive-native-cf51c965476930285dd1cb520a77900b13256b46;nobranch=1;bareclone=1"
+SRCREV_rive_native = "7781c44ff66a3f22e3625ed4182fccb2591ce717"
+
+SRCREV_FORMAT:append = " \
+    rive_native \
+"
 
 # Skipped (not fetched): flutter (sdk), flutter_driver (sdk), flutter_test (sdk), flutter_web_plugins (sdk), fuchsia_remote_debug_protocol (sdk), integration_test (sdk), rive (path), sky_engine (sdk)

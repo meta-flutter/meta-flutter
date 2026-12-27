@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Joel Winarske <joel.winarske@linux.com>
+Date: Sat, 26 Dec 2026 16:48:48 -0800
+Subject: [PATCH] example: take rive_native from meta-flutter/rive-native
+
+Stock rive_native fails init() on ivi-homescreen: it asks a GTK plugin
+for the GL context over a method channel.  The meta-flutter fork adds
+an FFI host for ivi-homescreen's GL textures and calls it when the
+loaded library has it.
+
+Upstream-Status: Inappropriate [ivi-homescreen specific]
+Signed-off-by: Joel Winarske <joel.winarske@linux.com>
+---
+ example/pubspec.yaml | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/example/pubspec.yaml b/example/pubspec.yaml
+index 67faad0..09c72b8 100644
+--- a/example/pubspec.yaml
++++ b/example/pubspec.yaml
+@@ -38,3 +38,11 @@ flutter:
+     - assets/perf/rivs/
+     - assets/audio/
+     - assets/images/
++
++# ivi-homescreen: rive_native with an FFI host for ivi-homescreen's GL
++# textures.  The rive-native recipe builds its native library.
++dependency_overrides:
++  rive_native:
++    git:
++      url: https://github.com/meta-flutter/rive-native.git
++      ref: 7781c44ff66a3f22e3625ed4182fccb2591ce717
