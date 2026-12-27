@@ -1,0 +1,19 @@
+From: Joel Winarske <joel.winarske@linux.com>
+Subject: [PATCH] premake5: keep symbols in the release build
+
+The release config links with -s, so the binary comes out stripped
+and Yocto warns about it.  Symbols on drops -s and adds -g.
+
+Upstream-Status: Inappropriate [Yocto packaging]
+Signed-off-by: Joel Winarske <joel.winarske@linux.com>
+---
+--- a/premake5.lua
++++ b/premake5.lua
+@@ -277,6 +277,7 @@
+ 		filter "configurations:Release"
+ 			defines     "NDEBUG"
+ 			optimize    "Full"
++			symbols     "On"
+ 			flags       { "NoBufferSecurityCheck", "NoRuntimeChecks" }
+ 
+ 		filter "action:vs*"
