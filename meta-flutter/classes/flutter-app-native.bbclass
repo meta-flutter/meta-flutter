@@ -318,6 +318,89 @@ do_compile[cleandirs] += "${S}/${FLUTTER_APPLICATION_PATH}/.dart_tool/hooks_runn
 # Quiet QA warnings about debug libraries under /usr/share/flutter/.../lib/.debug
 INSANE_SKIP:${PN}-dbg += " libdir"
 
+# C hooks.
+#
+# A hook that compiles with native_toolchain_c's CBuilder takes its compiler
+# from the flutter tool, which reads it from
+# <output dir>/linux/<arch>/<mode>/CMakeCache.txt -- written only by a desktop
+# build, never by flutter build bundle.  Without one, CBuilder takes clang from
+# PATH when host and target match, clang-native building against the native
+# sysroot, and <triple>-gcc otherwise, which does not exist, so a cross build
+# fails with "No compiler configured".
+#
+# With FLUTTER_NATIVE_CC = "1", flutter_native_cc_setup writes clang and
+# clang++ wrappers around OE's cross driver and a CMakeCache.txt naming them,
+# and build_app in conf/include/common.inc puts the cache where the flutter
+# tool looks.  The wrappers:
+#   - drop the --target CBuilder passes; OE's driver knows its target
+#   - add CFLAGS or CXXFLAGS, and LDFLAGS
+#   - link C++ with libc++, as the rest of this class does, where CBuilder
+#     asks for libstdc++
+# Off by default: hooks that read the compiler config to drive CMake, as
+# firebase_ffi's does, already get the toolchain from the cmake wrapper.
+FLUTTER_NATIVE_CC ??= "0"
+FLUTTER_NATIVE_CC_DIR = "${WORKDIR}/flutter-hook-cc"
+FLUTTER_HOOK_CMAKE_CACHE = "${@'${FLUTTER_NATIVE_CC_DIR}/CMakeCache.txt' if d.getVar('FLUTTER_NATIVE_CC') == '1' else ''}"
+
+do_compile[prefuncs] += "flutter_native_cc_setup"
+
+python flutter_native_cc_setup() {
+    import shutil
+
+    if d.getVar('FLUTTER_NATIVE_CC') != '1':
+        return
+    ccdir = d.getVar('FLUTTER_NATIVE_CC_DIR')
+    bb.utils.remove(ccdir, recurse=True)
+    bb.utils.mkdirhier(ccdir)
+    path = d.getVar('PATH')
+
+    def which(tool):
+        found = shutil.which(tool, path=path)
+        if not found:
+            bb.fatal('flutter_native_cc_setup: %s is not on PATH' % tool)
+        return found
+
+    args = """cxx=
+prev=
+for a; do
+    shift
+    case "$a" in --target=*) continue ;; esac
+    if [ "$a" = "-lstdc++" ]; then a=-lc++; fi
+    if [ "$prev" = "-l" ] && [ "$a" = "stdc++" ]; then a=c++; fi
+    if [ "$prev" = "-x" ] && [ "$a" = "c++" ]; then cxx=1; fi
+    prev="$a"
+    set -- "$@" "$a"
+done
+"""
+    cc = d.getVar('CC')
+    cxx = d.getVar('CXX')
+    cflags = d.getVar('CFLAGS')
+    cxxflags = d.getVar('CXXFLAGS')
+    ldflags = d.getVar('LDFLAGS')
+    which(cc.split()[0])
+    which(cxx.split()[0])
+    wrappers = {
+        'clang': args +
+            'if [ -n "$cxx" ]; then\n'
+            '    exec %s %s -Qunused-arguments "$@" %s\n'
+            'fi\n'
+            'exec %s %s -Qunused-arguments "$@" %s\n'
+            % (cc, cxxflags, ldflags, cc, cflags, ldflags),
+        'clang++': args +
+            'exec %s %s -Qunused-arguments "$@" %s\n' % (cxx, cxxflags, ldflags),
+    }
+    for name, body in wrappers.items():
+        f = os.path.join(ccdir, name)
+        with open(f, 'w') as w:
+            w.write('#!/bin/sh\n# Written by flutter_native_cc_setup.\n' + body)
+        os.chmod(f, 0o755)
+
+    with open(d.getVar('FLUTTER_HOOK_CMAKE_CACHE'), 'w') as w:
+        w.write('CMAKE_CXX_COMPILER:FILEPATH=%s\n' % os.path.join(ccdir, 'clang++'))
+        w.write('CMAKE_LINKER:FILEPATH=%s\n' % which('ld.lld'))
+        w.write('CMAKE_AR:FILEPATH=%s\n' % which(d.getVar('AR').split()[0]))
+}
+
 # Cargo hooks.
 #
 # A hook that builds with cargo runs `cargo` from PATH, as a CMake hook runs

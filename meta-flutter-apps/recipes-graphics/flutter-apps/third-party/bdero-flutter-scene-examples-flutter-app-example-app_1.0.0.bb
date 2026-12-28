@@ -29,6 +29,8 @@ FLUTTER_APPLICATION_PATH = "examples/flutter_app"
 FLUTTER_PUB_ROOT = ""
 # rapier builds with cargo.
 FLUTTER_NATIVE_CARGO = "1"
+# soloud, box3d and flutter_scene_input build with CBuilder.
+FLUTTER_NATIVE_CC = "1"
 # ivi-homescreen reads the engine switches from the bundle.
 APP_CONFIG = "flutter_scene/config.toml"
 inherit flutter-app-native
