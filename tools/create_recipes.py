@@ -1035,6 +1035,9 @@ def create_recipe(directory,
             f.write('FILESEXTRAPATHS:prepend := "${THISDIR}:"\n')
             f.write(f'SRC_URI += "file://{recipe_name}-pubspec.lock"\n')
             f.write(f'require {recipe_name}-pubcache.inc\n')
+            # generate_pubcache_inc() wrote it, or removed a stale one.
+            if os.path.exists(os.path.join(output_path, f'{recipe_name}-crates.inc')):
+                f.write(f'require {recipe_name}-crates.inc\n')
             f.write('inherit pub-cache\n')
             f.write(f'PUBSPEC_APP_DIR = "{pub_dir}"\n')
             f.write(f'PUBSPEC_LOCK_FILE = "{recipe_name}-pubspec.lock"\n')
