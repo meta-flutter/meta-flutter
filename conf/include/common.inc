@@ -689,8 +689,23 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
             # network, so nothing puts the resolution back. Rebuild path only.
             run_command(d, 'flutter pub get --offline', source_root, env)
 
+        # flutter-app-native's FLUTTER_NATIVE_CC.  The flutter tool reads the
+        # build hooks' compiler from <output dir>/linux/<arch>/<mode>/, and
+        # flutter build bundle's output dir is build/flutter_assets.  Removed
+        # after the build, so it stays out of the bundle.
+        hook_cache = d.getVar('FLUTTER_HOOK_CMAKE_CACHE')
+        hook_cache_root = os.path.join(build_folder, 'flutter_assets', 'linux')
+        if hook_cache:
+            for mode in ('debug', 'profile', 'release', 'jit_release'):
+                dest = os.path.join(hook_cache_root, gn_target_arch_name(d), mode)
+                bb.utils.mkdirhier(dest)
+                shutil.copy(hook_cache, dest)
+
         cmd = f'flutter build {flutter_build_args} -v'
         run_command(d, cmd, source_root, env)
+
+        if hook_cache:
+            bb.utils.remove(hook_cache_root, recurse=True)
 
         bb.note(f'[{runtime_mode}] flutter build {flutter_build_args}: Completed')
 
