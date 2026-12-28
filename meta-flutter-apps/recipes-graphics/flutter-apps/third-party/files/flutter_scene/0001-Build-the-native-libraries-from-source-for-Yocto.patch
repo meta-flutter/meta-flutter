@@ -1,4 +1,4 @@
-From 8ebbd420c2fa153a42627474946bc83b557c0359 Mon Sep 17 00:00:00 2001
+From 74f87dfc4b66c5ec74d1f6d9e3ef44564fdbcaf9 Mon Sep 17 00:00:00 2001
 From: Joel Winarske <joel.winarske@linux.com>
 Date: Sun, 27 Dec 2026 21:34:05 -0800
 Subject: [PATCH] Build the native libraries from source for Yocto
@@ -8,15 +8,30 @@ Subject: [PATCH] Build the native libraries from source for Yocto
   /usr/include and /usr/lib.  The bundled sounds are WAV.
 - flutter_scene_rapier has no prebuilt manifest, so its hook runs
   cargo build.
+- flutter_scene_rapier gets Rust triples for Linux arm and riscv64.
 
 Upstream-Status: Inappropriate [Yocto packaging]
 Signed-off-by: Joel Winarske <joel.winarske@linux.com>
 ---
+ packages/flutter_scene_rapier/hook/build.dart |  2 +
  .../flutter_scene_rapier/native_binaries.json | 51 -------------------
  pubspec.yaml                                  |  3 ++
- 2 files changed, 3 insertions(+), 51 deletions(-)
+ 3 files changed, 5 insertions(+), 51 deletions(-)
  delete mode 100644 packages/flutter_scene_rapier/native_binaries.json
 
+diff --git a/packages/flutter_scene_rapier/hook/build.dart b/packages/flutter_scene_rapier/hook/build.dart
+index f781e1d3..bec18c3c 100644
+--- a/packages/flutter_scene_rapier/hook/build.dart
++++ b/packages/flutter_scene_rapier/hook/build.dart
+@@ -284,6 +284,8 @@ String? _rustTriple(CodeConfig code) {
+   if (code.targetOS == OS.linux) {
+     if (arch == Architecture.x64) return 'x86_64-unknown-linux-gnu';
+     if (arch == Architecture.arm64) return 'aarch64-unknown-linux-gnu';
++    if (arch == Architecture.arm) return 'armv7-unknown-linux-gnueabihf';
++    if (arch == Architecture.riscv64) return 'riscv64gc-unknown-linux-gnu';
+   }
+   if (code.targetOS == OS.windows) {
+     if (arch == Architecture.x64) return 'x86_64-pc-windows-msvc';
 diff --git a/packages/flutter_scene_rapier/native_binaries.json b/packages/flutter_scene_rapier/native_binaries.json
 deleted file mode 100644
 index 34e22f3f..00000000
