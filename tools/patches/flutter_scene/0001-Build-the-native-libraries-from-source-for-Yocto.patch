@@ -1,0 +1,90 @@
+From 8ebbd420c2fa153a42627474946bc83b557c0359 Mon Sep 17 00:00:00 2001
+From: Joel Winarske <joel.winarske@linux.com>
+Date: Sun, 27 Dec 2026 21:34:05 -0800
+Subject: [PATCH] Build the native libraries from source for Yocto
+
+- flutter_soloud builds without the Xiph libraries.  Its default
+  downloads prebuilts, and its system path adds the build host's
+  /usr/include and /usr/lib.  The bundled sounds are WAV.
+- flutter_scene_rapier has no prebuilt manifest, so its hook runs
+  cargo build.
+
+Upstream-Status: Inappropriate [Yocto packaging]
+Signed-off-by: Joel Winarske <joel.winarske@linux.com>
+---
+ .../flutter_scene_rapier/native_binaries.json | 51 -------------------
+ pubspec.yaml                                  |  3 ++
+ 2 files changed, 3 insertions(+), 51 deletions(-)
+ delete mode 100644 packages/flutter_scene_rapier/native_binaries.json
+
+diff --git a/packages/flutter_scene_rapier/native_binaries.json b/packages/flutter_scene_rapier/native_binaries.json
+deleted file mode 100644
+index 34e22f3f..00000000
+--- a/packages/flutter_scene_rapier/native_binaries.json
++++ /dev/null
+@@ -1,51 +0,0 @@
+-{
+-  "version": "0.5.2",
+-  "base_url": "https://github.com/bdero/flutter_scene/releases/download",
+-  "tag": "flutter_scene_rapier-0.5.2",
+-  "binaries": {
+-    "aarch64-apple-darwin": {
+-      "file": "flutter_scene_rapier_native-aarch64-apple-darwin.dylib",
+-      "sha256": "1c6de098377770c1f7601b28efe0a54df3f1d1ea8a1f0170e34c4d7f83a1a809"
+-    },
+-    "aarch64-apple-ios": {
+-      "file": "flutter_scene_rapier_native-aarch64-apple-ios.dylib",
+-      "sha256": "3a3fbd97d6d8e89bbef09d762e4ea5e26b88a47f007594f93a9c16b0d2bb0539"
+-    },
+-    "aarch64-apple-ios-sim": {
+-      "file": "flutter_scene_rapier_native-aarch64-apple-ios-sim.dylib",
+-      "sha256": "d3482cfbd3217516b661a5a57b420e617c73714147f2bb43030cf6757cf28137"
+-    },
+-    "aarch64-linux-android": {
+-      "file": "flutter_scene_rapier_native-aarch64-linux-android.so",
+-      "sha256": "d58e1f20e71685f30c4835b8935a22af17569f8ba7cccdb57d8185b1cf007338"
+-    },
+-    "aarch64-pc-windows-msvc": {
+-      "file": "flutter_scene_rapier_native-aarch64-pc-windows-msvc.dll",
+-      "sha256": "a72eb0f3ac85e2839a8c4907243b2339a89431831a44bad98fcb5ccd1c972815"
+-    },
+-    "aarch64-unknown-linux-gnu": {
+-      "file": "flutter_scene_rapier_native-aarch64-unknown-linux-gnu.so",
+-      "sha256": "8abacb06d54a98e884c07e43780216ceeac918c06b764c5588f7729f25836cc7"
+-    },
+-    "armv7-linux-androideabi": {
+-      "file": "flutter_scene_rapier_native-armv7-linux-androideabi.so",
+-      "sha256": "c34b2d81e6a48ab97f228c3df06fa22bf710318e150897bf3043ca837a85ebd6"
+-    },
+-    "wasm32-unknown-unknown": {
+-      "file": "flutter_scene_rapier_native.wasm",
+-      "sha256": "907f7f4aa7de32bd3871f5ed9ebc638364ddc698c76206dcb99ef6d1c8b169b8"
+-    },
+-    "x86_64-linux-android": {
+-      "file": "flutter_scene_rapier_native-x86_64-linux-android.so",
+-      "sha256": "785684b65689128fba2033263cf9d26357b222c920160f0e1a45d024856b9338"
+-    },
+-    "x86_64-pc-windows-msvc": {
+-      "file": "flutter_scene_rapier_native-x86_64-pc-windows-msvc.dll",
+-      "sha256": "e6c7c4afaeb03881dedc5cbcdec2b8e0d07d076f01d843cf23940daed528e427"
+-    },
+-    "x86_64-unknown-linux-gnu": {
+-      "file": "flutter_scene_rapier_native-x86_64-unknown-linux-gnu.so",
+-      "sha256": "2e787558d5fd6e51046d53772edab1571e31a0d2696d3c81fe95459e60c2a4b1"
+-    }
+-  }
+-}
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 799583c6..297f3c1c 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -49,3 +49,6 @@ hooks:
+       flutter_scene_debug_views: true
+     editor_example:
+       flutter_scene_debug_views: true
++    # The bundled sounds are WAV; the Xiph libraries would be downloaded.
++    flutter_soloud:
++      no_xiph_libs: true
+-- 
+2.98.0
+
