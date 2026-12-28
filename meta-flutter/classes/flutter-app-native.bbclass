@@ -294,7 +294,13 @@ do_install:append() {
     fi
 
     # The bundle's manifest gets the same on-target paths as the kernel.
+    #
+    # flutter-app.inc copies the whole bundle, flutter_assets/native_assets/
+    # included.  Nothing opens that copy once the manifest names lib/, so it
+    # goes: it doubled each library's size in the package, and gave each
+    # soname two shlib providers.
     for dest in $installed; do
+        rm -rf "${D}$(dirname $(dirname $dest))/data/flutter_assets/native_assets"
         manifest="${D}$(dirname $(dirname $dest))/data/flutter_assets/NativeAssetsManifest.json"
         [ -f "$manifest" ] || bbfatal "no native assets manifest at $manifest"
         sed -i -E 's#\["absolute","([^"/]+)"\]#["absolute","'$dest'/\1"]#g' "$manifest"
