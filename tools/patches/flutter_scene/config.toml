@@ -1,0 +1,8 @@
+# flutter_scene renders through Flutter GPU, which the engine leaves off
+# until asked.  The embedder API has no project setting for it, so it is
+# an engine switch, as fl_dart_project_set_enable_flutter_gpu() sets it.
+
+[[view]]
+
+[view.args]
+engine = ["--enable-impeller", "--enable-flutter-gpu"]
