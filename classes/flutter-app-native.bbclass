@@ -324,8 +324,9 @@ INSANE_SKIP:${PN}-dbg += " libdir"
 # cmake, and the hook's filtered environment keeps OE's out of it. With
 # FLUTTER_NATIVE_CARGO = "1":
 #   - do_archive_pub_cache vendors the crates of every hook package that has a
-#     Cargo.lock (at its root or up to two directories above it) into the pub
-#     cache archive, while it has the network; git dependencies included
+#     Cargo.lock (at its root, up to two directories above it, or in a
+#     directory directly below it) into the pub cache archive, while it has
+#     the network; git dependencies included
 #   - a cargo wrapper beside the cmake one points cargo at those crates and
 #     sets the OE target, linkers, pkg-config and bindgen settings
 # The library goes into the bundle like any other native asset, so its version
@@ -379,13 +380,17 @@ def flutter_cargo_manifests(d, pub_root):
             root = os.path.normpath(os.path.join(dart_tool, urllib.parse.unquote(uri)))
         if not os.path.isfile(os.path.join(root, 'hook', 'build.dart')):
             continue
-        crate = root
-        for _ in range(3):
+        # The package root and up to two directories above it, then the
+        # directories directly below it, such as flutter_scene_rapier's
+        # native/.
+        crates = [root, os.path.dirname(root), os.path.dirname(os.path.dirname(root))]
+        crates += sorted(os.path.join(root, n) for n in os.listdir(root)
+                         if not n.startswith('.') and os.path.isdir(os.path.join(root, n)))
+        for crate in crates:
             if all(os.path.isfile(os.path.join(crate, n))
                    for n in ('Cargo.toml', 'Cargo.lock')):
                 manifests.add(os.path.join(crate, 'Cargo.toml'))
                 break
-            crate = os.path.dirname(crate)
     return sorted(manifests)
 
 # Called by do_archive_pub_cache once pub has resolved.
@@ -576,23 +581,49 @@ python do_flutter_cargo_setup() {
         env[v] = d.getVar(v) or ''
 
     # The hook passes the stock Rust triple for the target architecture; OE's
-    # std is built for its own.
+    # std is built for its own.  A hook that looks for the library under
+    # target/<its triple>, as flutter_scene_rapier's does, finds it through a
+    # link to target/<OE triple>.
     wrapper = os.path.join(d.getVar('WORKDIR'), 'cargo')
     cargo = os.path.join(d.getVar('STAGING_BINDIR_NATIVE'), 'cargo')
     with open(wrapper, 'w') as f:
         f.write(f'''#!/usr/bin/env python3
-import os, sys
+import os, subprocess, sys
 os.environ.update({env!r})
 out = []
+asked = None
+target_dir = os.environ.get('CARGO_TARGET_DIR')
+manifest = None
 args = iter(sys.argv[1:])
 for a in args:
     if a == '--target':
-        next(args, None)
+        asked = next(args, None)
         a = '--target={host}'
     elif a.startswith('--target='):
+        asked = a.split('=', 1)[1]
         a = '--target={host}'
+    elif a == '--target-dir':
+        target_dir = next(args, None)
+        out += [a, target_dir]
+        continue
+    elif a.startswith('--target-dir='):
+        target_dir = a.split('=', 1)[1]
+    elif a == '--manifest-path':
+        manifest = next(args, None)
+        out += [a, manifest]
+        continue
+    elif a.startswith('--manifest-path='):
+        manifest = a.split('=', 1)[1]
     out.append(a)
-os.execv({cargo!r}, [{cargo!r}] + out)
+rc = subprocess.call([{cargo!r}] + out)
+if rc == 0 and asked and asked != '{host}':
+    if not target_dir:
+        base = os.path.dirname(os.path.abspath(manifest)) if manifest else os.getcwd()
+        target_dir = os.path.join(base, 'target')
+    link = os.path.join(target_dir, asked)
+    if os.path.isdir(os.path.join(target_dir, '{host}')) and not os.path.lexists(link):
+        os.symlink('{host}', link)
+sys.exit(rc)
 ''')
     os.chmod(wrapper, os.stat(wrapper).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
 }
