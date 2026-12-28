@@ -112,3 +112,23 @@ source = "git+https://github.com/someone/smithay#{'b' * 40}"
     _, git = create_recipes.cargo_crates(
         create_recipes.cargo_hook_locks(str(app)))
     assert [n for n, _, _ in git] == ['smithay', 'smithay-2']
+
+
+def test_hook_lock_found_one_level_down(tmp_path):
+    """flutter_scene_rapier keeps its crate in native/ below the package."""
+    pkg = tmp_path / 'pkg'
+    app = tmp_path / 'app'
+    (app / '.dart_tool').mkdir(parents=True)
+    (pkg / 'hook').mkdir(parents=True)
+    (pkg / 'hook' / 'build.dart').write_text('')
+    (pkg / 'native').mkdir()
+    (pkg / 'native' / 'Cargo.toml').write_text('[package]\nname = "hook_crate"\n')
+    (pkg / 'native' / 'Cargo.lock').write_text(LOCK)
+    (app / '.dart_tool' / 'package_config.json').write_text(json.dumps({
+        'configVersion': 2,
+        'packages': [
+            {'name': 'pkg', 'rootUri': '../../pkg', 'packageUri': 'lib/'},
+            {'name': 'app', 'rootUri': '../', 'packageUri': 'lib/'},
+        ]}))
+    assert create_recipes.cargo_hook_locks(str(app)) == \
+        [str(pkg / 'native' / 'Cargo.lock')]
