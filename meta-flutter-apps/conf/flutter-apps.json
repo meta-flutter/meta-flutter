@@ -647,5 +647,38 @@
             "test/integration/stopwatch_stress_test": "../meta-flutter/recipes-graphics/toyota/pubvendor",
             "test/integration/watchdog_test": "../meta-flutter/recipes-graphics/toyota/pubvendor"
         }
+    },
+    {
+        "uri": "https://github.com/bdero/flutter_scene.git",
+        "branch": "master",
+        "rev": "2dc99664966035be003851e1b507f30b19907be9",
+        "license_file": "LICENSE",
+        "license_type": "MIT",
+        "author": "Brandon DeRosier",
+        "folder": "third-party",
+        "pubvendor": true,
+        "include": [
+            "examples/flutter_app"
+        ],
+        "src_folder": "flutter_scene",
+        "src_files": {
+            "examples/flutter_app": [
+                "0001-Build-the-native-libraries-from-source-for-Yocto.patch",
+                "config.toml"
+            ]
+        },
+        "variables": {
+            "examples/flutter_app": [
+                "# A pub workspace: hooks read user_defines from the root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "# rapier builds with cargo.",
+                "FLUTTER_NATIVE_CARGO = \"1\"",
+                "# soloud, box3d and flutter_scene_input build with CBuilder.",
+                "FLUTTER_NATIVE_CC = \"1\"",
+                "# ivi-homescreen reads the engine switches from the bundle.",
+                "APP_CONFIG = \"flutter_scene/config.toml\"",
+                "inherit flutter-app-native"
+            ]
+        }
     }
 ]

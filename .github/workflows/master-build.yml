@@ -546,6 +546,19 @@ jobs:
           bitbake --runall=fetch $APPS
           BB_NO_NETWORK=1 bitbake $APPS
 
+      - name: Build the flutter_scene example
+        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
+        shell: bash
+        working-directory: ../master-linux-dummy
+        run: |
+          . ./openembedded-core/oe-init-build-env
+          # Flutter GPU; rapier builds with cargo, box3d, soloud and
+          # flutter_scene_input with the C compiler.  Fetch, then build with
+          # the network off, so a hook that downloads fails here.
+          APP=bdero-flutter-scene-examples-flutter-app-example-app
+          bitbake --runall=fetch "$APP"
+          BB_NO_NETWORK=1 bitbake "$APP"
+
       - name: Build the firebase_ffi apps
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
         shell: bash

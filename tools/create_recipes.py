@@ -637,8 +637,9 @@ def cargo_hook_locks(pub_root):
     """Cargo.lock of each hook package that builds with cargo.
 
     The rule flutter-app-native.bbclass uses at build time: a package with
-    hook/build.dart, and a Cargo.toml and Cargo.lock at its root or up to two
-    directories above it.  Read from the resolution pub left in pub_root.
+    hook/build.dart, and a Cargo.toml and Cargo.lock at its root, up to two
+    directories above it, or in a directory directly below it.  Read from the
+    resolution pub left in pub_root.
     """
     import json
     import urllib.parse
@@ -659,13 +660,16 @@ def cargo_hook_locks(pub_root):
                                                  urllib.parse.unquote(uri)))
         if not os.path.isfile(os.path.join(root, 'hook', 'build.dart')):
             continue
-        crate = root
-        for _ in range(3):
+        crates = [root, os.path.dirname(root),
+                  os.path.dirname(os.path.dirname(root))]
+        crates += sorted(os.path.join(root, n) for n in os.listdir(root)
+                         if not n.startswith('.')
+                         and os.path.isdir(os.path.join(root, n)))
+        for crate in crates:
             if all(os.path.isfile(os.path.join(crate, n))
                    for n in ('Cargo.toml', 'Cargo.lock')):
                 locks.add(os.path.join(crate, 'Cargo.lock'))
                 break
-            crate = os.path.dirname(crate)
     return sorted(locks)
 
 
@@ -1031,6 +1035,9 @@ def create_recipe(directory,
             f.write('FILESEXTRAPATHS:prepend := "${THISDIR}:"\n')
             f.write(f'SRC_URI += "file://{recipe_name}-pubspec.lock"\n')
             f.write(f'require {recipe_name}-pubcache.inc\n')
+            # generate_pubcache_inc() wrote it, or removed a stale one.
+            if os.path.exists(os.path.join(output_path, f'{recipe_name}-crates.inc')):
+                f.write(f'require {recipe_name}-crates.inc\n')
             f.write('inherit pub-cache\n')
             f.write(f'PUBSPEC_APP_DIR = "{pub_dir}"\n')
             f.write(f'PUBSPEC_LOCK_FILE = "{recipe_name}-pubspec.lock"\n')
