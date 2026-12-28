@@ -78,26 +78,10 @@ PUBSPEC_APP_DIR = "${S}/${FLUTTER_APPLICATION_PATH}"
 PUBSPEC_LOCK_FILE = "${PUBVENDOR_NAME}-pubspec.lock"
 
 # Both bundled libraries are private to this app, and shlib tracking has to be
-# told so.
-#
-# flutter-app-native installs the native assets twice: once inside the Flutter
-# bundle, at data/flutter_assets/native_assets/linux, because flutter-app.inc
-# copies the whole bundle, and once at lib/native_assets, which is the copy the
-# engine opens. Two directories,
-# one soname, so each library registers as two shlib providers -- and when
-# libbluez_nc.so's NEEDED libsdbus-c++.so.2 is resolved, both match and
-# do_package fails with "Multiple shlib providers".
-#
-# libbluez_nc.so has always been installed twice as well. It never tripped this
-# because it is dlopened rather than linked, so nothing resolves a
-# NEEDED against it. 0.3.4 is the first version to bundle a library that is
-# both duplicated and actually linked.
-#
-# PRIVATE_LIBS is the right answer rather than a workaround: neither library is
-# something this package offers to others. libbluez_nc.so is an app asset the
-# engine dlopens, and libsdbus-c++.so.2 is resolved beside it by $ORIGIN, not
-# by a package dependency. Any native-assets app
-# that bundles a versioned library will need the same.
+# told so: neither is something this package offers to others.
+# libbluez_nc.so is an app asset the engine dlopens, and libsdbus-c++.so.2 is
+# resolved beside it by $ORIGIN, not by a package dependency.  Any
+# native-assets app that bundles a versioned library will need the same.
 PRIVATE_LIBS:${PN} = "libbluez_nc.so libsdbus-c++.so.2"
 
 # bluez_nc talks to BlueZ over D-Bus; the daemon must be on the image.
