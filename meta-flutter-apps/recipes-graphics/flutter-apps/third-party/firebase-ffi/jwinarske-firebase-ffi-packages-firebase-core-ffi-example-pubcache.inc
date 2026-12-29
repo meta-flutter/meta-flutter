@@ -4,10 +4,10 @@
 # cache staged by do_unpack. Consume via pub-cache.bbclass, which points
 # PUB_CACHE at it and runs `pub get --offline --enforce-lockfile`.
 #
-# Lockfile: re-resolved by the roll; the shipped one did not hold
+# Lockfile: the project's own, unchanged
 
 PUB_CACHE_LOCAL ?= "pub_cache"
-PUBSPEC_LOCK_SHA256 = "abc0c50929b81764d8209d27b2b11cd615aade47a50078993c2959525d96ae87"
+PUBSPEC_LOCK_SHA256 = "adf23d49d27ed58b5b8bfe895ee63745b19e5ae19e43f5330b3f6eb106666b21"
 
 # Hosted packages
 SRC_URI:append = " https://pub.dev/api/archives/async-2.13.1.tar.gz;name=async;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/async-2.13.1;downloadfilename=pub-cache/async-2.13.1.tar.gz"

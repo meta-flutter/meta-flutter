@@ -594,7 +594,7 @@
     {
         "uri": "https://github.com/jwinarske/firebase_ffi.git",
         "branch": "main",
-        "rev": "8e8070a4d257d45171a444cf87d831133e5cfd7b",
+        "rev": "e2e506dbb0498ec4b2811caef1263873737ef4e2",
         "license_file": "LICENSE",
         "license_type": "Apache-2.0",
         "author": "Joel Winarske",
