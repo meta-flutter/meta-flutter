@@ -4,10 +4,10 @@
 # cache staged by do_unpack. Consume via pub-cache.bbclass, which points
 # PUB_CACHE at it and runs `pub get --offline --enforce-lockfile`.
 #
-# Lockfile: re-resolved by the roll; the shipped one did not hold
+# Lockfile: the project's own, unchanged
 
 PUB_CACHE_LOCAL ?= "pub_cache"
-PUBSPEC_LOCK_SHA256 = "53f589a06bffa548a413244e6f02aa6e89dc4495a86e3eb2e893f79ee128907f"
+PUBSPEC_LOCK_SHA256 = "576fd68df2774bfa1c37789c5935dedebfe3d91316c71d62233db94cd3cd1777"
 
 # Hosted packages
 SRC_URI:append = " https://pub.dev/api/archives/_flutterfire_internals-1.4.0.tar.gz;name=_flutterfire_internals;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/_flutterfire_internals-1.4.0;downloadfilename=pub-cache/_flutterfire_internals-1.4.0.tar.gz"

@@ -35,7 +35,7 @@ EXTERNAL_SRC = "${B}/external/src"
 LICENSE = "Apache-2.0 AND BSD-3-Clause AND ISC AND OpenSSL AND Zlib AND curl"
 LIC_FILES_CHKSUM = "\
     file://LICENSE;md5=3b83ef96387f14655fc854ddc3c6bd57 \
-    file://${EXTERNALS}/boringssl/LICENSE;md5=9b082148f9953258347788edb83e401b \
+    file://${EXTERNALS}/boringssl/LICENSE;md5=2ca501bc96ce9ed0814e2c592c3f9593 \
     file://${EXTERNALS}/curl/COPYING;md5=0515352b285b9c3f66464b135c9c0fdc \
     file://${EXTERNALS}/flatbuffers/LICENSE;md5=3b83ef96387f14655fc854ddc3c6bd57 \
     file://${EXTERNALS}/leveldb/LICENSE;md5=92d1b128950b11ba8495b64938fc164d \
@@ -86,11 +86,11 @@ SRC_URI += "\
     git://github.com/madler/zlib.git;protocol=https;nobranch=1;name=zlib;destsuffix=externals/zlib \
     "
 
-# v14.2.0
-SRCREV_sdk = "99051b59a62d083d66adc9ec1f81b7d8c17ab1a6"
-SRCREV_ffi = "8e8070a4d257d45171a444cf87d831133e5cfd7b"
-# fips-20220613
-SRCREV_boringssl = "df031c2b1322905d1e91b87488b90302a59e1886"
+# v14.3.0
+SRCREV_sdk = "1c5e30f4eda48052f1daa7e963a7b1b7af982968"
+SRCREV_ffi = "e2e506dbb0498ec4b2811caef1263873737ef4e2"
+# gRPC v1.69.0's, as cmake/external/boringssl.cmake pins it
+SRCREV_boringssl = "b8b3e6e11166719a8ebfa43c0cde9ad7d57a84f6"
 # curl-8_23_0
 SRCREV_curl = "3163ec065643ba20709f190111f42c3e1fe95273"
 # the v25.2.10 release commit
@@ -106,9 +106,7 @@ S = "${UNPACKDIR}/firebase-cpp-sdk"
 # libsecret backs the Linux secure store and libuuid the installation id. Both
 # are link-time, not runtime only, and patch 0004 publishes them through the
 # package config as firebase_cpp_sdk_SYSTEM_LIBS so a consumer picks them up.
-# go-native and perl: boringssl generates sources with both and its CMake
-# hard-errors "Could not find Go" without them. perl is a host tool already.
-DEPENDS = "libsecret util-linux python3-native python3-absl-native go-native"
+DEPENDS = "libsecret util-linux python3-native python3-absl-native"
 DEPENDS += "compiler-rt libcxx"
 
 # Built with the same standard library its consumers link against: these are
@@ -264,12 +262,13 @@ patch_sdk() {
 }
 
 # The dependency rules that are skipped because their source is supplied also
-# skip their PATCH_COMMAND.  boringssl's and flatbuffers' are needed here (the
-# SDK's scripts/git/patches/<dep>/; leveldb's is Windows-only).
-# firebase_ffi's patches/<dep>/ go in the same pass.  Applied with patch(1) rather than `git apply`: these trees
-# are checked out without their .git.
+# skip their PATCH_COMMAND.  flatbuffers' is needed here (the SDK's
+# scripts/git/patches/<dep>/; leveldb's is Windows-only, and boringssl has
+# none from 14.3.0).  firebase_ffi's patches/<dep>/ go in the same pass.
+# Applied with patch(1) rather than `git apply`: these trees are checked out
+# without their .git.
 patch_externals() {
-    for dep in boringssl flatbuffers zlib; do
+    for dep in flatbuffers zlib; do
         for p in ${S}/scripts/git/patches/$dep/*.patch ${FIREBASE_FFI_PATCHES}/$dep/*.patch; do
             [ -e "$p" ] || continue
             stamp=${EXTERNALS}/$dep/.applied-$(basename $p)

@@ -1,5 +1,19 @@
 # Changelog
 
+December 29, 2026
+1. firebase-cpp-sdk: 14.2.0 to 14.3.0, with firebase_ffi's patches at
+   e2e506db (0.2.4 plus a BoringSSL patch removal)
+   - eight patches 14.3.0 has upstream go; 0021-0025 come in: a
+     Database cache per app with a settable size, pending writes
+     restored at start, no crash when the cache will not open, and the
+     namespace from ?ns=
+   - BoringSSL b8b3e6e, gRPC 1.69's, builds from pregenerated sources;
+     go-native goes
+2. firebase_ffi apps: follow e2e506db
+3. flutterfire and FirebaseUI database examples: firebase_database_ffi
+   0.2.2, whose useDatabaseEmulator reaches the emulator.  The
+   FlutterFire example keeps persistence on, on Linux too
+
 December 24, 2026
 1. ivi-homescreen and flutter-auto: roll to 3.2.2 (0495cc86), with
    ivi-homescreen-plugins v3.0.8.  The integration test apps follow;
