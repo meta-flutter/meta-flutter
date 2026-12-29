@@ -7,7 +7,7 @@
 # Lockfile: re-resolved by the roll; the shipped one did not hold
 
 PUB_CACHE_LOCAL ?= "pub_cache"
-PUBSPEC_LOCK_SHA256 = "79dd2dcea3400ea1a3f7546c270bec6a27568c7df96ff20a7d9faf452dd5f0ce"
+PUBSPEC_LOCK_SHA256 = "79b46b7192f8e6bfce0f4cdf34fe9759b5cd492f8f331d6c3fd55a7cd68ce326"
 
 # Hosted packages
 SRC_URI:append = " https://pub.dev/api/archives/_flutterfire_internals-1.4.0.tar.gz;name=_flutterfire_internals;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/_flutterfire_internals-1.4.0;downloadfilename=pub-cache/_flutterfire_internals-1.4.0.tar.gz"
@@ -18,8 +18,8 @@ SRC_URI:append = " https://pub.dev/api/archives/async-2.13.1.tar.gz;name=async;s
 SRC_URI[async.sha256sum] = "e2eb0491ba5ddb6177742d2da23904574082139b07c1e33b8503b9f46f3e1a37"
 SRC_URI:append = " https://pub.dev/api/archives/boolean_selector-2.1.2.tar.gz;name=boolean_selector;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/boolean_selector-2.1.2;downloadfilename=pub-cache/boolean_selector-2.1.2.tar.gz"
 SRC_URI[boolean_selector.sha256sum] = "8aab1771e1243a5063b8b0ff68042d67334e3feab9e95b9490f9a6ebf73b42ea"
-SRC_URI:append = " https://pub.dev/api/archives/cbor-6.5.7.tar.gz;name=cbor;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/cbor-6.5.7;downloadfilename=pub-cache/cbor-6.5.7.tar.gz"
-SRC_URI[cbor.sha256sum] = "cc6a3e09a7eda8d3d5ee749c37676167a5404d3c5fde2f258a3ee46f00cc7e29"
+SRC_URI:append = " https://pub.dev/api/archives/cbor-6.5.8.tar.gz;name=cbor;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/cbor-6.5.8;downloadfilename=pub-cache/cbor-6.5.8.tar.gz"
+SRC_URI[cbor.sha256sum] = "d9646586a8e85c49777e2fd0fbf47bae77c5d10d52f10ca0150b0b6238008ffc"
 SRC_URI:append = " https://pub.dev/api/archives/characters-1.4.1.tar.gz;name=characters;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/characters-1.4.1;downloadfilename=pub-cache/characters-1.4.1.tar.gz"
 SRC_URI[characters.sha256sum] = "faf38497bda5ead2a8c7615f4f7939df04333478bf32e4173fcb06d428b5716b"
 SRC_URI:append = " https://pub.dev/api/archives/clock-1.1.3.tar.gz;name=clock;subdir=${PUB_CACHE_LOCAL}/hosted/pub.dev/clock-1.1.3;downloadfilename=pub-cache/clock-1.1.3.tar.gz"
