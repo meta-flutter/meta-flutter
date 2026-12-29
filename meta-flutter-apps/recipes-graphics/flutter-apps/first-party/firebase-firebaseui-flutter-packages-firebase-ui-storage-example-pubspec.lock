@@ -125,10 +125,10 @@ packages:
     dependency: transitive
     description:
       name: cbor
-      sha256: cc6a3e09a7eda8d3d5ee749c37676167a5404d3c5fde2f258a3ee46f00cc7e29
+      sha256: d9646586a8e85c49777e2fd0fbf47bae77c5d10d52f10ca0150b0b6238008ffc
       url: "https://pub.dev"
     source: hosted
-    version: "6.5.7"
+    version: "6.5.8"
   characters:
     dependency: transitive
     description:
@@ -469,10 +469,10 @@ packages:
     dependency: transitive
     description:
       name: firebase_database_ffi
-      sha256: "71bf0c2a6d558a8968e220f83333dbc1b4cb7011734ca2e9a1625cf676794788"
+      sha256: "3f966451fa03ad62c50d6a073e813be43f1872c5981d14c51481115b9fc39519"
       url: "https://pub.dev"
     source: hosted
-    version: "0.2.1"
+    version: "0.2.2"
   firebase_database_platform_interface:
     dependency: transitive
     description:
@@ -493,10 +493,10 @@ packages:
     dependency: transitive
     description:
       name: firebase_ffi
-      sha256: c40edb8c018e268699115bbe2d126de694c96c58f3fa6995f53064ada4c6815b
+      sha256: "8c44612f53fae237d0c1a1ec9a86e5c2288876c2e3c16728c74ae2f6f2236152"
       url: "https://pub.dev"
     source: hosted
-    version: "0.2.3"
+    version: "0.2.4"
   firebase_storage:
     dependency: transitive
     description:
@@ -1197,10 +1197,10 @@ packages:
     dependency: transitive
     description:
       name: url_launcher_android
-      sha256: b8073b1e5173d63afe1a18985a75896d72f759d3bc1817eb1ae8d26e8527cceb
+      sha256: "354293f20fde990bcab1781d316f25d9b288abe9d0f05eefc544cda9e9a383cc"
       url: "https://pub.dev"
     source: hosted
-    version: "6.3.35"
+    version: "6.3.36"
   url_launcher_ios:
     dependency: transitive
     description:
