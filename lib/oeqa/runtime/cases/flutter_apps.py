@@ -34,6 +34,7 @@
 
 import json
 import os
+import re
 import struct
 import time
 import zlib
@@ -54,7 +55,18 @@ ERRORS = (
     'Failed to load',
     'Segmentation fault',
     'Aborted',
+    'Another exception was thrown',
 )
+
+# A release build has no error widget, so an app that catches an error and
+# prints it, or the framework's own report after the first, shows only as a
+# print: "flutter: UnimplementedError: ...", "flutter: Error: ...".
+PRINTED_ERROR = re.compile(r'flutter: \w*(?:Error|Exception)[:(]')
+
+
+def error_lines(text):
+    return [l for l in text.splitlines()
+            if any(e in l for e in ERRORS) or PRINTED_ERROR.search(l)][:10]
 
 
 def png_pixels(path):
@@ -183,7 +195,7 @@ class FlutterAppsTest(OERuntimeTestCase):
         _, text = self.target.run(f'cat {log}')
         with open(os.path.join(self.out, f'{app}.log'), 'w') as f:
             f.write(text)
-        r['errors'] = [l for l in text.splitlines() if any(e in l for e in ERRORS)][:10]
+        r['errors'] = error_lines(text)
         drew = (r['colors'] or 0) > 1
         r['ok'] = not r['errors'] and (r['alive'] and drew or r['exit'] == 0)
         return r

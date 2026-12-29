@@ -13,6 +13,9 @@ December 29, 2026
 3. flutterfire and FirebaseUI database examples: firebase_database_ffi
    0.2.2, whose useDatabaseEmulator reaches the emulator.  The
    FlutterFire example keeps persistence on, on Linux too
+4. flutter_apps image test: also fails an app that prints a Dart error,
+   "flutter: UnimplementedError: ..." and the like, or "Another exception
+   was thrown"
 
 December 24, 2026
 1. ivi-homescreen and flutter-auto: roll to 3.2.2 (0495cc86), with
