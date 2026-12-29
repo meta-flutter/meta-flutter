@@ -63,7 +63,7 @@ packages:
       path: ".."
       relative: true
     source: path
-    version: "0.2.2"
+    version: "0.3.0"
   cloud_firestore_platform_interface:
     dependency: transitive
     description:
@@ -204,7 +204,7 @@ packages:
       path: "../../firebase_ffi"
       relative: true
     source: path
-    version: "0.2.3"
+    version: "0.2.4"
   flutter:
     dependency: "direct main"
     description: flutter

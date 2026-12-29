@@ -97,7 +97,7 @@ index 31b7b2b..7454fc5 100644
  
    runApp(const App());
 diff --git a/packages/firebase_ui_database/example/pubspec.yaml b/packages/firebase_ui_database/example/pubspec.yaml
-index 806ebb6..458b471 100644
+index 806ebb6..0d4e0f1 100644
 --- a/packages/firebase_ui_database/example/pubspec.yaml
 +++ b/packages/firebase_ui_database/example/pubspec.yaml
 @@ -29,6 +29,9 @@ resolution: workspace
@@ -105,8 +105,8 @@ index 806ebb6..458b471 100644
  # versions available, run `flutter pub outdated`.
  dependencies:
 +  firebase_core_ffi: ^0.2.0
-+  firebase_database_ffi: ^0.2.1
-+  firebase_ffi: ^0.2.2
++  firebase_database_ffi: ^0.2.2
++  firebase_ffi: ^0.2.4
    flutter:
      sdk: flutter
    firebase_ui_database: ^3.0.0
@@ -273,6 +273,3 @@ index d62cc61..4037478 100644
    cupertino_icons: ^1.0.6
    firebase_core: ^5.0.0
    firebase_storage: ^14.0.0
--- 
-2.56.1
-
