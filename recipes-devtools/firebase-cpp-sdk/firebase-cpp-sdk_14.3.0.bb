@@ -32,7 +32,7 @@ EXTERNAL_SRC = "${B}/external/src"
 # flatbuffers share the Apache-2.0 text and so the same md5; boringssl is
 # OpenSSL with ISC on its newer files; leveldb is BSD-3-Clause; zlib is
 # Zlib, and states its terms in README, which is why that is the file named.
-LICENSE = "Apache-2.0 AND BSD-3-Clause AND ISC AND OpenSSL AND Zlib AND curl"
+LICENSE = "Apache-2.0 & BSD-3-Clause & ISC & OpenSSL & Zlib & curl"
 LIC_FILES_CHKSUM = "\
     file://LICENSE;md5=3b83ef96387f14655fc854ddc3c6bd57 \
     file://${EXTERNALS}/boringssl/LICENSE;md5=2ca501bc96ce9ed0814e2c592c3f9593 \

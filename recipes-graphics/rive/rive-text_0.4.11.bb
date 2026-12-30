@@ -11,7 +11,7 @@ HOMEPAGE = "https://github.com/rive-app/rive-flutter"
 BUGTRACKER = "https://github.com/rive-app/rive-flutter"
 SECTION = "devtools"
 
-LICENSE = "MIT & Apache-2.0"
+LICENSE = "Apache-2.0 & MIT"
 LIC_FILES_CHKSUM = " \
     file://LICENSE;md5=c52243a14a066c83e50525d9ad046678 \
     file://macos/rive-cpp/LICENSE;md5=9a8a5e004196b5614e34130e5558fb6c \
@@ -25,7 +25,7 @@ DEPENDS += "\
     libcxx \
 "
 
-SRCREV = "4e7699cb628276ec118eac1150cf7d1b34c18c14"
+SRCREV = "6fe7e9d584d963012a8e121a34dbe218f8e29eb5"
 SRC_URI = "git://github.com/meta-flutter/rive-common.git;protocol=https;lfs=0;nobranch=1"
 
 require conf/include/flutter-clang-libcxx.inc
@@ -33,6 +33,26 @@ TOOLCHAIN_NATIVE = "clang"
 PREFERRED_PROVIDER_llvm = "clang"
 PREFERRED_PROVIDER_llvm-native = "clang-native"
 PREFERRED_PROVIDER_libgcc = "compiler-rt"
+
+# harfbuzz promotes whole warning groups to errors from inside hb.hh:
+#
+#   #pragma GCC diagnostic error "-Wunused"
+#
+# and in clang -Wunused is a group that now covers -Wunused-template, so
+# oe-core's move to clang/llvm 23.1.0 turned this into a build failure:
+#
+#   hb-meta.hh:131:3: error: unused function template 'operator()'
+#                                      [-Werror,-Wunused-template]
+#
+# The pragma is in the source, so there is no -Werror on the command line to
+# drop and a -Wno-unused-template there loses to it: the pragma re-enables the
+# group as it is parsed. harfbuzz provides the escape hatch instead --
+# HB_NO_PRAGMA_GCC_DIAGNOSTIC_ERROR skips only the block that promotes to
+# error, leaving its warning and ignored pragmas alone.
+#
+# This is vendored third-party source built as a dependency, not code this
+# layer maintains, so the warnings are not actionable here.
+CXXFLAGS:append = " -DHB_NO_PRAGMA_GCC_DIAGNOSTIC_ERROR"
 
 inherit cmake
 

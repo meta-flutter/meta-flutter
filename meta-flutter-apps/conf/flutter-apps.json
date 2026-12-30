@@ -88,14 +88,14 @@
             ]
         },
         "output_folder": {
-            "packages/file_selector/file_selector_linux/example": "dynamic-recipes/meta-oe-gnome/recipes-graphics/flutter-apps"
+            "packages/file_selector/file_selector_linux/example": "dynamic-layers/gnome-layer/recipes-graphics/flutter-apps"
         }
     },
     {
         "uri": "https://github.com/flutter/samples.git",
         "branch": "main",
         "license_file": "LICENSE",
-        "license_type": "Apache-2.0 AND BSD-3-Clause AND OFL-1.1",
+        "license_type": "Apache-2.0 & BSD-3-Clause & OFL-1.1",
         "author": "Google",
         "folder": "first-party",
         "pubvendor": true,
@@ -134,7 +134,7 @@
         "uri": "https://github.com/flutter/demos.git",
         "branch": "main",
         "license_file": "LICENSE",
-        "license_type": "BSD-3-Clause AND Apache-2.0 AND OFL-1.1",
+        "license_type": "BSD-3-Clause & Apache-2.0 & OFL-1.1",
         "author": "Google",
         "folder": "first-party",
         "pubvendor": true,
@@ -147,7 +147,7 @@
         "uri": "https://github.com/flutter/games.git",
         "branch": "main",
         "license_file": "LICENSE",
-        "license_type": "Apache-2.0 AND BSD-3-Clause AND OFL-1.1",
+        "license_type": "Apache-2.0 & BSD-3-Clause & OFL-1.1",
         "folder": "first-party",
         "author": "Google",
         "pubvendor": true,
@@ -523,7 +523,7 @@
             ]
         },
         "output_folder": {
-            "packages/flatpak/example": "dynamic-recipes/meta-oe-gnome/recipes-graphics/flutter-apps"
+            "packages/flatpak/example": "dynamic-layers/gnome-layer/recipes-graphics/flutter-apps"
         }
 
     },
@@ -551,7 +551,7 @@
             "example/text_classification"
         ],
         "output_folder": {
-            "example/live_object_detection_ssd_mobilenet": "dynamic-recipes/meta-tensorflow/recipes-graphics/flutter-apps"
+            "example/live_object_detection_ssd_mobilenet": "dynamic-layers/meta-tensorflow/recipes-graphics/flutter-apps"
         },
         "src_files": {
             "example/live_object_detection_ssd_mobilenet": [

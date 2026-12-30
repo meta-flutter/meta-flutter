@@ -27,7 +27,7 @@ inherit native
 
 B = "${S}"
 
-do_configure[noexec] = True
+do_configure[noexec] = "1"
 
 # The bootstrap step compiles with $(CC) alone, so the flags that find
 # libuuid in the native sysroot ride in CC.

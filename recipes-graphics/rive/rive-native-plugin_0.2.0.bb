@@ -18,7 +18,7 @@ HOMEPAGE = "https://github.com/meta-flutter/rive-native"
 BUGTRACKER = "https://github.com/meta-flutter/rive-native/issues"
 SECTION = "libs"
 
-LICENSE = "MIT AND Apache-2.0 AND BSD-3-Clause AND ISC AND IJG AND Libpng AND Zlib AND (MIT-0 OR Unlicense)"
+LICENSE = "MIT & Apache-2.0 & BSD-3-Clause & ISC & IJG & Libpng & Zlib & (MIT-0 | Unlicense)"
 LIC_FILES_CHKSUM = " \
     file://LICENSE;md5=5f21e274861e5605c9c57ce0707cfd82 \
     file://runtime/LICENSE;md5=9a8a5e004196b5614e34130e5558fb6c \

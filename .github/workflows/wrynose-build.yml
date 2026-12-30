@@ -313,6 +313,24 @@ jobs:
           . ./openembedded-core/oe-init-build-env
           bitbake dart-sdk
 
+      - name: Build pdfium
+        # arm and arm64 from the start. qemux86-64 added for #990: pdfium
+        # builds and runs its own nasm only on x86, so the host toolchain
+        # it needs was never exercised and the break went unnoticed.
+        if: matrix.machine == 'qemuarm64' || matrix.machine == 'qemuarm' || matrix.machine == 'qemux86-64'
+        shell: bash
+        working-directory: ../wrynose-linux-dummy
+        run: |
+          . ./openembedded-core/oe-init-build-env
+          bitbake pdfium
+
+      - name: Build libwebrtc
+        shell: bash
+        working-directory: ../wrynose-linux-dummy
+        run: |
+          . ./openembedded-core/oe-init-build-env
+          bitbake libwebrtc
+
       - name: Build sentry
         shell: bash
         working-directory: ../wrynose-linux-dummy
@@ -499,21 +517,64 @@ jobs:
         working-directory: ../wrynose-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
-          bitbake jwinarske-bluez-native-flutter-ble-scanner
+          APP=jwinarske-bluez-native-flutter-ble-scanner
+          # Vendored pub cache, and the first app with a build hook to have
+          # one: fetch, then build with the network off, so a package the
+          # fragment does not declare fails here.
+          bitbake --runall=fetch "$APP"
+          BB_NO_NETWORK=1 bitbake "$APP"
 
-      - name: Build jwinarske-firebase-ffi-firebase-ffi-demo
+      - name: Build rive-native-plugin and the rive example
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
         shell: bash
         working-directory: ../wrynose-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
-          bitbake jwinarske-firebase-ffi-firebase-ffi-demo
-          # The hook's library has to reach the package, not just build.
-          if ! oe-pkgdata-util list-pkg-files jwinarske-firebase-ffi-firebase-ffi-demo \
-              | grep -q '/libfirebase_ffi\.so$'; then
-            echo "::error::libfirebase_ffi.so is not in the firebase-ffi-demo package"
-            exit 1
-          fi
+          # Rive's premake scripts clone what they do not find: fetch, then
+          # build with the network off, so a dependency missing from
+          # SRC_URI fails here.
+          APPS="rive-native-plugin rive-app-rive-flutter-example-rive-example"
+          bitbake --runall=fetch $APPS
+          BB_NO_NETWORK=1 bitbake $APPS
+
+      - name: Build the flutter_scene example
+        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
+        shell: bash
+        working-directory: ../wrynose-linux-dummy
+        run: |
+          . ./openembedded-core/oe-init-build-env
+          # Flutter GPU; rapier builds with cargo, box3d, soloud and
+          # flutter_scene_input with the C compiler.  Fetch, then build with
+          # the network off, so a hook that downloads fails here.
+          APP=bdero-flutter-scene-examples-flutter-app-example-app
+          bitbake --runall=fetch "$APP"
+          BB_NO_NETWORK=1 bitbake "$APP"
+
+      - name: Build the firebase_ffi apps
+        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
+        shell: bash
+        working-directory: ../wrynose-linux-dummy
+        run: |
+          . ./openembedded-core/oe-init-build-env
+          # The demo and the package examples, less cloud_firestore's, which
+          # needs FIREBASE_WITH_FIRESTORE.  Vendored pub cache: fetch, then
+          # build with the network off.
+          APPS="jwinarske-firebase-ffi-firebase-ffi-demo"
+          for p in cloud-functions firebase-app-check firebase-auth \
+                   firebase-core firebase-database firebase-remote-config \
+                   firebase-storage; do
+            APPS="$APPS jwinarske-firebase-ffi-$p-ffi-example"
+          done
+          bitbake --runall=fetch $APPS
+          BB_NO_NETWORK=1 bitbake $APPS
+          # The hook's library has to reach each package, not just build.
+          for app in $APPS; do
+            if ! oe-pkgdata-util list-pkg-files $app \
+                | grep -q '/libfirebase_ffi\.so$'; then
+              echo "::error::libfirebase_ffi.so is not in the $app package"
+              exit 1
+            fi
+          done
 
       # An app whose only plugin is an FFI plugin: listed, but with no
       # registrant, which the registrant checks (#908) have to accept.
@@ -588,9 +649,11 @@ jobs:
             echo "::error::$native_app installed no native assets for jit_release"
             exit 1
           fi
-          conf=$(ipk_data $native_app | tar xO ./etc/ld.so.conf.d/flutter-$native_app.conf)
-          if ! grep -q '/jit_release/lib/native_assets$' <<< "$conf"; then
-            echo "::error::$native_app has no ld.so.conf.d entry for jit_release"
+          # Each bundled library is named by its path on target, so dlopen
+          # does not search for it.
+          manifest=$(ipk_data $native_app | tar xO --wildcards '*/jit_release/data/flutter_assets/NativeAssetsManifest.json')
+          if ! grep -qE '"absolute","/[^"]+/jit_release/lib/native_assets/[^"/]+\.so"' <<< "$manifest"; then
+            echo "::error::$native_app's NativeAssetsManifest.json does not name its libraries by path"
             exit 1
           fi
           grep -E '/jit_release/lib/native_assets/' <<< "$list"

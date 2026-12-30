@@ -11,7 +11,7 @@ HOMEPAGE = "None"
 BUGTRACKER = "None"
 SECTION = "graphics"
 
-LICENSE = "BSD-3-Clause AND Apache-2.0 AND OFL-1.1"
+LICENSE = "BSD-3-Clause & Apache-2.0 & OFL-1.1"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=2236ec4fe71a8ee7ed6fa6e7aeb8aae1"
 
 SRCREV = "6dccadf6d60052ebb499877d81d4f7dc0ed4ddf1"

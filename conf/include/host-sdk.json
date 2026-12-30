@@ -20,6 +20,13 @@
       "font-subset": "b8b62eef4405aaca4f013468c2de3d3105df2f95cebdbbf1a3283bfb80df76e8"
     }
   },
+  "89c39edfdfae2949f6806e4a315c0c08522238b7": {
+    "arm64": {
+      "artifacts": "145da0cdfce49cab3201b528350bb0680f85568946f38a1a5eb8bf82aff408ed",
+      "dart-sdk": "0e92a65ec5f99c5fd88f9477dedc321972d027731b3fb58264f951a571a1dd12",
+      "font-subset": "dc5ff333957c88cb385a92e31afda3745d83456744dcf7211c6bafaa389798af"
+    }
+  },
   "95122026668d749d712dbdb069255e7385e5029f": {
     "arm64": {
       "artifacts": "fc3a859ebc6e3edc5c861544af7fe1306e77fe939aeced0e619a0604fae7db4a",
