@@ -1,5 +1,258 @@
 # Changelog
 
+December 30, 2026
+1. port master #1329 through #1385
+   - not ported: #1344 and #1348, booleans bitbake 2.18 does not
+     read; #1349, master's oe-core pin; #1331, master's 3.50.3 roll
+   - #1337, #1338, #1339 and #1343 were already here as #1342, #1341,
+     #1340 and #1345
+   - this branch keeps "1" for flags, & in LICENSE, dynamic-layers/
+     and the pulseaudio feature
+   - rive-text: 6fe7e9d and harfbuzz's pragma guard, on master since
+     October
+   - flutter/games: five recipes take master's licenses
+   - ci: pdfium and libwebrtc build again, their DEPS through SRC_URI
+
+December 29, 2026
+1. firebase-cpp-sdk: 14.2.0 to 14.3.0, with firebase_ffi's patches at
+   e2e506db (0.2.4 plus a BoringSSL patch removal)
+   - eight patches 14.3.0 has upstream go; 0021-0025 come in: a
+     Database cache per app with a settable size, pending writes
+     restored at start, no crash when the cache will not open, and the
+     namespace from ?ns=
+   - BoringSSL b8b3e6e, gRPC 1.69's, builds from pregenerated sources;
+     go-native goes
+2. firebase_ffi apps: follow e2e506db
+3. flutterfire and FirebaseUI database examples: firebase_database_ffi
+   0.2.2, whose useDatabaseEmulator reaches the emulator.  The
+   FlutterFire example keeps persistence on, on Linux too
+4. flutter_apps image test: also fails an app that prints a Dart error,
+   "flutter: UnimplementedError: ..." and the like, or "Another exception
+   was thrown"
+
+December 24, 2026
+1. ivi-homescreen and flutter-auto: roll to 3.2.2 (0495cc86), with
+   ivi-homescreen-plugins v3.0.8.  The integration test apps follow;
+   their pub caches are unchanged
+2. tcna-packages: roll v3.0 to 9fbf4120
+3. meta-flutter/tests: vendored.  test_egl now allows Dart 3 and
+   joins packagegroup-meta-flutter-tests; localization and plugins
+   still need Dart 2 and are skipped
+4. flutterfire: follow main, 1964f136.  The entry tracked master,
+   which stopped at d41e30a8 in July 2024
+   - the examples share main's pub workspace and its lockfile; the
+     pubspec_overrides files go
+   - new: cloud_firestore pipeline, firebase_ai and
+     firebase_data_connect examples
+   - removed, gone upstream: firebase_dynamic_links,
+     firebase_ml_model_downloader and firebase_vertexai examples
+   - the firebase_auth example patch goes; main dropped
+     flutter_signin_button itself
+   - firebase_data_connect example: sqlite3's build hook takes the
+     system library instead of downloading a prebuilt
+
+December 23, 2026
+1. apps that need a webview are dropped; there is no production-ready
+   webview yet
+   - the roll skips a vendored app whose dependency graph reaches a
+     package named like webview or web_view, and prints the path.
+     "allow_webview": true in flutter-apps.json opts a repo out;
+     wonderous does
+   - googleads-mobile-flutter goes from flutter-apps.json with its 28
+     recipes and packagegroup: google_mobile_ads depends on
+     webview_flutter
+   - flutter/games ads sample, and FirebaseUI's auth, localizations and
+     oauth examples and tests app, which reach desktop_webview_window
+     through firebase_ui_oauth
+   - flutter/packages' webview_flutter and webview_flutter_android
+     examples, now in its ignore list until it is vendored
+2. flutter/packages: vendored, 45 apps at fb89bf6d
+   - 7 recipes removed whose apps are no longer in the repo:
+     cross_file, flutter_adaptive_scaffold, flutter_image,
+     flutter_markdown, palette_generator and the two old
+     google_maps_flutter_ios examples
+   - cross_file_web example, google_adsense example and
+     shared_preferences_tool removed and ignored: web only, they
+     import dart:js_interop
+3. flutter/codelabs: roll to 070a4f24, 7 apps
+4. packagekit_dart catalog and ffi-plugin-test: pub cache vendored.
+   packagekit_dart gets a flutter-apps.json entry with
+   "generate_recipes": false, as bluez_native has, so the roll keeps
+   its lockfile; its recipe stays hand-written
+5. a vendored app's cargo build hooks get their crates through SRC_URI:
+   the roll writes <recipe>-crates.inc from each hook's Cargo.lock, and
+   flutter-app-native replaces crates-io and each git source with the
+   unpacked crates, as cargo vendor does.  The archive route, which ran
+   cargo vendor with the network, stays for apps not yet vendored
+6. ihs-wl-server-example: pub cache and crates vendored
+
+December 22, 2026
+1. third-party apps, batch 3: vendored, tcna-packages on v3.0
+   - tflite's live_object_detection_ssd_mobilenet, generative-ai-dart's
+     flutter_app, video_player_linux's example and three tcna-packages
+     examples take the pub cache through SRC_URI
+   - tflite no longer runs melos bootstrap at build time; the roll
+     writes its path override as a pubspec_overrides.yaml
+   - tcna-packages follows its new v3.0 branch, which tracks
+     ivi-homescreen-plugins v3.0: b007a664 on v2.0 to 109b3700
+   - three tcna recipes are gone, their examples no longer in the repo:
+     flatpak's, filament_scene's, and video_player_linux's single
+     example, now split into basic and player
+2. gn-fetcher, the cipd fetcher and depot-tools-native removed
+   - flutter-engine, dart-sdk, libwebrtc and pdfium take their DEPS
+     through SRC_URI with deps-vendor, so nothing on master syncs with
+     gclient or runs the cipd client any more
+   - lib/gn.py and lib/cipd.py go with them, and so do their addpylib
+     lines in layer.conf
+   - gn-utils.inc stays; it writes the engine's gn args, not a fetch
+3. flutter-apps.json: batch 3's repos marked pubvendor
+   - video_player_linux, generative-ai-dart, tcna-packages and
+     flutter-tflite lacked the flag, so the next roll would have
+     written their recipes without the vendored pub cache
+4. flutter/games: vendored
+   - the ads, crossword and multiplayer samples and the basic, card
+     and endless_runner templates take the pub cache through SRC_URI.
+     None ships a lockfile; the roll resolves one against the pinned
+     SDK
+5. FirebaseUI-Flutter: vendored
+   - the auth, database, firestore, localizations, oauth and storage
+     examples and the tests app take the pub cache through SRC_URI.
+     The repo is a pub workspace, so all seven resolve at its root and
+     share one lockfile
+6. roll: src_files entries for one app no longer break the rest
+   - the repo's other apps got an unterminated SRC_URI string
+7. flutterfire: vendored
+   - the 17 plugin examples take the pub cache through SRC_URI, one
+     fragment and lockfile per app
+   - no melos bootstrap at build time; the roll writes the path
+     overrides melos would, as a pubspec_overrides.yaml next to each
+     recipe
+   - the auth example drops flutter_signin_button, which builds with
+     no font_awesome_flutter that Flutter 3.50 accepts.  The provider
+     buttons draw font_awesome_flutter 11 logos directly
+
+December 21, 2026
+1. third-party apps, batch 1: vendored, dart_pdf and geolocator rolled
+   - plus_plugins (7 examples), dart_pdf (2), audioplayers and
+     geolocator_linux take the pub cache through SRC_URI, one fragment
+     and lockfile per app
+   - plus_plugins no longer runs melos bootstrap at build time.  The
+     roll writes the path overrides melos would, as a
+     pubspec_overrides.yaml next to each recipe
+   - dart_pdf 277b367d to 78055344, geolocator 137b9d0a to 5eab910b.
+     plus_plugins and audioplayers were already at tip
+2. third-party apps, batch 2: vendored, four apps removed
+   - wonderous, flutter_secure_storage, desktop_window and rive take
+     the pub cache through SRC_URI.  wonderous 30ccc36a to 90f5dc37,
+     rive 05f78c2a to 6b23853e
+   - wonderous no longer needs the network in do_compile; its one git
+     dependency is in the fragment now
+   - qr, layer_playground and pixel_snap are gone.  Each declares a
+     Dart 2 environment, so none resolves against Dart 3, and the roll
+     already skipped them; the recipes and empty packagegroups were
+     left over
+   - ped is gone: its code and flutter_signin_button no longer compile
+     against current Flutter, and upstream has not moved since January
+     2024
+   - wonderous 2.2.4 is gone, a stale copy of 2.2.7
+3. ivi-homescreen: plugins v3.0.6 to v3.0.7
+   - audioplayers_linux answers setAudioContext; audioplayers 6.8 sends
+     it before each sound, and flame_audio games had none
+   - the shared GLib loop exits without GLib criticals or a hang
+   - video_player_linux: a fakesink run keeps real time
+4. firebase_ffi apps: a class, and Firestore builds in Yocto
+   - firebase-ffi-app.bbclass carries what any firebase_ffi app needs:
+     the hook's user_defines, the Firestore switch, the link check and
+     google-services.json.  The firebase_ffi recipes inherit it
+   - firebase-cpp-sdk with FIREBASE_WITH_FIRESTORE = "1": do_configure
+     gets the network for Firestore's own fetches, finds the Python of
+     the virtualenvs it makes, and quadruple_builder.cc gets <cstdlib>
+   - the roll applies a recipe's patches to its clone before resolving,
+     so a patched pubspec.yaml is what gets vendored, and prints the
+     traceback when a repo fails
+5. super_dash and I/O Pinball on firebase_ffi
+   - super_dash moves to flutter-team-archive/super_dash, the archived
+     upstream, and is vendored.  Its patches move it to firebase_ffi
+     for Auth and Firestore, FlutterFire 4/6/6, intl 0.20 and
+     font_awesome_flutter 11, and pin leap and flame_tiled.  It no
+     longer needs the network in do_compile, and FLUTTER_APP_FLAVOR,
+     which Flutter now reserves, is no longer defined
+   - pinball (flutter-team-archive/pinball) is new.  Patched the same
+     way, and moved to flame 1.38 with flame_forge2d 0.19, the last on
+     the pure Dart forge2d.  Its pooled sound effects load as assets,
+     which they never did off the web.  The hosted game's Firebase
+     project is not public, so without a google-services.json it runs
+     with the leaderboard offline
+6. ihs-vss-location: new, opt-in for ivi-homescreen and flutter-auto
+   - toyota-connected/ihs_vss_location: speed and yaw rate from a KUKSA
+     databroker as a source for the ivi-homescreen location service.
+     Built with cargo, its crates through SRC_URI
+   - PACKAGECONFIG vss-location installs it and AGL's kuksa-databroker
+     with the shell, and stops the parse without meta-agl-kuksa-val
+   - PACKAGECONFIG sim: ihs-vss-location-sim, a simulated car for the
+     example, as gpsd and into the databroker
+   - ihs-vss-location-example: GNSS alone against GNSS with speed and
+     yaw rate through a GNSS outage; pub dependencies through SRC_URI
+
+December 20, 2026
+1. ivi-homescreen, flutter-auto: roll v3.0 to v3.2.1, plugins to v3.0
+   - 346 commits from bf37d028 to 4bf4842c, releases 3.2.0 and 3.2.1.
+     The ihs_shared ABI goes from 1.23 to 1.31, additions only
+   - plugins move from the v2.0 branch to v3.0 at d2ee7d13, 128
+     commits.  v3.0 contains all of v2.0
+   - plugins v3.0 removed the flatpak plugin and sdbus-c++ with it, so
+     PACKAGECONFIG[flatpak] and the sd-bus provider dependency (systemd
+     or basu) go.  The plugins repo has no submodules left, so it is
+     fetched with git rather than gitsm
+   - secure_storage links plugin_common now, so it joins the set that
+     keeps plugin-common from being disabled
+   - LICENSE is the full Apache-2.0 text upstream now, so
+     LIC_FILES_CHKSUM moves
+   - all three definitions of HOMESCREEN_COMMIT move together
+   - new upstream options, the DRM lease manager backend and security
+     hardening, default off and have no PACKAGECONFIG yet
+2. ivi-homescreen test apps: vendored, and three added
+   - the pub cache comes through SRC_URI.  The roll writes the
+     fragments to toyota/pubvendor/ from a new ivi-homescreen entry in
+     flutter-apps.json, which keeps the recipes hand-written and pins
+     the same rev as HOMESCREEN_COMMIT
+   - recipes set PUBSPEC_APPNAME before the require, since the
+     fragment name is derived from it at parse time
+   - new: platform_info_test, pv_bench and examples/cockpit_demo
+   - pv_bench loads its platform view producer over FFI.  Upstream
+     builds it out of tree against an embedder build; the recipe
+     compiles its one source file against ivi-homescreen-shared, GBM
+     and libdrm and puts it in the bundle's lib/, where the app looks
+     when started from the bundle directory.  It needs a DRM/KMS
+     backend and a render node to do anything
+3. firebase-cpp-sdk: 13.12.0 to 14.2.0, patches from firebase_ffi
+   - the patch set is firebase_ffi's, fetched at the revision the apps
+     pin (f6ef2bc8): patches/firebase-cpp-sdk/common/ and linux/ in
+     filename order, then patches/<dep>/ on the staged dependencies.
+     The recipe carries no patches of its own; its riscv, leveldb,
+     BoringSSL and zlib ones moved to firebase_ffi (#166) and riscv,
+     leveldb and the zlib pin went upstream as firebase-cpp-sdk #2022,
+     #2023 and #2024
+   - 14.2.0 replaced libuv and uWebSockets with libcurl WebSockets, so
+     both sources go and curl moves from 7.73.0 to 8.23.0.  curl's
+     COPYING changed only its copyright year
+   - FIREBASE_WITH_FIRESTORE = "1" turns Firestore on here and in the
+     firebase_ffi apps.  Not offline: firebase-ios-sdk and its gRPC,
+     protobuf and abseil are still fetched during do_configure
+4. firebase_ffi apps: roll to f6ef2bc8, vendored, eight examples added
+   - the demo and the package examples live in
+     third-party/firebase-ffi/ and share firebase-ffi.inc: the hook's
+     user_defines, the check that libfirebase_ffi.so has Firebase in
+     it, google-services.json and the vendored pub cache
+   - a firebase_ffi entry in flutter-apps.json writes the fragments;
+     each app keeps its own lockfile
+   - FIREBASE_FFI_PRODUCTS comes from each app's pubspec.  firestore is
+     dropped unless FIREBASE_WITH_FIRESTORE, and cloud_firestore's
+     example is skipped without it
+   - packages/firebase_ffi/example is plain Dart, not an app, so it has
+     no recipe
+   - CI builds the demo and the seven examples with the network off
+
 December 9, 2026
 1. port master #1302 through #1327, less #1304 and the 3.50.2 roll
    - #1304 is the new bitbake layer format. bitbake 2.18 does not read

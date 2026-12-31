@@ -1,0 +1,39 @@
+From: Joel Winarske <joel.winarske@linux.com>
+Subject: [PATCH] audio_device: build the PulseAudio sources only when enabled
+
+rtc_include_pulse_audio=false drops the define, but the sources are
+still compiled and need pulse/pulseaudio.h.  Put them under the same
+condition.
+
+Upstream-Status: Pending
+
+Signed-off-by: Joel Winarske <joel.winarske@linux.com>
+---
+diff --git a/modules/audio_device/BUILD.gn b/modules/audio_device/BUILD.gn
+index 435e2a7..14f4b1d 100644
+--- a/modules/audio_device/BUILD.gn
++++ b/modules/audio_device/BUILD.gn
+@@ -358,15 +358,15 @@ rtc_library("audio_device_impl") {
+         }
+         if (rtc_include_pulse_audio) {
+           defines += [ "WEBRTC_ENABLE_LINUX_PULSE" ]
++          sources += [
++            "linux/audio_device_pulse_linux.cc",
++            "linux/audio_device_pulse_linux.h",
++            "linux/audio_mixer_manager_pulse_linux.cc",
++            "linux/audio_mixer_manager_pulse_linux.h",
++            "linux/pulseaudiosymboltable_linux.cc",
++            "linux/pulseaudiosymboltable_linux.h",
++          ]
+         }
+-        sources += [
+-          "linux/audio_device_pulse_linux.cc",
+-          "linux/audio_device_pulse_linux.h",
+-          "linux/audio_mixer_manager_pulse_linux.cc",
+-          "linux/audio_mixer_manager_pulse_linux.h",
+-          "linux/pulseaudiosymboltable_linux.cc",
+-          "linux/pulseaudiosymboltable_linux.h",
+-        ]
+       }
+       if (is_mac || is_ios) {
+         sources += [

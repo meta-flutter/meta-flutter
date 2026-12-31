@@ -235,16 +235,16 @@ python flutter_native_path_setup() {
 # ["absolute", "libfoo.so"] with no directory. The engine hands that straight to
 # dlopen (runtime/dart_isolate.cc, path_type == kAbsolute ->
 # NativeAssets::DlopenAbsolute), and a name with no slash is resolved by the
-# dynamic linker: DT_RUNPATH, LD_LIBRARY_PATH, ld.so.cache, default directories.
-# flutter_assets/ is never consulted -- NativeAssetsManager only parses the
-# manifest, it does not resolve against the asset store.
+# dynamic linker.  Through a shared search path, two apps that bundle a
+# library of the same name get whichever copy is found first, though each
+# was built for its own app.
 #
-# So bundling the library is not enough; the directory holding it has to be on
-# the linker search path. Hence the ld.so.conf.d fragment below.
-#
-# The libraries go in their own subdirectory rather than beside libapp.so, so
-# that adding it to the search path does not also make libapp.so and the
-# libflutter_engine.so symlink globally resolvable by name.
+# So both mappings name each library by its path on target: the one the
+# kernel is compiled with (flutter_native_assets_on_target in
+# conf/include/common.inc), and NativeAssetsManifest.json in the bundle,
+# rewritten below.
+
+# The libraries go in their own subdirectory rather than beside libapp.so.
 #
 # release, profile and jit_release get them, the modes whose kernel build_app
 # in conf/include/common.inc compiles with --native-assets. debug is left out
@@ -293,21 +293,22 @@ do_install:append() {
         return 0
     fi
 
-    # dlopen resolves these by bare name, so the directory has to be searched.
-    # ldconfig runs at rootfs assembly, which is what turns this into cache
-    # entries; an image built without it will not find the libraries.
-    install -d ${D}${sysconfdir}/ld.so.conf.d
-    conf="${D}${sysconfdir}/ld.so.conf.d/flutter-${PN}.conf"
-    : > "$conf"
+    # The bundle's manifest gets the same on-target paths as the kernel.
+    #
+    # flutter-app.inc copies the whole bundle, flutter_assets/native_assets/
+    # included.  Nothing opens that copy once the manifest names lib/, so it
+    # goes: it doubled each library's size in the package, and gave each
+    # soname two shlib providers.
     for dest in $installed; do
-        echo "$dest" >> "$conf"
+        rm -rf "${D}$(dirname $(dirname $dest))/data/flutter_assets/native_assets"
+        manifest="${D}$(dirname $(dirname $dest))/data/flutter_assets/NativeAssetsManifest.json"
+        [ -f "$manifest" ] || bbfatal "no native assets manifest at $manifest"
+        sed -i -E 's#\["absolute","([^"/]+)"\]#["absolute","'$dest'/\1"]#g' "$manifest"
+        grep -q '"absolute","/' "$manifest" || \
+            bbfatal "native assets manifest names no on-target path: $manifest"
+        bbnote "native assets manifest: $(cat $manifest)"
     done
 }
-
-# :append rather than +=: conf/include/flutter-app.inc assigns FILES:${PN}
-# outright, and it is inherited at the bottom of this file, so a += here is
-# parsed first and then thrown away. Same trap as PUB_CACHE in common.inc.
-FILES:${PN}:append = " ${sysconfdir}/ld.so.conf.d/flutter-${PN}.conf"
 
 # Ensure do_compile has a clean slate when it runs.
 #
@@ -323,14 +324,98 @@ do_compile[cleandirs] += "${S}/${FLUTTER_APPLICATION_PATH}/.dart_tool/hooks_runn
 # Quiet QA warnings about debug libraries under /usr/share/flutter/.../lib/.debug
 INSANE_SKIP:${PN}-dbg += " libdir"
 
+# C hooks.
+#
+# A hook that compiles with native_toolchain_c's CBuilder takes its compiler
+# from the flutter tool, which reads it from
+# <output dir>/linux/<arch>/<mode>/CMakeCache.txt -- written only by a desktop
+# build, never by flutter build bundle.  Without one, CBuilder takes clang from
+# PATH when host and target match, clang-native building against the native
+# sysroot, and <triple>-gcc otherwise, which does not exist, so a cross build
+# fails with "No compiler configured".
+#
+# With FLUTTER_NATIVE_CC = "1", flutter_native_cc_setup writes clang and
+# clang++ wrappers around OE's cross driver and a CMakeCache.txt naming them,
+# and build_app in conf/include/common.inc puts the cache where the flutter
+# tool looks.  The wrappers:
+#   - drop the --target CBuilder passes; OE's driver knows its target
+#   - add CFLAGS or CXXFLAGS, and LDFLAGS
+#   - link C++ with libc++, as the rest of this class does, where CBuilder
+#     asks for libstdc++
+# Off by default: hooks that read the compiler config to drive CMake, as
+# firebase_ffi's does, already get the toolchain from the cmake wrapper.
+FLUTTER_NATIVE_CC ??= "0"
+FLUTTER_NATIVE_CC_DIR = "${WORKDIR}/flutter-hook-cc"
+FLUTTER_HOOK_CMAKE_CACHE = "${@'${FLUTTER_NATIVE_CC_DIR}/CMakeCache.txt' if d.getVar('FLUTTER_NATIVE_CC') == '1' else ''}"
+
+do_compile[prefuncs] += "flutter_native_cc_setup"
+
+python flutter_native_cc_setup() {
+    import shutil
+
+    if d.getVar('FLUTTER_NATIVE_CC') != '1':
+        return
+    ccdir = d.getVar('FLUTTER_NATIVE_CC_DIR')
+    bb.utils.remove(ccdir, recurse=True)
+    bb.utils.mkdirhier(ccdir)
+    path = d.getVar('PATH')
+
+    def which(tool):
+        found = shutil.which(tool, path=path)
+        if not found:
+            bb.fatal('flutter_native_cc_setup: %s is not on PATH' % tool)
+        return found
+
+    args = """cxx=
+prev=
+for a; do
+    shift
+    case "$a" in --target=*) continue ;; esac
+    if [ "$a" = "-lstdc++" ]; then a=-lc++; fi
+    if [ "$prev" = "-l" ] && [ "$a" = "stdc++" ]; then a=c++; fi
+    if [ "$prev" = "-x" ] && [ "$a" = "c++" ]; then cxx=1; fi
+    prev="$a"
+    set -- "$@" "$a"
+done
+"""
+    cc = d.getVar('CC')
+    cxx = d.getVar('CXX')
+    cflags = d.getVar('CFLAGS')
+    cxxflags = d.getVar('CXXFLAGS')
+    ldflags = d.getVar('LDFLAGS')
+    which(cc.split()[0])
+    which(cxx.split()[0])
+    wrappers = {
+        'clang': args +
+            'if [ -n "$cxx" ]; then\n'
+            '    exec %s %s -Qunused-arguments "$@" %s\n'
+            'fi\n'
+            'exec %s %s -Qunused-arguments "$@" %s\n'
+            % (cc, cxxflags, ldflags, cc, cflags, ldflags),
+        'clang++': args +
+            'exec %s %s -Qunused-arguments "$@" %s\n' % (cxx, cxxflags, ldflags),
+    }
+    for name, body in wrappers.items():
+        f = os.path.join(ccdir, name)
+        with open(f, 'w') as w:
+            w.write('#!/bin/sh\n# Written by flutter_native_cc_setup.\n' + body)
+        os.chmod(f, 0o755)
+
+    with open(d.getVar('FLUTTER_HOOK_CMAKE_CACHE'), 'w') as w:
+        w.write('CMAKE_CXX_COMPILER:FILEPATH=%s\n' % os.path.join(ccdir, 'clang++'))
+        w.write('CMAKE_LINKER:FILEPATH=%s\n' % which('ld.lld'))
+        w.write('CMAKE_AR:FILEPATH=%s\n' % which(d.getVar('AR').split()[0]))
+}
+
 # Cargo hooks.
 #
 # A hook that builds with cargo runs `cargo` from PATH, as a CMake hook runs
 # cmake, and the hook's filtered environment keeps OE's out of it. With
 # FLUTTER_NATIVE_CARGO = "1":
 #   - do_archive_pub_cache vendors the crates of every hook package that has a
-#     Cargo.lock (at its root or up to two directories above it) into the pub
-#     cache archive, while it has the network; git dependencies included
+#     Cargo.lock (at its root, up to two directories above it, or in a
+#     directory directly below it) into the pub cache archive, while it has
+#     the network; git dependencies included
 #   - a cargo wrapper beside the cmake one points cargo at those crates and
 #     sets the OE target, linkers, pkg-config and bindgen settings
 # The library goes into the bundle like any other native asset, so its version
@@ -355,8 +440,12 @@ python () {
     bb.build.addtask('do_archive_pub_cache', None, 'do_prepare_recipe_sysroot', d)
     d.appendVarFlag('do_archive_pub_cache', 'depends',
                     ' cargo-native:do_populate_sysroot')
-    bb.build.addtask('do_flutter_cargo_setup', 'do_compile',
-                     'do_restore_pub_cache do_rust_gen_targets do_rust_create_wrappers', d)
+    # With a vendored pub cache, a hosted hook package's Cargo.lock is in
+    # PUB_CACHE once do_seed_pub_cache has run, and the setup may edit it.
+    after = 'do_restore_pub_cache do_rust_gen_targets do_rust_create_wrappers'
+    if bb.data.inherits_class('pub-cache', d):
+        after += ' do_patch do_seed_pub_cache'
+    bb.build.addtask('do_flutter_cargo_setup', 'do_compile', after, d)
 }
 
 FLUTTER_CARGO_HOME = "${WORKDIR}/flutter-cargo-home"
@@ -380,13 +469,17 @@ def flutter_cargo_manifests(d, pub_root):
             root = os.path.normpath(os.path.join(dart_tool, urllib.parse.unquote(uri)))
         if not os.path.isfile(os.path.join(root, 'hook', 'build.dart')):
             continue
-        crate = root
-        for _ in range(3):
+        # The package root and up to two directories above it, then the
+        # directories directly below it, such as flutter_scene_rapier's
+        # native/.
+        crates = [root, os.path.dirname(root), os.path.dirname(os.path.dirname(root))]
+        crates += sorted(os.path.join(root, n) for n in os.listdir(root)
+                         if not n.startswith('.') and os.path.isdir(os.path.join(root, n)))
+        for crate in crates:
             if all(os.path.isfile(os.path.join(crate, n))
                    for n in ('Cargo.toml', 'Cargo.lock')):
                 manifests.add(os.path.join(crate, 'Cargo.toml'))
                 break
-            crate = os.path.dirname(crate)
     return sorted(manifests)
 
 # Called by do_archive_pub_cache once pub has resolved.
@@ -417,6 +510,105 @@ def flutter_cargo_vendor(d, pub_root, env):
     with open(vendor + '.toml', 'w') as f:
         f.write(r.stdout)
 
+# A vendored pub cache (pub-cache.bbclass) has no task with the network, so
+# the crates come through SRC_URI instead: <recipe>-crates.inc, which the roll
+# writes from the same Cargo.lock files. crate:// URLs unpack to
+# ${UNPACKDIR}/cargo_home/bitbake; a git dependency unpacks to
+# ${UNPACKDIR}/cargo-git/<name>.
+FLUTTER_CARGO_GIT_VENDOR = "${WORKDIR}/flutter-cargo-git"
+
+def flutter_cargo_git_checkouts(d):
+    """{repository URL: checkout} for the git dependencies in SRC_URI."""
+    checkouts = {}
+    fetcher = bb.fetch.Fetch((d.getVar('SRC_URI') or '').split(), d)
+    for url in fetcher.urls:
+        ud = fetcher.ud[url]
+        dest = ud.parm.get('destsuffix', '')
+        if ud.type in ('git', 'gitsm') and dest.startswith('cargo-git/'):
+            repo = f'{ud.proto}://{ud.host}{ud.path}'
+            checkouts[repo] = os.path.join(d.getVar('UNPACKDIR'), dest)
+    return checkouts
+
+def flutter_cargo_crate_dirs(checkout):
+    """{crate name: directory} for each package in a git checkout."""
+    import re
+    dirs = {}
+    for root, subdirs, files in os.walk(checkout):
+        subdirs[:] = sorted(s for s in subdirs if not s.startswith('.') and s != 'target')
+        if 'Cargo.toml' not in files:
+            continue
+        with open(os.path.join(root, 'Cargo.toml')) as f:
+            text = f.read()
+        m = re.search(r'^\[package\][^\[]*?^name\s*=\s*"([^"]+)"', text, re.M | re.S)
+        if m:
+            dirs.setdefault(m.group(1), root)
+    return dirs
+
+def flutter_cargo_bitbake_config(d, crates):
+    """Cargo config for the crates bitbake fetched.
+
+    crates-io is replaced by the crates bitbake unpacked. A git source is
+    replaced the way cargo vendor does it, so the lockfile stays as it is
+    and --locked holds: each crate the lockfiles take from that source gets
+    a directory in FLUTTER_CARGO_GIT_VENDOR, a link to it in the checkout,
+    and an empty .cargo-checksum.json (git sources carry no checksum). A
+    [patch] would not do: a manifest that patches crates-io to a git
+    repository, as ihs_wl_server's does, is not patched again.
+    """
+    import re
+    config = f'[source.bitbake]\ndirectory = "{crates}"\n'
+    config += '\n[source.crates-io]\nreplace-with = "bitbake"\n'
+
+    checkouts = flutter_cargo_git_checkouts(d)
+    if not checkouts:
+        return config
+
+    # (source, crate, version) for every git package in the lockfiles.
+    packages = set()
+    for top in (d.getVar('S'), d.getVar('PUB_CACHE')):
+        for root, subdirs, files in os.walk(top):
+            subdirs[:] = [s for s in subdirs if not s.startswith('.') and s != 'target']
+            if 'Cargo.lock' not in files:
+                continue
+            cur = {}
+            with open(os.path.join(root, 'Cargo.lock')) as f:
+                for line in f:
+                    line = line.strip()
+                    if line == '[[package]]':
+                        cur = {}
+                    m = re.match(r'^(name|version|source) = "(.*)"$', line)
+                    if m:
+                        cur[m.group(1)] = m.group(2)
+                        if m.group(1) == 'source' and m.group(2).startswith('git+'):
+                            packages.add((m.group(2).split('#')[0], cur['name'], cur['version']))
+
+    vendor = d.getVar('FLUTTER_CARGO_GIT_VENDOR')
+    bb.utils.remove(vendor, recurse=True)
+    bb.utils.mkdirhier(vendor)
+    sources = set()
+    for source, name, version in sorted(packages):
+        repo = source[len('git+'):].split('?')[0]
+        if repo not in checkouts:
+            bb.fatal(f'{name} {version}: {repo} is not in SRC_URI; regenerate the crates.inc')
+        dirs = flutter_cargo_crate_dirs(checkouts[repo])
+        if name not in dirs:
+            bb.fatal(f'{name}: not found in the checkout of {repo}')
+        with open(os.path.join(dirs[name], '.cargo-checksum.json'), 'w') as f:
+            f.write('{"files":{},"package":null}')
+        os.symlink(dirs[name], os.path.join(vendor, f'{name}-{version}'))
+        sources.add(source)
+
+    for source in sorted(sources):
+        repo, _, query = source[len('git+'):].partition('?')
+        config += f'\n[source."{source}"]\ngit = "{repo}"\n'
+        for kv in filter(None, query.split('&')):
+            k, _, v = kv.partition('=')
+            if k in ('rev', 'tag', 'branch'):
+                config += f'{k} = "{v}"\n'
+        config += 'replace-with = "flutter-cargo-git"\n'
+    config += f'\n[source.flutter-cargo-git]\ndirectory = "{vendor}"\n'
+    return config
+
 python do_flutter_cargo_setup() {
     import re
     import stat
@@ -429,12 +621,15 @@ python do_flutter_cargo_setup() {
     host = d.getVar('RUST_HOST_SYS')
     build = d.getVar('RUST_BUILD_SYS')
     config = ''
+    crates = os.path.join(d.getVar('UNPACKDIR'), 'cargo_home', 'bitbake')
     if os.path.exists(vendor + '.toml'):
         # The archive is shared between machines, and the path in it is the
         # WORKDIR of whichever built it.
         with open(vendor + '.toml') as f:
             config = re.sub(r'^directory = .*$', f'directory = "{vendor}"',
                             f.read(), flags=re.M)
+    elif os.path.isdir(crates):
+        config = flutter_cargo_bitbake_config(d, crates)
     config += f'\n[target.{host}]\nlinker = "{d.getVar("RUST_TARGET_CCLD")}"\n'
     if build != host:
         config += f'\n[target.{build}]\nlinker = "{d.getVar("RUST_BUILD_CCLD")}"\n'
@@ -475,23 +670,49 @@ python do_flutter_cargo_setup() {
         env[v] = d.getVar(v) or ''
 
     # The hook passes the stock Rust triple for the target architecture; OE's
-    # std is built for its own.
+    # std is built for its own.  A hook that looks for the library under
+    # target/<its triple>, as flutter_scene_rapier's does, finds it through a
+    # link to target/<OE triple>.
     wrapper = os.path.join(d.getVar('WORKDIR'), 'cargo')
     cargo = os.path.join(d.getVar('STAGING_BINDIR_NATIVE'), 'cargo')
     with open(wrapper, 'w') as f:
         f.write(f'''#!/usr/bin/env python3
-import os, sys
+import os, subprocess, sys
 os.environ.update({env!r})
 out = []
+asked = None
+target_dir = os.environ.get('CARGO_TARGET_DIR')
+manifest = None
 args = iter(sys.argv[1:])
 for a in args:
     if a == '--target':
-        next(args, None)
+        asked = next(args, None)
         a = '--target={host}'
     elif a.startswith('--target='):
+        asked = a.split('=', 1)[1]
         a = '--target={host}'
+    elif a == '--target-dir':
+        target_dir = next(args, None)
+        out += [a, target_dir]
+        continue
+    elif a.startswith('--target-dir='):
+        target_dir = a.split('=', 1)[1]
+    elif a == '--manifest-path':
+        manifest = next(args, None)
+        out += [a, manifest]
+        continue
+    elif a.startswith('--manifest-path='):
+        manifest = a.split('=', 1)[1]
     out.append(a)
-os.execv({cargo!r}, [{cargo!r}] + out)
+rc = subprocess.call([{cargo!r}] + out)
+if rc == 0 and asked and asked != '{host}':
+    if not target_dir:
+        base = os.path.dirname(os.path.abspath(manifest)) if manifest else os.getcwd()
+        target_dir = os.path.join(base, 'target')
+    link = os.path.join(target_dir, asked)
+    if os.path.isdir(os.path.join(target_dir, '{host}')) and not os.path.lexists(link):
+        os.symlink('{host}', link)
+sys.exit(rc)
 ''')
     os.chmod(wrapper, os.stat(wrapper).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
 }

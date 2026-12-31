@@ -20,7 +20,6 @@ DEPENDS += "\
     libpng \
     openjpeg \
     zlib \
-    depot-tools-native \
     ninja-native \
     "
 
@@ -28,7 +27,7 @@ DEPENDS:append:x86-64 = " nasm-native"
 
 SRCREV = "4e4d7a14a4d9d484feb4a4770a892cd964cfd968"
 SRC_URI = "\
-    gn://pdfium.googlesource.com/pdfium.git \
+    git://pdfium.googlesource.com/pdfium.git;protocol=https;nobranch=1;lfs=0;destsuffix=${DEPS_VENDOR_DIR} \
     \
     file://0001-public-headers.patch \
     file://0002-shared-library.patch \
@@ -41,39 +40,12 @@ SRC_URI = "\
 S = "${UNPACKDIR}/gn/pdfium"
 B = "${UNPACKDIR}/gn/out"
 
-inherit gn-fetcher pkgconfig
+# The DEPS tree.  What is left out, and why, is in pdfium-deps.json.
+require pdfium-deps.inc
+
+inherit deps-vendor pkgconfig
 
 require conf/include/gn-utils.inc
-
-# For gn.bbclass
-GN_CUSTOM_VARS ?= '{ "checkout_configuration": "small" }'
-
-# Deps and hooks this build does not read, switched off in DEPS:
-#
-# - buildtools/reclient: remote execution client, unconditional, and with no
-#   linux-arm64 package it failed the sync on an arm64 host (#411,
-#   https://issues.chromium.org/issues/424205782). This replaces the
-#   reclient_package workaround, which substituted gn's package for it.
-# - third_party/llvm-build: chromium's clang. This recipe sets is_clang = false.
-# - third_party/rust-toolchain: unconditional, though checkout_rust is False.
-#   build_with_chromium is false, so enable_rust is too and gn never reads it.
-# - the test_fonts hook: fonts for pdfium's tests.
-#
-# About 1.2 GB of the 2.8 GB tree. See #1325.
-def pdfium_deps_sed_patches(d):
-    # One "old|new" replacement per line. A function rather than inline
-    # python: the braces in these strings would end a ${@...} expression.
-    off = "{ 'condition': 'False',"
-    return "\n".join([
-        "'buildtools/reclient': {|'buildtools/reclient': " + off,
-        "'third_party/llvm-build/Release+Asserts': {|'third_party/llvm-build/Release+Asserts': " + off,
-        "'third_party/rust-toolchain': {|'third_party/rust-toolchain': " + off,
-        "'name': 'test_fonts',|'name': 'test_fonts', 'condition': 'False',",
-    ])
-
-GN_DEPS_SED_PATCHES = "${@pdfium_deps_sed_patches(d)}"
-
-EXTRA_GN_SYNC ?= "--shallow --no-history -R -D"
 
 # cc here is a bare ${TARGET_SYS}-gcc, so nothing the distro puts on CC reaches
 # the compile lines gn bakes into build.ninja. TARGET_CC_ARCH carries the tune,

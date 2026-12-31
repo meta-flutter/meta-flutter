@@ -153,7 +153,7 @@ path is not writable, and the two ways an image can arrange one:
     INHERIT:remove = "uninative"
 
 
-* The initial fetch with Flutter build will download over 14GB of source code. Running `bitbake -C cleanall flutter-engine` will clear the download cache. However, if an error occurs, the download cache remains intact, allowing you to resume the fetch later.
+* The first `flutter-engine` fetch downloads about 1.6 GB, or 1 GB with `FLUTTER_ENGINE_CLANG = "yocto"`. Each dependency is its own download, so a failed fetch resumes where it stopped. `bitbake -c cleanall flutter-engine` clears them.
 
 ## Flutter Workspace Automation
 
@@ -232,6 +232,29 @@ moves to that revision, in the same roll, or the app's entry sets
 regenerated lockfile does not resolve under the previous SDK either, so the
 SRCREV bump cannot land on a branch ahead of that branch's roll.
 
+### Apps that need a webview get no recipe
+
+There is no production-ready webview for the embedders yet.  When the roll
+vendors an app, it walks the app's dependency graph and skips the app if any
+package name contains `webview` or `web_view`: webview_flutter,
+desktop_webview_window, flutter_inappwebview and the like.  It prints the path
+that got there, e.g. `ads -> google_mobile_ads -> webview_flutter_android`.
+A repo whose apps run without the webview page sets `"allow_webview": true`.
+Apps that are not vendored yet are not checked; list them in `ignore`.
+
+### A cargo build hook's crates come through SRC_URI too
+
+A vendored app whose dependencies include a build hook that runs cargo (a
+package with `hook/build.dart` and a `Cargo.lock` at its root or up to two
+directories above) gets a third file beside the lockfile and pubcache.inc:
+`<recipe>-crates.inc`.  It holds a `crate://` URL for each registry crate in
+those lockfiles, and a named `git://` URL for each git dependency.
+flutter-app-native (`FLUTTER_NATIVE_CARGO = "1"`) replaces crates-io with
+the unpacked crates, and each git source with a directory of its crates,
+the way `cargo vendor` does, so the lockfile is used as it is.  The recipe
+`require`s the file; the roll rewrites it, and removes it once no hook
+needs cargo.
+
 ### The LICENSE operator differs between master and the release branches
 
 A `license_type` naming more than one license joins them with **`AND` on
@@ -274,37 +297,26 @@ If you need a more recent Rust toolchain for Kirkstone, you can use
 
 The takeaway should be that Cargo.lock and toolchain versions are tightly coupled in Yocto.  If you don't follow this in theory you could set network enable for compile, and set the cargo bbclass to auto-vend.  This would break all LTS scenarios.
 
-## Mirroring gn-fetched sources
+## The engine's compiler
 
-Recipes that fetch with `gn://` (`flutter-engine`, `dart-sdk`, `pdfium`,
-`libwebrtc`) pack their gclient tree into a single tarball in `DL_DIR`. That
-tarball is an ordinary download as far as bitbake is concerned, so `PREMIRRORS`,
-`MIRRORS` and `BB_FETCH_PREMIRRORONLY` work without anything special in the
-fetcher. Two details are not obvious:
+`flutter-engine` builds with the clang the engine pins, downloaded from
+Google.  To build with the distro's clang instead:
 
-Match the scheme generically rather than naming `gn`:
+    FLUTTER_ENGINE_CLANG = "yocto"
 
-    PREMIRRORS:prepend = ".*://.*  file:///path/to/mirror/ \n"
+That needs clang 20 or newer.  riscv64 targets always use the distro's clang
+for target code.
 
-oe-core's mirror sanity check carries a hardcoded protocol list that predates
-out-of-tree fetchers and does not include `gn`, so an explicit `gn://` pattern
-produces an "Invalid protocol" warning.
+To override `FLUTTER_SDK_TAG`, regenerate `flutter-engine-deps.inc` for that
+engine revision first, see `tools/depsvendor/README.md`.  Otherwise the recipe
+is skipped.
 
-Place the tarball under the url's own path, not at the mirror root. For
-`gn://github.com/dart-lang/sdk.git` that means:
+## Mirroring gn-based sources
 
-    <mirror>/dart-lang/dart-sdk-<pv>-<srcrev>-<confighash>.tar.bz2
-
-The `<confighash>` covers the gclient config, `EXTRA_GN_SYNC` and
-`GN_DEPS_SED_PATCHES`, so a recipe that changes any of them uses a different
-tarball. Take the exact filename from a failed fetch log rather than
-constructing it by hand.
-
-To populate a mirror, build once with network access and copy the tarball out of
-`DL_DIR`. An offline build then needs:
-
-    BB_FETCH_PREMIRRORONLY = "1"
-    BB_NO_NETWORK = "1"
+dart-sdk, flutter-engine, libwebrtc and pdfium inherit `deps-vendor`.  Their
+gclient dependencies are plain `git://` and `https://` entries, so
+`PREMIRRORS`, `MIRRORS` and `BB_GENERATE_MIRROR_TARBALLS` apply as usual.  See
+`tools/depsvendor/README.md`.
 
 ## Flutter FFI plugins that load a system library
 

@@ -618,6 +618,39 @@ def build_web(d, source_root, env):
 def versiontuple(v):
     return tuple(map(int, (v.split("."))))
 
+def flutter_native_assets_dir(d, runtime_mode):
+    """Where flutter-app-native installs a mode's native assets on target."""
+    return (f"{d.getVar('FLUTTER_INSTALL_DIR')}/{d.getVar('FLUTTER_SDK_VERSION')}"
+            f"/{runtime_mode}/lib/native_assets")
+
+
+def flutter_native_assets_on_target(d, path, runtime_mode):
+    """A copy of the native assets mapping that names each library by its
+    path on target.
+
+    The flutter tool records a bare file name, ["absolute", "libfoo.so"], and
+    dlopen resolves that through the linker search path.  Two apps that bundle
+    a library of the same name then share whichever copy the search finds
+    first, though each was built for its own app.  A path with a slash is
+    opened as is.  Returns the copy's path.
+    """
+    import json
+    import os
+
+    with open(path) as f:
+        mapping = json.load(f)
+    where = flutter_native_assets_dir(d, runtime_mode)
+    for assets in mapping.get('native-assets', {}).values():
+        for asset, location in assets.items():
+            if (isinstance(location, list) and len(location) == 2
+                    and location[0] == 'absolute' and '/' not in location[1]):
+                assets[asset] = ['absolute', f'{where}/{location[1]}']
+    out = os.path.join(d.getVar('WORKDIR'), f'native_assets_{runtime_mode}.json')
+    with open(out, 'w') as f:
+        json.dump(mapping, f)
+    return out
+
+
 def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_path, staging_dir_target, source_root, env):
     import glob
     import shutil
@@ -656,8 +689,23 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
             # network, so nothing puts the resolution back. Rebuild path only.
             run_command(d, 'flutter pub get --offline', source_root, env)
 
+        # flutter-app-native's FLUTTER_NATIVE_CC.  The flutter tool reads the
+        # build hooks' compiler from <output dir>/linux/<arch>/<mode>/, and
+        # flutter build bundle's output dir is build/flutter_assets.  Removed
+        # after the build, so it stays out of the bundle.
+        hook_cache = d.getVar('FLUTTER_HOOK_CMAKE_CACHE')
+        hook_cache_root = os.path.join(build_folder, 'flutter_assets', 'linux')
+        if hook_cache:
+            for mode in ('debug', 'profile', 'release', 'jit_release'):
+                dest = os.path.join(hook_cache_root, gn_target_arch_name(d), mode)
+                bb.utils.mkdirhier(dest)
+                shutil.copy(hook_cache, dest)
+
         cmd = f'flutter build {flutter_build_args} -v'
         run_command(d, cmd, source_root, env)
+
+        if hook_cache:
+            bb.utils.remove(hook_cache_root, recurse=True)
 
         bb.note(f'[{runtime_mode}] flutter build {flutter_build_args}: Completed')
 
@@ -787,8 +835,12 @@ def build_app(d, source_dir, flutter_sdk, pubspec_appname, flutter_application_p
             na_glob = f'{source_dir}/{flutter_application_path}/.dart_tool/flutter_build/*/native_assets'
             na_path = glob.glob(f'{na_glob}.json') or glob.glob(f'{na_glob}.yaml')
             if na_path and os.path.isfile(na_path[0]):
-                flutter_native_assets = f'--native-assets {na_path[0]}'
-                bb.note(f'native assets mapping: {na_path[0]}')
+                # The modes flutter-app-native installs native assets for.
+                mapping = na_path[0]
+                if runtime_mode in ('release', 'profile', 'jit_release'):
+                    mapping = flutter_native_assets_on_target(d, mapping, runtime_mode)
+                flutter_native_assets = f'--native-assets {mapping}'
+                bb.note(f'native assets mapping: {mapping}')
             else:
                 bb.note('no native assets mapping found; '
                         '--native-assets not passed')
