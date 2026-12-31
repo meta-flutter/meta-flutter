@@ -636,9 +636,9 @@ jobs:
           # grep -q that exits early fails the pipe under pipefail.
           ipk_data() {
             local ipk
-            ipk=$(find tmp/deploy/ipk -name "$1_*.ipk" | head -n1)
+            ipk=$(find tmp-glibc/deploy/ipk -name "$1_*.ipk" | head -n1)
             if [ -z "$ipk" ]; then
-              echo "::error::no package for $1 in tmp/deploy/ipk" >&2
+              echo "::error::no package for $1 in tmp-glibc/deploy/ipk" >&2
               return 1
             fi
             ar p "$ipk" data.tar.zst | zstd -dc
@@ -676,9 +676,9 @@ jobs:
           rm -rf "$out"
           mkdir -p "$out"
           for app in $apps; do
-            find tmp/deploy -name "$app[-_]*" -type f -exec cp {} "$out"/ \;
+            find tmp-glibc/deploy -name "$app[-_]*" -type f -exec cp {} "$out"/ \;
           done
-          find tmp/deploy \( -name 'flutter-engine_*' -o -name 'flutter-engine-jit-release[-_]*' \) \
+          find tmp-glibc/deploy \( -name 'flutter-engine_*' -o -name 'flutter-engine-jit-release[-_]*' \) \
             -type f -exec cp {} "$out"/ \;
           ls -l "$out"
           echo "dir=$out" >> "$GITHUB_OUTPUT"
