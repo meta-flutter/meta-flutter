@@ -71,6 +71,7 @@ SRC_URI = "\
     file://toolchain.gn.in \
     file://host-toolchain.gn.in \
     file://0001-audio_device-build-the-PulseAudio-sources-only-when-.patch \
+    file://0002-platform_thread_types-include-asm-unistd_64.h-only-w.patch \
     "
 
 SRCREV_libwebrtc = "${LIBWEBRTC_SRCREV}"
