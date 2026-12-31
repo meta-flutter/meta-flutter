@@ -19,9 +19,7 @@ DEPENDS += "\
     clang-native \
     "
 
-DEPENDS:riscv64 += "\
-    compiler-rt \
-    "
+DEPENDS:append:riscv64 = " compiler-rt"
 
 RUNTIME = "llvm"
 TOOLCHAIN = "clang"
