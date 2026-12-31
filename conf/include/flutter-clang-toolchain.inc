@@ -64,3 +64,8 @@ python () {
             "%s. On this release clang may come from meta-clang -- check that "
             "layer is present." % (d.getVar('TOOLCHAIN'), d.getVar('CXX')))
 }
+
+# meta-clang drops gcc's -fcanon-prefix-map only under toolchain-clang, which
+# native and nativesdk never get here.  dart-sdk-native puts DEBUG_FLAGS on the
+# vendored clang's command line, and clang rejects it.
+DEBUG_PREFIX_MAP:remove = "-fcanon-prefix-map"

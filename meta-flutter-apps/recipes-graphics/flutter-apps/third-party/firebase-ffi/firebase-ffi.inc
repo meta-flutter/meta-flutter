@@ -20,6 +20,7 @@ LIC_FILES_CHKSUM = "file://LICENSE;md5=46382638866a5bb9f04134b101d78fb2"
 # against that SDK.
 SRCREV = "e2e506dbb0498ec4b2811caef1263873737ef4e2"
 SRC_URI = "git://github.com/jwinarske/firebase_ffi.git;branch=main;protocol=https"
+S = "${WORKDIR}/git"
 
 # What a firebase_ffi app needs that is not specific to this repository:
 # the hook's user_defines, the Firestore switch, the link check and

@@ -34,6 +34,7 @@ SRCREV = "${HOMESCREEN_COMMIT}"
 # Plain git rather than the embedder's gitsm. The apps are pure Dart and none of
 # the submodules contribute to a bundle, so cloning them would only cost time.
 SRC_URI = "git://github.com/toyota-connected/ivi-homescreen.git;protocol=https;branch=v3.0"
+S = "${WORKDIR}/git"
 
 FLUTTER_APPLICATION_DIR ??= "test/integration"
 FLUTTER_APPLICATION_PATH = "${FLUTTER_APPLICATION_DIR}/${PUBSPEC_APPNAME}"
