@@ -12,6 +12,14 @@ December 30, 2026
      October
    - flutter/games: five recipes take master's licenses
    - ci: pdfium and libwebrtc build again, their DEPS through SRC_URI
+2. ivi-homescreen and flutter-auto: roll to 3.3.0 (e9c30411), with
+   ivi-homescreen-plugins v3.1.0 (84044fcd).  ivi-homescreen-shared
+   and the integration test apps follow; #1375 had left them at 3.2.1.
+   Their pub caches are unchanged
+3. camera-pipewire: depends on EGL and GLESv2, which the plugin now
+   requires
+4. tcna-packages: roll v3.0 to v3.1.0 (4fec8424).  The camera example
+   builds from its own lockfile again
 
 December 29, 2026
 1. firebase-cpp-sdk: 14.2.0 to 14.3.0, with firebase_ffi's patches at

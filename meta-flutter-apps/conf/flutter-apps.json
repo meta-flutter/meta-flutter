@@ -626,7 +626,7 @@
     {
         "uri": "https://github.com/toyota-connected/ivi-homescreen.git",
         "branch": "v3.0",
-        "rev": "0495cc866530af1f2ecd6dfa92ba1bd166778985",
+        "rev": "e9c304111ff232bd97813cd32c6db5526611d300",
         "license_file": "LICENSE",
         "license_type": "Apache-2.0",
         "author": "Toyota Connected North America",
