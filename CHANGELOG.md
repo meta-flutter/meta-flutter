@@ -1,5 +1,15 @@
 # Changelog
 
+December 30, 2026
+1. ivi-homescreen and flutter-auto: roll to 3.3.0 (e9c30411), with
+   ivi-homescreen-plugins v3.1.0 (84044fcd).  ivi-homescreen-shared
+   and the integration test apps follow; #1375 had left them at 3.2.1.
+   Their pub caches are unchanged
+2. camera-pipewire: depends on EGL and GLESv2, which the plugin now
+   requires
+3. tcna-packages: roll v3.0 to v3.1.0 (4fec8424).  The camera example
+   builds from its own lockfile again
+
 December 29, 2026
 1. firebase-cpp-sdk: 14.2.0 to 14.3.0, with firebase_ffi's patches at
    e2e506db (0.2.4 plus a BoringSSL patch removal)

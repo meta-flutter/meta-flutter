@@ -14,7 +14,7 @@ SECTION = "graphics"
 LICENSE = "BSD-3-Clause"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=d73cf6ba84211d8b7fd0d2865b678fe8"
 
-SRCREV = "9fbf4120c3a964264d0f118e72bc625f5af5d3a3"
+SRCREV = "4fec8424b2d9d0dc9f2a61af770f8f035c341070"
 SRC_URI = "git://github.com/toyota-connected/tcna-packages.git;lfs=0;branch=v3.0;protocol=https"
 
 S = "${WORKDIR}/git"
