@@ -12,9 +12,9 @@
 # in the app's bundle: its version is the one the app's pubspec pins, so apps
 # on one image can each carry their own.
 #
-# scarthgap's own Rust (1.75.0) cannot build smithay, so this recipe is only
-# seen with meta-lts-mixins scarthgap/rust. bindgen also needs libclang, which
-# scarthgap gets from meta-clang.
+# kirkstone's own Rust (1.59) cannot build smithay, so this recipe is only
+# seen with meta-lts-mixins kirkstone/rust. bindgen also needs libclang, which
+# kirkstone gets from meta-clang.
 #
 
 SUMMARY = "ihs_wl_server example app"

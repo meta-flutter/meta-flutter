@@ -1,351 +1,40 @@
 # Changelog
 
 December 31, 2026
-1. port master #1260 through #1387
-   - not ported: #1304, the new layer format; #1344 and #1348,
-     booleans bitbake 2.8 does not read; #1349, master's oe-core pin;
-     #1270, #1285, #1306 and #1331, master's own rolls; #1271 and
-     #1272, already here as #1275
+1. port scarthgap's #1389, which brought master #1260 through #1387
+   - not ported, as on scarthgap: #1304, the new layer format; #1344
+     and #1348, booleans this bitbake does not read; #1349, master's
+     oe-core pin; master's own rolls
    - this branch keeps the old layer format, "1" for flags, & in
      LICENSE, dynamic-layers/, WORKDIR for UNPACKDIR, S on git
-     recipes, and meta-clang with the clang-layer bbappends
-   - libwebrtc 125 goes; 144 builds here, its DEPS through SRC_URI
-   - flutter-engine: no riscv64 clang-native, meta-clang's 18.1.8 is
-     too old for the engine's flags
-   - flutter-clang-toolchain.inc checks target recipes only;
-     meta-clang pins native to gcc, and dart-sdk-native builds with
-     the vendored clang
+     recipes, and meta-clang kirkstone-clang18 with the clang-layer
+     bbappends
+   - flutter-app-native: inherit, not inherit_defer, for rust-common;
+     bitbake 2.0 has no inherit_defer
+   - meta-lts-mixins kirkstone/rust (Rust 1.92) for cargo hooks, and
+     ihs-wl-server-example as a dynamic layer on it
+   - Flutter 3.50.4, libwebrtc 144, firebase-cpp-sdk 14.3.0, Toyota
+     3.3.0
+   - kept from this branch: firebase-cpp-sdk's python3-six-native,
+     sentry's inproc backend on riscv64, buildpaths skips on the
+     ivi-homescreen -dbg packages, and the packagekit_dart step
+   - dropped: wonders 2.2.2 (2.2.7 replaces it) and the rive-text
+     0.4.11 bbappend (rive-text_% covers it)
    - ci: master's pdfium, libwebrtc, dart app, rive, flutter_scene,
-     firebase_ffi, ffi-plugin-test and jit_release steps
+     firebase_ffi, ffi-plugin-test, jit_release and ihs-wl-server
+     steps
 
-December 30, 2026
-1. ivi-homescreen and flutter-auto: roll to 3.3.0 (e9c30411), with
-   ivi-homescreen-plugins v3.1.0 (84044fcd).  ivi-homescreen-shared
-   and the integration test apps follow; #1375 had left them at 3.2.1.
-   Their pub caches are unchanged
-2. camera-pipewire: depends on EGL and GLESv2, which the plugin now
-   requires
-3. tcna-packages: roll v3.0 to v3.1.0 (4fec8424).  The camera example
-   builds from its own lockfile again
-
-December 29, 2026
-1. firebase-cpp-sdk: 14.2.0 to 14.3.0, with firebase_ffi's patches at
-   e2e506db (0.2.4 plus a BoringSSL patch removal)
-   - eight patches 14.3.0 has upstream go; 0021-0025 come in: a
-     Database cache per app with a settable size, pending writes
-     restored at start, no crash when the cache will not open, and the
-     namespace from ?ns=
-   - BoringSSL b8b3e6e, gRPC 1.69's, builds from pregenerated sources;
-     go-native goes
-2. firebase_ffi apps: follow e2e506db
-3. flutterfire and FirebaseUI database examples: firebase_database_ffi
-   0.2.2, whose useDatabaseEmulator reaches the emulator.  The
-   FlutterFire example keeps persistence on, on Linux too
-4. flutter_apps image test: also fails an app that prints a Dart error,
-   "flutter: UnimplementedError: ..." and the like, or "Another exception
-   was thrown"
-
-December 24, 2026
-1. ivi-homescreen and flutter-auto: roll to 3.2.2 (0495cc86), with
-   ivi-homescreen-plugins v3.0.8.  The integration test apps follow;
-   their pub caches are unchanged
-2. tcna-packages: roll v3.0 to 9fbf4120
-3. meta-flutter/tests: vendored.  test_egl now allows Dart 3 and
-   joins packagegroup-meta-flutter-tests; localization and plugins
-   still need Dart 2 and are skipped
-4. flutterfire: follow main, 1964f136.  The entry tracked master,
-   which stopped at d41e30a8 in July 2024
-   - the examples share main's pub workspace and its lockfile; the
-     pubspec_overrides files go
-   - new: cloud_firestore pipeline, firebase_ai and
-     firebase_data_connect examples
-   - removed, gone upstream: firebase_dynamic_links,
-     firebase_ml_model_downloader and firebase_vertexai examples
-   - the firebase_auth example patch goes; main dropped
-     flutter_signin_button itself
-   - firebase_data_connect example: sqlite3's build hook takes the
-     system library instead of downloading a prebuilt
-
-December 23, 2026
-1. apps that need a webview are dropped; there is no production-ready
-   webview yet
-   - the roll skips a vendored app whose dependency graph reaches a
-     package named like webview or web_view, and prints the path.
-     "allow_webview": true in flutter-apps.json opts a repo out;
-     wonderous does
-   - googleads-mobile-flutter goes from flutter-apps.json with its 28
-     recipes and packagegroup: google_mobile_ads depends on
-     webview_flutter
-   - flutter/games ads sample, and FirebaseUI's auth, localizations and
-     oauth examples and tests app, which reach desktop_webview_window
-     through firebase_ui_oauth
-   - flutter/packages' webview_flutter and webview_flutter_android
-     examples, now in its ignore list until it is vendored
-2. flutter/packages: vendored, 45 apps at fb89bf6d
-   - 7 recipes removed whose apps are no longer in the repo:
-     cross_file, flutter_adaptive_scaffold, flutter_image,
-     flutter_markdown, palette_generator and the two old
-     google_maps_flutter_ios examples
-   - cross_file_web example, google_adsense example and
-     shared_preferences_tool removed and ignored: web only, they
-     import dart:js_interop
-3. flutter/codelabs: roll to 070a4f24, 7 apps
-4. packagekit_dart catalog and ffi-plugin-test: pub cache vendored.
-   packagekit_dart gets a flutter-apps.json entry with
-   "generate_recipes": false, as bluez_native has, so the roll keeps
-   its lockfile; its recipe stays hand-written
-5. a vendored app's cargo build hooks get their crates through SRC_URI:
-   the roll writes <recipe>-crates.inc from each hook's Cargo.lock, and
-   flutter-app-native replaces crates-io and each git source with the
-   unpacked crates, as cargo vendor does.  The archive route, which ran
-   cargo vendor with the network, stays for apps not yet vendored
-6. ihs-wl-server-example: pub cache and crates vendored
-
-December 22, 2026
-1. third-party apps, batch 3: vendored, tcna-packages on v3.0
-   - tflite's live_object_detection_ssd_mobilenet, generative-ai-dart's
-     flutter_app, video_player_linux's example and three tcna-packages
-     examples take the pub cache through SRC_URI
-   - tflite no longer runs melos bootstrap at build time; the roll
-     writes its path override as a pubspec_overrides.yaml
-   - tcna-packages follows its new v3.0 branch, which tracks
-     ivi-homescreen-plugins v3.0: b007a664 on v2.0 to 109b3700
-   - three tcna recipes are gone, their examples no longer in the repo:
-     flatpak's, filament_scene's, and video_player_linux's single
-     example, now split into basic and player
-2. gn-fetcher, the cipd fetcher and depot-tools-native removed
-   - flutter-engine, dart-sdk, libwebrtc and pdfium take their DEPS
-     through SRC_URI with deps-vendor, so nothing on master syncs with
-     gclient or runs the cipd client any more
-   - lib/gn.py and lib/cipd.py go with them, and so do their addpylib
-     lines in layer.conf
-   - gn-utils.inc stays; it writes the engine's gn args, not a fetch
-3. flutter-apps.json: batch 3's repos marked pubvendor
-   - video_player_linux, generative-ai-dart, tcna-packages and
-     flutter-tflite lacked the flag, so the next roll would have
-     written their recipes without the vendored pub cache
-4. flutter/games: vendored
-   - the ads, crossword and multiplayer samples and the basic, card
-     and endless_runner templates take the pub cache through SRC_URI.
-     None ships a lockfile; the roll resolves one against the pinned
-     SDK
-5. FirebaseUI-Flutter: vendored
-   - the auth, database, firestore, localizations, oauth and storage
-     examples and the tests app take the pub cache through SRC_URI.
-     The repo is a pub workspace, so all seven resolve at its root and
-     share one lockfile
-6. roll: src_files entries for one app no longer break the rest
-   - the repo's other apps got an unterminated SRC_URI string
-7. flutterfire: vendored
-   - the 17 plugin examples take the pub cache through SRC_URI, one
-     fragment and lockfile per app
-   - no melos bootstrap at build time; the roll writes the path
-     overrides melos would, as a pubspec_overrides.yaml next to each
-     recipe
-   - the auth example drops flutter_signin_button, which builds with
-     no font_awesome_flutter that Flutter 3.50 accepts.  The provider
-     buttons draw font_awesome_flutter 11 logos directly
-
-December 21, 2026
-1. third-party apps, batch 1: vendored, dart_pdf and geolocator rolled
-   - plus_plugins (7 examples), dart_pdf (2), audioplayers and
-     geolocator_linux take the pub cache through SRC_URI, one fragment
-     and lockfile per app
-   - plus_plugins no longer runs melos bootstrap at build time.  The
-     roll writes the path overrides melos would, as a
-     pubspec_overrides.yaml next to each recipe
-   - dart_pdf 277b367d to 78055344, geolocator 137b9d0a to 5eab910b.
-     plus_plugins and audioplayers were already at tip
-2. third-party apps, batch 2: vendored, four apps removed
-   - wonderous, flutter_secure_storage, desktop_window and rive take
-     the pub cache through SRC_URI.  wonderous 30ccc36a to 90f5dc37,
-     rive 05f78c2a to 6b23853e
-   - wonderous no longer needs the network in do_compile; its one git
-     dependency is in the fragment now
-   - qr, layer_playground and pixel_snap are gone.  Each declares a
-     Dart 2 environment, so none resolves against Dart 3, and the roll
-     already skipped them; the recipes and empty packagegroups were
-     left over
-   - ped is gone: its code and flutter_signin_button no longer compile
-     against current Flutter, and upstream has not moved since January
-     2024
-   - wonderous 2.2.4 is gone, a stale copy of 2.2.7
-3. ivi-homescreen: plugins v3.0.6 to v3.0.7
-   - audioplayers_linux answers setAudioContext; audioplayers 6.8 sends
-     it before each sound, and flame_audio games had none
-   - the shared GLib loop exits without GLib criticals or a hang
-   - video_player_linux: a fakesink run keeps real time
-4. firebase_ffi apps: a class, and Firestore builds in Yocto
-   - firebase-ffi-app.bbclass carries what any firebase_ffi app needs:
-     the hook's user_defines, the Firestore switch, the link check and
-     google-services.json.  The firebase_ffi recipes inherit it
-   - firebase-cpp-sdk with FIREBASE_WITH_FIRESTORE = "1": do_configure
-     gets the network for Firestore's own fetches, finds the Python of
-     the virtualenvs it makes, and quadruple_builder.cc gets <cstdlib>
-   - the roll applies a recipe's patches to its clone before resolving,
-     so a patched pubspec.yaml is what gets vendored, and prints the
-     traceback when a repo fails
-5. super_dash and I/O Pinball on firebase_ffi
-   - super_dash moves to flutter-team-archive/super_dash, the archived
-     upstream, and is vendored.  Its patches move it to firebase_ffi
-     for Auth and Firestore, FlutterFire 4/6/6, intl 0.20 and
-     font_awesome_flutter 11, and pin leap and flame_tiled.  It no
-     longer needs the network in do_compile, and FLUTTER_APP_FLAVOR,
-     which Flutter now reserves, is no longer defined
-   - pinball (flutter-team-archive/pinball) is new.  Patched the same
-     way, and moved to flame 1.38 with flame_forge2d 0.19, the last on
-     the pure Dart forge2d.  Its pooled sound effects load as assets,
-     which they never did off the web.  The hosted game's Firebase
-     project is not public, so without a google-services.json it runs
-     with the leaderboard offline
-6. ihs-vss-location: new, opt-in for ivi-homescreen and flutter-auto
-   - toyota-connected/ihs_vss_location: speed and yaw rate from a KUKSA
-     databroker as a source for the ivi-homescreen location service.
-     Built with cargo, its crates through SRC_URI
-   - PACKAGECONFIG vss-location installs it and AGL's kuksa-databroker
-     with the shell, and stops the parse without meta-agl-kuksa-val
-   - PACKAGECONFIG sim: ihs-vss-location-sim, a simulated car for the
-     example, as gpsd and into the databroker
-   - ihs-vss-location-example: GNSS alone against GNSS with speed and
-     yaw rate through a GNSS outage; pub dependencies through SRC_URI
-
-December 20, 2026
-1. ivi-homescreen, flutter-auto: roll v3.0 to v3.2.1, plugins to v3.0
-   - 346 commits from bf37d028 to 4bf4842c, releases 3.2.0 and 3.2.1.
-     The ihs_shared ABI goes from 1.23 to 1.31, additions only
-   - plugins move from the v2.0 branch to v3.0 at d2ee7d13, 128
-     commits.  v3.0 contains all of v2.0
-   - plugins v3.0 removed the flatpak plugin and sdbus-c++ with it, so
-     PACKAGECONFIG[flatpak] and the sd-bus provider dependency (systemd
-     or basu) go.  The plugins repo has no submodules left, so it is
-     fetched with git rather than gitsm
-   - secure_storage links plugin_common now, so it joins the set that
-     keeps plugin-common from being disabled
-   - LICENSE is the full Apache-2.0 text upstream now, so
-     LIC_FILES_CHKSUM moves
-   - all three definitions of HOMESCREEN_COMMIT move together
-   - new upstream options, the DRM lease manager backend and security
-     hardening, default off and have no PACKAGECONFIG yet
-2. ivi-homescreen test apps: vendored, and three added
-   - the pub cache comes through SRC_URI.  The roll writes the
-     fragments to toyota/pubvendor/ from a new ivi-homescreen entry in
-     flutter-apps.json, which keeps the recipes hand-written and pins
-     the same rev as HOMESCREEN_COMMIT
-   - recipes set PUBSPEC_APPNAME before the require, since the
-     fragment name is derived from it at parse time
-   - new: platform_info_test, pv_bench and examples/cockpit_demo
-   - pv_bench loads its platform view producer over FFI.  Upstream
-     builds it out of tree against an embedder build; the recipe
-     compiles its one source file against ivi-homescreen-shared, GBM
-     and libdrm and puts it in the bundle's lib/, where the app looks
-     when started from the bundle directory.  It needs a DRM/KMS
-     backend and a render node to do anything
-3. firebase-cpp-sdk: 13.12.0 to 14.2.0, patches from firebase_ffi
-   - the patch set is firebase_ffi's, fetched at the revision the apps
-     pin (f6ef2bc8): patches/firebase-cpp-sdk/common/ and linux/ in
-     filename order, then patches/<dep>/ on the staged dependencies.
-     The recipe carries no patches of its own; its riscv, leveldb,
-     BoringSSL and zlib ones moved to firebase_ffi (#166) and riscv,
-     leveldb and the zlib pin went upstream as firebase-cpp-sdk #2022,
-     #2023 and #2024
-   - 14.2.0 replaced libuv and uWebSockets with libcurl WebSockets, so
-     both sources go and curl moves from 7.73.0 to 8.23.0.  curl's
-     COPYING changed only its copyright year
-   - FIREBASE_WITH_FIRESTORE = "1" turns Firestore on here and in the
-     firebase_ffi apps.  Not offline: firebase-ios-sdk and its gRPC,
-     protobuf and abseil are still fetched during do_configure
-4. firebase_ffi apps: roll to f6ef2bc8, vendored, eight examples added
-   - the demo and the package examples live in
-     third-party/firebase-ffi/ and share firebase-ffi.inc: the hook's
-     user_defines, the check that libfirebase_ffi.so has Firebase in
-     it, google-services.json and the vendored pub cache
-   - a firebase_ffi entry in flutter-apps.json writes the fragments;
-     each app keeps its own lockfile
-   - FIREBASE_FFI_PRODUCTS comes from each app's pubspec.  firestore is
-     dropped unless FIREBASE_WITH_FIRESTORE, and cloud_firestore's
-     example is skipped without it
-   - packages/firebase_ffi/example is plain Dart, not an app, so it has
-     no recipe
-   - CI builds the demo and the seven examples with the network off
-
-December 3, 2026
-1. gn, cipd, common: the subprocess_setup preexec_fn is gone
-   - bitbake f15f5ca8a3b9 removed subprocess_setup.  The whole body was
-     one signal.signal(SIGPIPE, SIG_DFL) call, redundant since Popen's
-     restore_signals default arrived in Python 3.2
-   - lib/gn.py and lib/cipd.py imported it at module level, so master did
-     not parse at all against current bitbake and neither fetcher class
-     would load
-   - master-build only runs on pull requests, so nothing exercised it
-     between #1285 merging on November 25 and the bitbake commit landing
-     the next day
-   - every release branch bitbake still defines subprocess_setup, 2.18
-     through 1.46, so the change parses on all five branches
-
-November 15, 2026
-1. ivi-homescreen: roll the v3.0 pin to bf37d028
-   - 19 commits on from v3.0.0, all drm-kms rotation: --drm-rotation on the
-     GPU for the egl and vulkan backends, a refusal when the display or
-     backend cannot do the angle, a GL composite and rotation for additional
-     outputs, and two wayland-vulkan swapchain lifetime fixes
-   - all three definitions of HOMESCREEN_COMMIT move together, so the ten
-     integration tests and ihs_shared stay on the embedder being shipped
-   - no pubspec or lockfile churn in the gap, and test/integration is
-     identical at both ends, so no test recipe is added or dropped
-2. ihs-wl-server-example: roll to v0.2.0
-   - two releases, not one: the pin was 606abc53, taken for the
-     platform-view ABI 1.17 break, and the October 26 roll to v0.1.0 missed
-     this recipe because this branch keeps it in
-     dynamic-layers/scarthgap-rust-mixin. 36 commits rather than 17
-   - v0.1.0 is wp_security_context_v1, sandbox identity for views,
-     SANDBOX_APP_ID in the example, and per-axis view scaling with
-     sizeOnScreen. v0.2.0 is window reporting and foreign windows
-   - PV follows the dart pubspec, 0.1.0+git to 0.2.0+git
-   - build.rs still asks for platform-view ABI 1.16 or newer and the v3.0
-     roll above leaves it at 1.23, so the two rolls do not interact.
-     rust-version is still 1.94.1, which the scarthgap/rust mixin covers
-   - upstream pinned flutter/material.dart to 3.47 in the example, which is
-     where this branch sits. The declared environment did not move
-3. jwinarske-bluez-native-flutter-ble-scanner: roll to 0.3.4
-   - 20 commits from the old pin, 0.3.1 plus the SCD41 example, across three
-     releases. 0.3.2 and 0.3.3 add the NOTICE file and the LICENSE copyright
-     line, profile-specific device connection, the connectProfile UUID
-     normalized, and a result on every native exit path. PV is in the
-     filename, so the recipe is renamed
-   - 0.3.4 builds sdbus-c++ shared and links it dynamically. Until then it
-     was static, so LGPL-2.1 object code sat inside libbluez_nc.so, which is
-     Apache-2.0, and LGPL section 6 came with it. 432 sdbus symbols were
-     defined in that library before and none are now
-   - libsdbus-c++.so.2 now installs beside it, which satisfies section 6 by
-     the shared-library route. The package still ships the library, so
-     LICENSE is Apache-2.0 & LGPL-2.1-only and the submodule's COPYING is
-     checksummed. "&" rather than master's "AND": this branch's oe-core
-     validates separators against '&|() ', so AND fails license-format
-   - the exception beside that COPYING covers header material and preserves
-     section 6, so it does not change the license. Checksummed rather than
-     named, since no SPDX identifier exists for it
-   - PRIVATE_LIBS names both bundled libraries, carried over from the master
-     fix rather than waiting for CI to find it again. The class installs
-     native assets twice, inside the Flutter bundle and again on the linker
-     search path, so one soname registers as two shlib providers and
-     do_package fails with "Multiple shlib providers for libsdbus-c++.so.2"
-   - only the intra-package dependency is dropped. libsdbus-c++.so.2's own
-     NEEDED libsystemd.so.0 still resolves, so the runtime dependency on the
-     sd-bus provider is unchanged
-   - still built from the submodule, not meta-oe's sdbus-c++: hook libraries
-     are built -stdlib=libc++ and that recipe builds against libstdc++, so
-     the std::string entry points do not match. meta-oe here is on 2.0.0,
-     the same v2 API, so the version is not the obstacle on this branch
-   - S stays explicit: the git fetcher unpacks to ${WORKDIR}/git on this
-     release, and the LIC_FILES_CHKSUM paths into the submodule follow it
-4. roll to Flutter 3.50.0 (#1277)
+November 17, 2026
+1. roll to Flutter 3.50.0 (#1282)
    - FLUTTER_SDK_TAG 3.47.8 -> 3.50.0, dart-sdk 3.13.7 -> 3.14.0 with the
-     recipe renamed and SRCREV fa8c1270, engine 371f7720, and 118 app
+     recipe renamed and SRCREV fa8c1270, engine 371f7720, and 117 app
      SRCREVs. releases_linux.json, dart-revision.json, engine-revision.json
      and host-sdk.json all move with it
-   - staged by .github/workflows/roll.yml, dispatched with branch=scarthgap.
-     The roll runs with this branch's own tools/, so LICENSE_OPERATOR is &
-     and OVERRIDE_STYLE is new throughout the generated recipes
+   - staged by .github/workflows/roll.yml, dispatched with branch=kirkstone
+     and version=3.50.0 rather than current stable, so this branch lands on
+     the same version as wrynose, master and scarthgap. The roll runs with
+     this branch's own tools/, so LICENSE_OPERATOR is & and OVERRIDE_STYLE
+     is new throughout the generated recipes
    - both pub cache fragments regenerated, 171 hosted and 1 git each
    - flutter-sdk-dev-a11y-assessments is dropped. 3.50.0 removed
      dev/a11y_assessments from the SDK tree, so there is no app to generate
@@ -354,24 +43,24 @@ November 15, 2026
      flutter_module_content_resizing while keeping the directory. Recipe
      names come from the pubspec, so a new recipe is generated and the
      packagegroup takes it. The two old recipes are left behind,
-     unreferenced and on their old SRCREV; master and wrynose carry the same
-     three files, so this is the generator's behavior and not new here
+     unreferenced and on their old SRCREV, the same way they were on the
+     three branches ahead of this one. Filed as #1280
    - nine apps skipped with a reason rather than generated to fail later.
      Seven declare a Dart 2.x environment against the pinned 3.14.0, and
      two do not solve: super_dash, where leap wants tiled ^0.10.1 and
      flame_tiled wants ^0.12.0, and tcna-packages/packages/flatpak, on a
      test and matcher conflict
-   - the qemuarm app-step guards come off with this roll, item 14 below, so
+   - the qemuarm app-step guards come off with this roll, item 11 below, so
      the one 32-bit machine builds the apps too
-5. flutter-sdk: linux-arm target platform
-   - an add here, not a rebase. #1262 landed this on master and wrynose and
-     was never ported, so flutter build bundle on this branch had no 32-bit
-     target platform at all
+2. flutter-sdk: linux-arm target platform
+   - an add here, not a rebase. #1262 closed on master and wrynose and was
+     never ported, so flutter build bundle on this branch had no 32-bit
+     target platform at all. scarthgap picked it up in its own roll, #1277
    - the file is wrynose's verbatim, which already carries both its 3.50.0
      rebase and the 'linux-arm' entry in the --target-platform allowed list
      in commands/build_bundle.dart, a separate literal that rejects anything
      not in it. So there is no separate allowed-list commit here
-   - flutter-app gains arm in FLUTTER_APP_SUPPORTED_ARCHS. 3ad3a09 made the
+   - flutter-app gains arm in FLUTTER_APP_SUPPORTED_ARCHS. 2d638f2f made the
      app recipes raise SkipRecipe on a 32-bit MACHINE, and that guard is
      separate from what the tool accepts, so without it every app step fails
      with "Nothing PROVIDES" no matter how well the patch works. x86 and
@@ -387,83 +76,129 @@ November 15, 2026
      config calls there run before do_patch
    - S stays ${WORKDIR}/flutter. UNPACKDIR arrives in styhead and nothing
      defines it on this branch
-6. dart-sdk: drop the buildpaths patch, 3.14.0 carries it
+3. dart-sdk: drop the buildpaths patch, 3.14.0 carries it
    - the backport of dart-review 543800 landed upstream, so applying it to
      already-patched source fails all six hunks
-   - no stale comment to drop with it. The INSANE_SKIP commentary master and
-     wrynose carried was never on this branch
-7. flutter-engine: three stale patches on the 3.50.0 roll
+   - nothing else goes with it. The patch file and its SRC_URI line are the
+     whole change
+4. flutter-engine: three stale patches on the 3.50.0 roll
    - 0011-build-Make-SDK-artifacts is byte-identical to the dart-sdk patch
-     and dead for the same reason
+     and dead for the same reason. It was in the musl block, so only a musl
+     build applied it
    - 0002-flutter-third_party-swiftshader-llvm-16.0 is obsolete. The pin
      moved to flutter.googlesource.com/third_party/swiftshader @1be9f836
      and that fork already selects llvm-16.0 for non-fuchsia
    - 0006-fml-fixes-text_input was rebased, not dropped. Hunk 3 anchored on
      a line upstream has since fixed, text_.at(start) to text_.at(end) in
      the delete-range loop, so forcing it would have reinstated the bug
-8. dart-sdk, flutter-engine: no dart dynamic modules on 32-bit
+5. dart-sdk, flutter-engine: no dart dynamic modules on 32-bit
    - 3.14.0 refactored the dynamic modules FFI trampoline to carry register
      values in uword. A double does not fit in one on a 32-bit target, so
      runtime_entry.cc fails to compile
    - off for arm and any other 32-bit target, left on elsewhere
-9. flutter-engine: append to SRC_URI, do not replace it
-   - SRC_URI:libc-musl += appends to the override variable, and when
-     the override is active bitbake replaces SRC_URI with it. A musl
-     build would get the musl patch and no git url
-   - master fixed a riscv64 block of the same shape. That block is not
-     here: its unwindlib patch is master-only, since 98ebdf7a builds the
-     engine with its own clang on riscv64
-   - CI parses and dry-runs musl but never builds it, so nothing caught
-     this
-10. flutter-sdk: assert the built tool accepts the target platforms
-    - FLUTTER_TOOL_TARGET_PLATFORMS lists what the app recipes pass to
-      flutter build bundle, and do_unpack now asks the built tool and fails
-      if any of them is missing
-    - the trailing [\w-] guard matters: linux-arm64 in the tool's own list
-      must not answer for linux-arm, which is the bug the check exists for
-    - this is why item 5 is not optional on this branch. The list names
-      linux-arm, so without the patch the assert fails on every machine
-11. firebase-ffi-demo: SRCREV for the 3.50.0 lockfiles
-    - the demo's lockfiles were regenerated for 3.50.0 upstream, so the pin
-      moves with the roll rather than resolving against 3.47.8
-12. firebase-cpp-sdk: backport zlib's _TIME_BITS fix
-    - the bundled zlib's gzguts.h undefines _FILE_OFFSET_BITS whenever
-      _LARGEFILE64_SOURCE is set, and glibc rejects that pair once
-      _TIME_BITS is 64, so the four gz* sources fail on any 32-bit target
-    - madler/zlib a566e156, backported rather than the pin moved, since the
-      point of supplying these sources is to build the set upstream tests
-    - zlib joins the patch_externals dep list for that patch alone
-    - the glob stays ${WORKDIR}/$dep-*.patch where master and wrynose use
-      ${UNPACKDIR}. UNPACKDIR is undefined here, so it would expand empty,
-      the glob would not match, and the loop's own skip would drop the patch
-      silently
-13. flatpak-minimal-flatpak-dart-flutter-remote-manager: roll to dbfb4429
-    - item 14 builds this recipe for a 32-bit target for the first time and
-      the old pin does not compile there. glaze_meta.h read a wire length as
-      uint64_t and brace-initialized a string_view from it, which narrows on
-      a 32-bit host and is ill-formed in a braced init list
+6. flutter-engine: append to SRC_URI, do not replace it
+   - SRC_URI:libc-musl += appends to the override variable, and when the
+     override is active bitbake replaces SRC_URI with it. A musl build would
+     get the musl patch and no git url
+   - wrynose fixed a riscv64 block of the same shape. That block is not
+     here: its unwindlib patch is not on this branch and is not wanted,
+     since the engine builds with its own clang on riscv64 here and the ABI
+     gate rejects the dynamic libgcc_s that patch produces
+   - CI parses and dry-runs musl on this branch but never builds it, so
+     nothing caught this
+7. flutter-sdk: assert the built tool accepts the target platforms
+   - FLUTTER_TOOL_TARGET_PLATFORMS lists what the app recipes pass to
+     flutter build bundle, and do_patch now asks the built tool and fails
+     if any of them is missing
+   - the trailing [\w-] guard matters: linux-arm64 in the tool's own list
+     must not answer for linux-arm, which is the bug the check exists for
+   - this is why item 2 is not optional on this branch. The list names
+     linux-arm, so without the patch the assert fails on every machine
+8. firebase-ffi-demo: SRCREV for the 3.50.0 lockfiles
+   - the demo's lockfiles were regenerated for 3.50.0 upstream, so the pin
+     moves with the roll rather than resolving against 3.47.8
+9. firebase-cpp-sdk: backport zlib's _TIME_BITS fix
+   - the bundled zlib's gzguts.h undefines _FILE_OFFSET_BITS whenever
+     _LARGEFILE64_SOURCE is set, and glibc rejects that pair once _TIME_BITS
+     is 64, so the four gz* sources fail on any 32-bit target
+   - madler/zlib a566e156, backported rather than the pin moved, since the
+     point of supplying these sources is to build the set upstream tests
+   - zlib joins the patch_externals dep list for that patch alone
+   - the glob stays ${WORKDIR}/$dep-*.patch where master and wrynose use
+     ${UNPACKDIR}. UNPACKDIR is undefined here, so it would expand empty,
+     the glob would not match, and the loop's own skip would drop the patch
+     silently
+10. flatpak-minimal-flatpak-dart-flutter-remote-manager: roll to dbfb4429
+    - the old pin does not compile for a 32-bit target. glaze_meta.h read a
+      wire length as uint64_t and brace-initialized a string_view from it,
+      which narrows on a 32-bit host and is ill-formed in a braced init list
+    - no CI coverage here. flatpak entered meta-openembedded in scarthgap
+      and appstream entered oe-core in scarthgap, so neither flatpak-minimal
+      recipe has anything on this release to resolve against and
+      kirkstone-build omits both steps. What item 2 changes is reachability:
+      the app recipes parse on a 32-bit MACHINE now, so a layer stack that
+      does carry flatpak gets as far as this compile error
     - dbfb4429's parent is exactly the revision pinned here, so this is a one
       commit advance. main has since taken unrelated host launch-env work,
       which is left alone. Only native/include/glaze_meta.h moves, so no
       Dart dependency changes and the vendored pub cache is untouched
-    - wrynose does not carry this. Its two recipes moved to
-      meta-flatpak-minimal, which patches the same narrowing against the old
-      revision. That layer declares LAYERSERIES_COMPAT wrynose blacksail and
-      has no scarthgap branch, so this branch keeps both recipes local and
-      takes the upstream fix instead. The move is not ported
-14. ci: build the app steps on qemuarm
-    - eight app steps were conditioned off for the one 32-bit machine
-      because flutter build bundle had no linux-arm target platform, so the
-      app recipes did not parse there. Item 5 is what changes that
-    - all eight go, where master and wrynose keep one. Those branches have a
-      Build a dart app step, guarded because a 32-bit arm dart target is
-      untested and not what that step is for; this branch has no such step.
-      Its extra step, the generated app recipe populate_lic check from #978,
-      is guarded for the parse reason alone and goes with the rest
-    - the test-runner comment claimed it builds on qemuarm unlike the app
-      recipes below it. That is no longer true of any of them
-    - #1268 covered scarthgap, kirkstone and dunfell. It now covers
-      kirkstone and dunfell
+    - the recipe stays local. meta-flatpak-minimal, where wrynose's copies
+      moved, declares LAYERSERIES_COMPAT wrynose blacksail and has no
+      kirkstone branch
+11. ci: build the app steps on qemuarm
+    - five app steps were conditioned off for the one 32-bit machine because
+      flutter build bundle had no linux-arm target platform, so the app
+      recipes did not parse there. Item 2 is what changes that
+    - Build a dart app keeps its guard, as it does on master and wrynose:
+      whether a 32-bit arm dart target works here is untested and not what
+      that step is for
+    - packagekit-catalog keeps both halves of its condition. COMPATIBLE_HOST
+      on the recipe is (x86_64|aarch64).*-linux, so the 32-bit machine is out
+      along with riscv64, and a target platform does not change that
+    - #1268 covered scarthgap, kirkstone and dunfell. It now covers dunfell
+
+November 15, 2026
+1. ivi-homescreen: roll the v3.0 pin to bf37d028
+   - 19 commits on from v3.0.0, all drm-kms rotation: --drm-rotation on the
+     GPU for the egl and vulkan backends, a refusal when the display or
+     backend cannot do the angle, a GL composite and rotation for additional
+     outputs, and two wayland-vulkan swapchain lifetime fixes
+   - all three definitions of HOMESCREEN_COMMIT move together, so the ten
+     integration tests and ihs_shared stay on the embedder being shipped
+   - no pubspec or lockfile churn in the gap, and test/integration is
+     identical at both ends, so no test recipe is added or dropped
+2. jwinarske-bluez-native-flutter-ble-scanner: roll to 0.3.4
+   - 20 commits from the old pin, 0.3.1 plus the SCD41 example, across three
+     releases. 0.3.2 and 0.3.3 add the NOTICE file and the LICENSE copyright
+     line, profile-specific device connection, the connectProfile UUID
+     normalized, and a result on every native exit path. PV is in the
+     filename, so the recipe is renamed
+   - 0.3.4 builds sdbus-c++ shared and links it dynamically. Until then it
+     was static, so LGPL-2.1 object code sat inside libbluez_nc.so, which is
+     Apache-2.0, and LGPL section 6 came with it. 432 sdbus symbols were
+     defined in that library before and none are now
+   - libsdbus-c++.so.2 now installs beside it, which satisfies section 6 by
+     the shared-library route. The package still ships the library, so
+     LICENSE is Apache-2.0 & LGPL-2.1-only and the submodule's COPYING is
+     checksummed. "&" rather than master's "AND": this release's oe-core
+     validates separators against '&|() ', so AND fails license-format
+   - the exception beside that COPYING covers header material and preserves
+     section 6, so it does not change the license. Checksummed rather than
+     named, since no SPDX identifier exists for it
+   - meta-oe on kirkstone carries sdbus-c++ 1.0.0, the v1 API, so the
+     submodule is required here rather than merely preferred. The standard
+     library rules meta-oe's recipe out in either case: hook libraries are
+     built -stdlib=libc++ and that recipe builds against libstdc++
+   - PRIVATE_LIBS names both bundled libraries. It was a fix on master,
+     where the class installs native assets twice and one soname registered
+     as two shlib providers; this branch's class copies from a path the
+     flutter tool stopped writing, so there is one copy and no failure. The
+     line is still true and keeps the recipe aligned across branches
+   - that stale copy is #870, fixed on master by 1ae2065f and not ported
+     here. The engine dlopens a native asset by bare name and nothing on
+     this branch puts the bundle directory on the linker search path, so
+     libbluez_nc.so is not reachable at runtime. This roll is about what the
+     package ships and is licensed under, and does not change that
 
 October 26, 2026
 1. roll ivi-homescreen v3.0 to v3.0.0
@@ -505,7 +240,25 @@ October 25, 2026
    - from AhmedAdelWafdy7, tested on an aarch64 build host (#1233)
 
 October 24, 2026
-1. SECURITY.md: how to report a vulnerability
+1. ci: run yocto-check-layer (#1221)
+   - port of #1217, third of the four branches. On a GitHub-hosted runner: it
+     parses and resolves and builds nothing, so it does not queue behind the
+     self-hosted matrix
+   - stack adds meta-clang, which master does not need: a BBFILES_DYNAMIC key
+     names clang-layer in both layers under test. meta-drm and meta-vulkan
+     stay out, nothing under test reaches them in a world build
+   - the suite runs with the distro configuration ci-build.inc builds this
+     layer with. nodistro's defaults have no opengl on this release, so
+     features_check would skip flutter-engine and take world with it (#1231)
+   - both layers are under test. meta-flutter-apps needed a README and a
+     LAYERDEPENDS of its own, which 203 recipes already required by
+     inheriting flutter-app
+   - not gating. Two failures are expected: the network rule (#1223, #1224),
+     and test_signatures, which names clang_%.bbappend and zenity_%.bbappend
+     for changing the basehash of recipes this layer does not own
+   - README.md gains a maintainer line: test_readme wants "maintainer",
+     "patch" and an email, and only "patch" was there
+2. SECURITY.md: how to report a vulnerability
    - port from wrynose (#1239). This release's oe-core has no test_security, so
      nothing here checks for the file. It ships anyway: a reporter on this
      branch needs the policy as much as one on wrynose
@@ -513,29 +266,6 @@ October 24, 2026
      the private route is the maintainer's address
    - SECURITY.md joins check-layer.yml's paths trigger, to keep the five
      copies of that workflow in step
-
-October 22, 2026
-1. ci: run yocto-check-layer (#1221)
-   - port of #1217 from wrynose, with this branch's pins and stack. On a
-     GitHub-hosted runner: it parses and resolves and builds nothing, so it
-     does not queue behind the self-hosted matrix
-   - stack adds meta-clang and meta-lts-mixins, which master does not need: a
-     BBFILES_DYNAMIC key names each one's collection. meta-drm and meta-vulkan
-     stay out, nothing under test reaches them in a world build
-   - both layers are under test. meta-flutter-apps needed a README, and its
-     LAYERDEPENDS gains core alongside flutter-layer
-   - the suite gets the distro configuration ci-build.inc builds this layer
-     with. nodistro's defaults have no opengl on this release, so
-     features_check skipped flutter-engine and world collapsed with nothing
-     PROVIDES it; adding features one at a time then hit systemd and
-     gnome-shell in turn
-   - not gating: the suite errors on any task with [network] = "1" outside
-     do_fetch and its allow-list is hardcoded. See #1223 and #1224
-   - test_signatures fails on this branch only: capnproto_%.bbappend changes
-     meta-oe's capnproto basehash, and 183 signatures with it. Fix is a
-     meta-oe backport, which the append already names
-   - README.md gains a maintainer line: test_readme wants "maintainer",
-     "patch" and an email, and only "patch" was there
 
 October 21, 2026
 1. host tools: one deploy path, owned by the layer (#1206)
@@ -551,12 +281,9 @@ October 21, 2026
    - FLUTTER_HOST_TOOLS_LAYOUT in do_deploy[vardeps] and do_install[vardeps]:
      DEPLOY_DIR and sstate-outputdirs are both signature-excluded, so without
      it do_deploy does not re-run and the new directory stays empty
-2. ci: build a dart app, not on this branch yet (#1206)
-   - dart-example-hello is the only thing that runs dart-sdk-tools'
-     do_install, and the resolve list does not reach it. Added on the other
-     four branches. Held here: dart-sdk-native does not compile on scarthgap,
-     where oe-core's gcc toolchain adds -fcanon-prefix-map to
-     DEBUG_PREFIX_MAP and dart's bundled clang rejects it
+2. ci: build a dart app (#1206)
+   - dart-example-hello is the only thing in CI that runs dart-sdk-tools'
+     do_install. The resolve list does not reach it. Off for qemuarm
 3. host tools: declare the SDK's libc for the nativesdk packages (#1207)
    - both consumers package binaries linked against the build host's libc and
      declared no RDEPENDS, so QA could not resolve libm.so.6(GLIBC_2.29).
@@ -565,7 +292,7 @@ October 21, 2026
    - not exercised by CI, which builds no nativesdk package
 
 October 18, 2026
-1. roll to Flutter 3.47.7 (#1201)
+1. roll to Flutter 3.47.7 (#1202)
    - FLUTTER_SDK_TAG 3.47.5 -> 3.47.7, the dart, engine and release revision
      files, 121 app SRCREVs, and dart-sdk 3.13.4 -> 3.13.5 with SRCREV at
      the dart 3.13.5 tag
@@ -573,10 +300,10 @@ October 18, 2026
      for this (#1179), so it ran with this branch's own tools/ and generated
      this branch's conventions rather than master's. No LICENSE operator moved
      in either direction, and dart-sdk-tools_git.bb survived, which is what
-     #1181 fixed the recipe glob for
+     #1182 fixed the recipe glob for
 
 October 16, 2026
-1. ci: resolve the dart apps (#1186)
+1. ci: resolve the dart apps (#1187)
    - dart-example-hello and dart-example-pub are the only targets that resolve
      dart-sdk-tools-native, which conf/include/dart-app.inc depends on. A roll
      deleted that recipe on master and the full matrix stayed green: bitbake -p
@@ -587,7 +314,7 @@ October 16, 2026
      not built, so this costs a dependency resolve and no build time
 
 October 15, 2026
-1. roll: pick the dart-sdk recipe by version, not by prefix (#1181)
+1. roll: pick the dart-sdk recipe by version, not by prefix (#1182)
    - update_dart_recipe globbed dart-sdk*.bb and took element 0 of an unsorted
      list. dart-sdk-tools_git.bb matches that glob, so the 3.47.7 roll copied
      the tools recipe to dart-sdk_3.13.5.bb and deleted it: no provider for the
@@ -602,22 +329,16 @@ October 15, 2026
      branch was not rolled
 
 October 14, 2026
-1. flutter-app-native: drop -unwindlib=libunwind (#1163)
-   - the flag named an unwinder that is not staged. oe-core's libunwind is
-     nongnu's, with no plain libunwind.so for -lunwind to resolve, and oe-core's
-     libcxx recipe builds LLVM's only for libc-musl. libc++abi exports no
-     _Unwind_Resume and libgcc_s exports two, so the flag excluded the only
-     unwinder present. Fixes #1119
-   - nothing failed before, because a shared library links with the symbol
-     unresolved and the embedder supplies it at runtime. Dropping the request
-     leaves -unwindlib=platform, which is libgcc_s, a supported pairing with
-     compiler-rt builtins and what every hook library here effectively used
-     already. firebase_ffi's CFLAGS:remove for the same flag becomes redundant
-     and goes with it
-   - the DEPENDS on libunwind goes with the flag; nothing here uses that
-     library's API. Keeps -rtlib=compiler-rt and -fuse-ld=lld
+1. firebase-ffi-demo: drop the dead unwindlib removes (#1164)
+   - CFLAGS:remove and CXXFLAGS:remove for -unwindlib=libunwind removed a flag
+     nothing on this branch sets. flutter-app-native here never asked for it,
+     unlike wrynose, master and scarthgap where the class did until #1119, so
+     the removes were inert and the comment above them described another
+     branch's class
+   - the recipe's own -fuse-ld=lld -rtlib=compiler-rt and the comment
+     explaining why there is no -unwindlib stay: that part is accurate here
 2. flutter-sdk: ship the config settings, and apply them with one command
-   (#1167)
+   (#1168)
    - do_unpack runs five flutter config calls with XDG_CONFIG_HOME at
      ${WORKDIR}. Config._configPath uses that verbatim, so the file landed at
      ${WORKDIR}/settings, beside ${S}, and do_install copies ${S}/. and nothing
@@ -637,7 +358,7 @@ October 14, 2026
      flutter_tools looks for ~/.flutter_settings. Both now go through
      host_settings_path()
 3. docs: the layer's position on the shader cache and read-only images
-   (#1172)
+   (#1173)
    - the engine's persistent cache is a runtime write, and the three embedders
      here disagree about where it goes. Nothing said so anywhere, so an
      integrator building a read-only image had to read three sources. Fixes
@@ -659,7 +380,7 @@ October 14, 2026
      a run and install it in a bbappend. No recipe changes
 
 October 13, 2026
-1. flutter-clang-toolchain: test the override, not CXX (#1158)
+1. flutter-clang-toolchain: test the override, not CXX (#1159)
    - the guard read CXX and compared its first word against clang. With ccache
      that word is "ccache", so every recipe requiring the include was skipped.
      Found by FredeHoey in #1155
@@ -669,13 +390,10 @@ October 13, 2026
      lands in OVERRIDES, and meta-clang appends toolchain-${TOOLCHAIN} from
      inside its own class, so on this release it is present exactly when that
      layer is
-   - verified both ways here, this being the branch that can show both: with
-     meta-clang, ivi-homescreen-shared and flutter-engine resolve with
-     TOOLCHAIN=clang; without it, both are skipped with the reason and the
-     parse still completes over 3321 recipes with no errors
+   - the file is now identical on all five branches
 
 October 12, 2026
-1. ivi-homescreen: take the libc++ include (#1153)
+1. ivi-homescreen: take the libc++ include (#1154)
    - a no-op for the output here: clang comes from meta-clang on this branch
      and meta-clang does consume LIBCPLUSPLUS, so these two already built
      against libc++. The include sets the same variable plus
@@ -714,21 +432,26 @@ October 5, 2026
 October 4, 2026
 1. one place for the clang toolchain: conf/include/flutter-clang-toolchain.inc
    and conf/include/flutter-clang-libcxx.inc
-   - four recipes and classes each set TOOLCHAIN = "clang"; they require an
+   - five recipes and classes each set TOOLCHAIN = "clang"; they require an
      include instead. Compiler and standard library are separate includes
      because they are separate decisions
+   - which one goes where differs here. flutter-app-native does not build
+     against libc++ and four apps inherit it, so the class takes the compiler
+     alone and the firebase app, which needs libc++ to link the SDK's archives,
+     requires the libcxx include itself
    - the include says so when clang is not there. This release's oe-core does
      not carry clang, so TOOLCHAIN only takes effect with meta-clang present;
-     without it the variable is set and ignored, CXX stays gcc, and
-     -stdlib=libc++ reaches a compiler with no such option. The guarded recipes
-     are now skipped with a reason instead of quietly building with gcc
-   - SkipRecipe rather than bb.fatal: a parse-time fatal in a recipe halts the
-     whole parse, so a configuration that never builds these would stop working
-     over a layer it does not need
+     without it the guarded recipes are now skipped with a reason instead of
+     quietly building with gcc, which here also covers the four
+     flutter-app-native apps. SkipRecipe rather than bb.fatal, so a
+     configuration that never builds these still parses
    - the dynamic-layers/clang-layer bbappends keep their own TOOLCHAIN and
-     LIBCPLUSPLUS. meta-clang is what consumes LIBCPLUSPLUS, so there it works,
-     and pointing them at the libcxx include would move dart-sdk, rive-text,
-     flutter-auto and ivi-homescreen v2 onto libc++ untested -- that is #1124
+     LIBCPLUSPLUS, which meta-clang is what consumes -- #1124
+2. firebase-ffi-demo: link with lld, and take compiler-rt for the builtins.
+   bfd ld stopped on the SDK's debug info with an invalid or unhandled FORM
+   value: 0x22, and riscv64 then failed on the half-precision conversions clang
+   emits there and this branch's libgcc does not define, __extendhfsf2 and
+   __truncsfhf2
 
 October 3, 2026
 1. add firebase-cpp-sdk and the firebase_ffi demo app recipes
@@ -742,16 +465,14 @@ October 3, 2026
      app_check. firestore is off
    - compiler-rt and libcxx are meta-clang's here, so the SDK's dependency on
      them lives in a dynamic-layers/clang-layer bbappend rather than the recipe
+   - python3-six-native is a build dependency on this branch: the SDK generates
+     its version header with scripts/version_header.py, and the absl-py this
+     release carries is 1.x, which imports six
    - headers install under ${prefix}/src/firebase-cpp-sdk and SYSROOT_DIRS
      carries them, since a build hook resolves the SDK with find_package out of
      the recipe sysroot
-   - S is explicit, as everywhere on this branch, since the default
-     ${WORKDIR}/${BP} is not where the fetcher unpacks: this one is
-     ${WORKDIR}/firebase-cpp-sdk, from the SRC_URI destsuffix
-   - the SDK's own sources get <ctime> and <cerrno> forced in, and boringssl's
-     err_data.c is generated with Go module mode off -- err_data_generate.go
-     imports only the standard library, and module mode reached for
-     proxy.golang.org, which CI cannot
+   - S is explicit, since the default ${WORKDIR}/${BP} is not where the fetcher
+     unpacks
    - a project's google-services.json is not ours to ship, so nothing is
      installed unless FIREBASE_GOOGLE_SERVICES_JSON names one. At runtime the
      app takes $GOOGLE_SERVICES_JSON
@@ -767,9 +488,6 @@ October 1, 2026
      unchanged, diffed across the roll
    - the four firebase plugins are gone from the plugins tree and their
      PACKAGECONFIGs with them; gamepads_linux is added, which needs libsdl3
-2. roll ihs-wl-server-example to 606abc5 for platform-view ABI 1.17. The v3
-   roll claims IhsPvRequirements' reserved byte for preferred_kind; fixed
-   upstream in toyota-connected/ihs_wl_server#46
 
 September 30, 2026
 1. generate the custom-devices config from the recipe that builds the embedder
@@ -788,30 +506,12 @@ September 29, 2026
 2. docs: record the environment the Flutter tooling reads
 
 September 27, 2026
-1. flutter-app-native builds cargo hooks (FLUTTER_NATIVE_CARGO = "1"): a cargo
-   wrapper beside the cmake one, carrying the OE target, linkers, pkg-config
-   and bindgen settings, offline against vendored crates
-2. add ihs-wl-server-example: the ihs_wayland_server example, whose build hook
-   builds libihs_wl_server.so with cargo into the bundle at the version its
-   pubspec pins. CI builds it and fails when that library is not in the package
-3. flutter-app-native: force libc++ as the standard library, install
-   native-assets libraries where dlopen looks, and copy them with cp -r rather
-   than cp -a, which preserved the build user's ownership and failed do_package
-   on a uid absent from the target (#870)
-4. flutter-app: let pub resolve from a workspace root -- an application that is
-   a pub workspace member could not be built at all -- and key the pub cache
-   skip on the source and the build tree, so do_archive_pub_cache stops doing
-   nothing when SRCREV moves (#653)
-5. common: restore pubspec.lock from the pub cache archive, and accept a
+1. common: restore pubspec.lock from the pub cache archive, and accept a
    workspace root in the guard. The archive is shared between machines and the
    lockfile is not, so only the first machine to build got one
 
 September 26, 2026
-1. add ihs-wl-server, the embedded Wayland server. Rolled to 7f76ba9 for the
-   32-bit ARM build and single-pixel buffers, then c3c2ecc for an ABI check
-   that does not need rustfmt -- a Yocto build has none
-2. flutter-sdk: fetch the pub cache declaratively and unpack it with no network
-3. roll ivi-homescreen v3.0 to 3d7a9671 for platform-view ABI 1.16
+1. flutter-sdk: fetch the pub cache declaratively and unpack it with no network
 
 September 25, 2026
 1. flutter-engine: drop the unittests PACKAGECONFIG. It cannot configure in a
@@ -832,26 +532,28 @@ September 23, 2026
    produces and threw away
 
 September 20, 2026
-1. flutter-engine: stop suppressing buildpaths on the -test package
+1. roll Flutter SDK to 3.47.5 (Dart 3.13.4)
+2. flutter-engine: stop suppressing buildpaths on the -test package
 
 September 19, 2026
-1. roll Flutter SDK to 3.47.5 (Dart 3.13.4)
-2. flutter-engine: split the host tools into their own recipe, and keep them out
-   of the target package. They were installed into it and reached apps through
-   the target sysroot, which is why uninative never relocated them -- its hook
-   skips target recipes, so sstate built on a newer glibc was unusable on an
-   older host. They link against the build host's glibc, so a matching
-   architecture says nothing about whether the image can run them
-3. flutter-engine: stage the engine SDK unzipped. In the zip nothing could see
-   inside it: not sstate, not the buildpaths or reproducibility checks, and not
-   uninative
-
-September 18, 2026
-1. flutter-engine: do not treat warnings as errors. The engine builds its host
+1. flutter-engine: keep the host tools out of the target package entirely. They
+   link against the build host's glibc, so a matching architecture says nothing
+   about whether the image can run them
+2. flutter-engine: do not treat warnings as errors. The engine builds its host
    side with the clang in its own tree, which probes the build host for a GCC
    installation to locate libstdc++ headers the build never uses
-2. maintainers: add the file, which this branch did not have, with the
-   linux.com address I sign off with
+
+September 18, 2026
+1. flutter-engine: split the host tools into their own recipe. gen_snapshot and
+   friends were installed into the target package and reached apps through the
+   target sysroot, which is why uninative never relocated them -- its hook skips
+   target recipes, so sstate built on a newer glibc was unusable on an older
+   host
+2. flutter-engine: stage the engine SDK unzipped. In the zip nothing could see
+   inside it: not sstate, not the buildpaths or reproducibility checks, and not
+   uninative
+3. maintainers: correct the spelling of my name, and use the linux.com address
+   I sign off with
 
 September 17, 2026
 1. pdfium: give gn a native toolchain. On x86 targets pdfium builds its own nasm
@@ -861,22 +563,20 @@ September 17, 2026
    Harry Bock (fixes #991)
 3. tools: check the layer for the defects that keep shipping -- an unwired patch,
    an ineffective destsuffix, a dangling packagegroup, British spelling -- and
-   fail when common.py disagrees with the branch. OVERRIDE_STYLE and
-   LICENSE_OPERATOR are each correct on one branch and a regression on another
+   fail when common.py disagrees with the branch
 4. roll: emit packagegroup entries in a stable order
 
 September 16, 2026
 1. ci: parse and resolve the layer for musl. flutter-engine, dart-sdk and pdfium
    all carry libc-musl overrides and nothing ever read them
+2. pdfium: pass the distro toolchain flags to gn, so libpdfium.so stops tripping
+   the 32bit-time QA check on arm
 
 September 15, 2026
 1. restore S on generated app recipes. The git fetcher unpacks to ${WORKDIR}/git
    here and the default S is ${WORKDIR}/${BP}; BB_GIT_DEFAULT_DESTSUFFIX lines
    them up from styhead on only. The generator ported from wrynose never wrote
-   S, so the 3.47.2 roll dropped it from 149 app recipes and do_populate_lic
-   could not find LICENSE
-2. pdfium: pass the distro toolchain flags to gn, so libpdfium.so stops tripping
-   the 32bit-time QA check on arm
+   S, so a roll dropped it and do_populate_lic could not find LICENSE
 
 September 14, 2026
 1. roll Flutter SDK to 3.47.4 (Dart 3.13.3)
@@ -887,43 +587,24 @@ September 9, 2026
    honors subdir alone and silently ignores an unknown parameter
 
 September 8, 2026
-1. flutter-elinux: migrate off the sony upstream. None of the four embedders
-   compiled: the pinned source uses uint8_t in the client_wrapper headers
-   without including <cstdint>. S is kept for this release's fetcher layout
-2. flutter-engine: give consumers a package name to depend on (fixes #887)
-3. dart: stop baking the builder's path into the snapshots. Backport of dart
-   CL 543800
-4. tools: drop the sourcya-playx-3d-scene patches
-
-September 7, 2026
 1. roll Flutter SDK to 3.47.2 (Dart 3.13.2)
 2. port the SDK app machinery from wrynose: conf/include/flutter-sdk-app.inc,
-   pub-cache.bbclass for the offline resolve, and the 14 app recipes the roll
-   generates from flutter/flutter at the pinned release hash. CI builds two of
-   them, offline
-3. flutter-sdk: relativize and stamp the staged package configs. pub records
-   rootUri absolutely, so every package_config.json in the SDK named its
-   dependencies under TMPDIR, and the first run that built an SDK app hung both
-   for the full 600s
-4. port the test-runner recipe from wrynose (toyota-connected/test_runner), with
-   S set for this release's fetcher layout
-5. capnproto: do not export the tool binaries for target. test-runner's
-   find_package(CapnProto REQUIRED) failed against the target sysroot, on a
-   targets file referencing files that are not there
-
-September 6, 2026
-1. tools: port the roll tooling from wrynose, and build this branch per pull
-   request
-
-August 30, 2026
-1. drop the dead buildpaths skips on the v3 -dbg packages. A -dbg package holds
-   split debug info and DEBUG_PREFIX_MAP is in TARGET_CFLAGS by default, so the
-   build directory is rewritten out of DWARF before packaging
+   pub-cache.bbclass for the offline resolve, and the roll tooling that
+   generates the app recipes from flutter/flutter at the pinned release hash.
+   CI builds two of them and shows the failure logs
+3. flutter-elinux: migrate off the sony upstream. None of the four embedders
+   compiled: the pinned source uses uint8_t in the client_wrapper headers
+   without including <cstdint>. S is kept for this release's fetcher layout
+4. flutter-engine: give consumers a package name to depend on (fixes #887)
+5. dart: stop baking the builder's path into the snapshots. Backport of dart
+   CL 543800
+6. close the last recipe deltas against wrynose, each checked to exist for this
+   release first -- wayland-utils on both app-container images, swiftshader on
+   the vulkan image -- and drop playx
 
 August 29, 2026
 1. keep TMPDIR out of the AOT image, which every release libapp.so of an app
-   with plugins was carrying, and record why buildpaths QA is not skipped for
-   app packages
+   with plugins was carrying
 
 August 28, 2026
 1. run the frontend server snapshot that matches the host. Building on an arm64
@@ -931,56 +612,69 @@ August 28, 2026
    the VM isolate snapshot
 2. replace the rights reservation with an SPDX identifier, and emit SPDX headers
    from the generators (#283)
+3. roll ivi-homescreen v3 to 131cbc37
 
 August 27, 2026
-1. declare clang-native as the provider of lld-native. meta-clang has no
-   separate lld recipe -- lld is built inside clang, so ld.lld arrives with
-   clang-native -- and all three FFI applications failed at dependency
-   resolution without it
-2. roll ivi-homescreen v3 to 131cbc37, and build the integration tests and the
-   FFI apps in CI
-3. ci: clean after an interrupted run rather than before every build, and keep
+1. ci: clean after an interrupted run rather than before every build, and keep
    the trees that fit
-4. common: report the output of a failed command. run_command logged it with
+
+August 26, 2026
+1. drop the flutter_tools patch, which never ran. It added an environment-driven
+   CCompilerConfig and FLUTTER_HOOK_CC/_AR/_LD wrappers to feed it, but
+   bin/flutter runs a prebuilt flutter_tools.snapshot and only recompiles under
+   conditions this build never meets
+2. build code-asset hooks with the target toolchain, and give the cmake-driven
+   ones a toolchain of their own. ble-scanner's hook drives cmake itself, and
+   the vendored sdbus-c++ it built was compiled by the build host's gcc against
+   headers that are not there
+3. put the FFI apps back in CI, let each app step report on its own, and keep
+   the steps running past a sibling's failure
+4. packagekit-catalog builds only for x64 and arm64: its hook refuses riscv64
+   outright
+5. drop flathub-catalog from CI -- appstream is not in this release
+
+August 25, 2026
+1. pass --target-platform to flutter build bundle (#760). Without it the flutter
+   tool defaults to Android, and a Linux bundle then builds an AndroidAssetTarget
+   whose setCCompilerConfig throws for a missing Android SDK. flutter-app.inc
+   requires gn-utils.inc, without which the appended expression halted parsing
+2. let clang-native provide lld-native. meta-clang has no separate lld recipe --
+   lld is built inside clang, so ld.lld arrives with clang-native
+3. build the ivi-homescreen integration tests and an FFI app in CI, one test at
+   a time, with ble-scanner as the FFI app rather than flathub-catalog
+4. roll ivi-homescreen v3 twice: for the sysroot wayland.xml fix, and to drop
+   the stale test lockfiles
+5. use the inproc sentry backend on riscv64, which is new to this branch's CI
+   matrix and fails on the crashpad backend sentry-native selects by default
+6. common: report the output of a failed command. run_command logged it with
    bb.note(), which reaches only log.do_* on the builder
 
 August 24, 2026
 1. set S explicitly for the git- and gitsm-fetched recipes, and for the
    integration-test include. The git fetcher unpacks to ${WORKDIR}/git on this
-   release while the default S is ${WORKDIR}/${BP}, so a build dependency failed
-   with a source directory that does not exist and LIC_FILES_CHKSUM pointing at
-   an invalid file
+   release while the default S is ${WORKDIR}/${BP}
 2. join license names with "&" rather than AND, which is this release's syntax,
    and name DejaVu's license BitstreamVera as this release's common-licenses
    spells it -- a license expression naming a file that is not there fails
    license-no-generic, which is an error rather than a warning
-3. use WORKDIR where master uses UNPACKDIR: file:// entries unpack straight into
-   WORKDIR before styhead
-4. clone meta-clang in CI so dart-sdk gets its clang toolchain, and keep the
-   clang toolchain dependencies in the clang dynamic layer, where a recipe that
-   cannot satisfy them without the layer does not stop parsing
-5. build the engine with its own clang on riscv64 too, which otherwise died on
-   every Skia and fml object over an unknown warning option
-6. pass --no-pub when do_compile has no network
-
-August 23, 2026
-1. add recipes for the ivi-homescreen v3.0 integration tests: ten Flutter
+3. add recipes for the ivi-homescreen v3.0 integration tests: ten Flutter
    applications, each driving one embedder subsystem through its platform
    channels, sharing ivi-homescreen-test.inc
-2. license: fix the QA warnings and check declarations against source
-3. flutter-app: let pub resolve from a workspace root, and skip app recipes on
+4. license: fix the QA warnings and check declarations against source
+5. flutter-app: let pub resolve from a workspace root, and skip app recipes on
    32-bit targets -- flutter build bundle accepts only 64-bit Linux target
    platforms
-4. gn-fetcher: keep build output out of the cached tarball, since the sync
+6. build the engine with its own clang on riscv64 too, and apply the fixes
+   scarthgap's first CI run found
+7. gn-fetcher: keep build output out of the cached tarball, since the sync
    directory is also the build directory, and key the fetch on the gclient
    config so a retry is usable
-5. flutter-engine: resolve host fontconfig from fontconfig-native, scope the ABI
+8. flutter-engine: resolve host fontconfig from fontconfig-native, scope the ABI
    gate's unwinder rule to the bundled clang, and fold the JDK gate into
    upstream's DEPS condition
-6. dart-sdk: drop the gn.py options removed in 3.13.1
-7. ci: build this branch on demand on its own tree, clone openembedded-core,
-   bitbake and meta-yocto from GitHub, and remove the superseded
-   per-pull-request workflows
+9. dart-sdk: drop the gn.py options removed in 3.13.1
+10. ci: build this branch on demand on its own tree, and clone
+    openembedded-core, bitbake and meta-yocto from GitHub
 
 August 19, 2026
 1. roll Flutter SDK to 3.47.1 (Dart 3.13.1)

@@ -424,7 +424,9 @@ FLUTTER_NATIVE_CARGO ??= "0"
 
 # rust-common for the target specs (do_rust_gen_targets) and the linker
 # wrappers (do_rust_create_wrappers), without cargo.bbclass's tasks.
-inherit_defer ${@'rust-common' if d.getVar('FLUTTER_NATIVE_CARGO') == '1' else ''}
+# bitbake 2.0 has no inherit_defer, so this expands when the class is
+# inherited: a recipe sets FLUTTER_NATIVE_CARGO before inherit flutter-app-native.
+inherit ${@'rust-common' if d.getVar('FLUTTER_NATIVE_CARGO') == '1' else ''}
 
 DEPENDS:append = "${@' cargo-native rust-native libstd-rs clang-native' if d.getVar('FLUTTER_NATIVE_CARGO') == '1' else ''}"
 

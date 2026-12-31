@@ -67,8 +67,8 @@ S = "${WORKDIR}/git"
 inherit cmake pkgconfig
 
 #
-# These three options change what is compiled into the library, so they must
-# match the embedder that links it: a shell built with accessibility or MCP
+# These options change what is compiled into the library, so they must match
+# the embedder that links it: a shell built with accessibility, MCP or OSGi
 # expects those symbols to be present in the .so shipped here.
 #
 PACKAGECONFIG ??= ""
@@ -76,6 +76,8 @@ PACKAGECONFIG ??= ""
 PACKAGECONFIG[dlt] = "-DENABLE_DLT=ON,-DENABLE_DLT=OFF,,dlt-daemon"
 PACKAGECONFIG[accessibility] = "-DBUILD_ACCESSIBILITY=ON,-DBUILD_ACCESSIBILITY=OFF"
 PACKAGECONFIG[mcp] = "-DBUILD_MCP=ON,-DBUILD_MCP=OFF"
+# The ihs_osgi_* forwarders; ihs_osgi.h is only installed with them.
+PACKAGECONFIG[osgi] = "-DENABLE_OSGI=ON,-DENABLE_OSGI=OFF"
 
 python () {
     pc = set((d.getVar('PACKAGECONFIG') or '').split())
