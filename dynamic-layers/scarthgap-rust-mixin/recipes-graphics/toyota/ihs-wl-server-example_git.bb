@@ -56,10 +56,12 @@ inherit flutter-app-native
 # Pub packages and the hook's crates both come through SRC_URI. The
 # example's own lockfile does not hold against this SDK, so the roll
 # re-resolves it; the crates are from the crate's Cargo.lock.
-FILESEXTRAPATHS:prepend := "${THISDIR}/pubvendor:"
+# The fragments sit with the other toyota recipes in the base layer, not in
+# this dynamic layer, so they are named from the layer root.
+FILESEXTRAPATHS:prepend := "${THISDIR}/../../../../recipes-graphics/toyota/pubvendor:"
 SRC_URI += "file://toyota-connected-ihs-wl-server-example-pubspec.lock"
-require pubvendor/toyota-connected-ihs-wl-server-example-pubcache.inc
-require pubvendor/toyota-connected-ihs-wl-server-example-crates.inc
+require recipes-graphics/toyota/pubvendor/toyota-connected-ihs-wl-server-example-pubcache.inc
+require recipes-graphics/toyota/pubvendor/toyota-connected-ihs-wl-server-example-crates.inc
 inherit pub-cache
 PUBSPEC_APP_DIR = "${S}/${FLUTTER_APPLICATION_PATH}"
 PUBSPEC_LOCK_FILE = "toyota-connected-ihs-wl-server-example-pubspec.lock"

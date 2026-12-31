@@ -24,6 +24,8 @@ SRC_URI = " \
     file://super_dash/0005-Update-font_awesome_flutter-to-11.patch \
 "
 
+S = "${WORKDIR}/git"
+
 PUBSPEC_APPNAME = "super_dash"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-team-archive-super-dash-super-dash"
 PUBSPEC_IGNORE_LOCKFILE = "0"

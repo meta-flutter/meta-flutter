@@ -12,7 +12,7 @@ HOMEPAGE = "https://github.com/jwinarske/libwebrtc"
 BUGTRACKER = "https://github.com/jwinarske/libwebrtc/issues"
 SECTION = "graphics"
 
-LICENSE = "BSD-3-Clause AND MIT"
+LICENSE = "BSD-3-Clause & MIT"
 LIC_FILES_CHKSUM = "\
     file://LICENSE;md5=ad296492125bc71530d06234d9bfebe0 \
     file://libwebrtc/LICENSE;md5=166d54ea842ed1a582dabbd844fa4c80 \
@@ -81,7 +81,7 @@ SRCREV_v4l2wc = "${V4L2WC_SRCREV}"
 DEPS_VENDOR_DIR = "src"
 require libwebrtc-deps.inc
 
-S = "${UNPACKDIR}/src/src"
+S = "${WORKDIR}/src/src"
 B = "${S}/out/Linux-${GN_TARGET_ARCH_NAME}"
 
 inherit deps-vendor python3native pkgconfig
@@ -258,14 +258,14 @@ do_configure() {
     #
     # configure toolchain file
     #
-    cp ${UNPACKDIR}/toolchain.gn.in ${S}/build/toolchain/linux/BUILD.gn
+    cp ${WORKDIR}/toolchain.gn.in ${S}/build/toolchain/linux/BUILD.gn
 
     sed -i "s|@GN_TARGET_ARCH_NAME@|${GN_TARGET_ARCH_NAME}|g" ${S}/build/toolchain/linux/BUILD.gn
     sed -i "s|@TARGET_SYS@|${TARGET_SYS}|g"                   ${S}/build/toolchain/linux/BUILD.gn
     sed -i "s|@EXTRA_CPPFLAGS@|${LIBWEBRTC_EXTRA_CPPFLAGS}|g" ${S}/build/toolchain/linux/BUILD.gn
 
     if [ "${GN_HOST_ARCH}" != "${GN_TARGET_ARCH_NAME}" ]; then
-        sed "s|@GN_HOST_ARCH@|${GN_HOST_ARCH}|g" ${UNPACKDIR}/host-toolchain.gn.in \
+        sed "s|@GN_HOST_ARCH@|${GN_HOST_ARCH}|g" ${WORKDIR}/host-toolchain.gn.in \
             >> ${S}/build/toolchain/linux/BUILD.gn
     fi
 

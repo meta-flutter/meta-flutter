@@ -31,6 +31,15 @@ gcc_toolchain("@GN_TARGET_ARCH_NAME@") {
 
 clang_toolchain("clang_@GN_TARGET_ARCH_NAME@") {
   enable_linker_map = true
+
+  # The build runs with use_sysroot=false, so chromium's clang never searches
+  # the Yocto sysroot. Headers that are expected to come from it (e.g. va/va.h
+  # for the v4l2-webrtc-codec VAAPI loader, which dlopens libva at runtime and
+  # only needs its headers at build time) are unreachable without this.
+  # clang_toolchain forwards invoker vars to gcc_toolchain, which appends
+  # extra_cppflags to both the C and C++ compile lines.
+  extra_cppflags = "@EXTRA_CPPFLAGS@"
+
   toolchain_args = {
     current_cpu = "@GN_TARGET_ARCH_NAME@"
     current_os = "linux"

@@ -65,13 +65,15 @@ require flutter-engine-deps.inc
 # riscv64 targets use clang-native either way: Google's cannot link there.
 FLUTTER_ENGINE_CLANG ??= "google"
 FLUTTER_ENGINE_TARGET_CLANG = "${FLUTTER_ENGINE_CLANG}"
-FLUTTER_ENGINE_TARGET_CLANG:riscv64 = "yocto"
+# No riscv64 override on this branch: clang-native is meta-clang's 18.1.8,
+# older than the 20 the engine's flags need, and the bundled clang links
+# riscv64 here.
 DEPS_VENDOR_OPTIONAL = "\
     ${@bb.utils.contains('FLUTTER_ENGINE_CLANG', 'google', 'google-clang', '', d)} \
     ${@bb.utils.filter('PACKAGECONFIG', 'prebuilt-dart-sdk', d)} \
     "
 
-S = "${UNPACKDIR}/gn"
+S = "${WORKDIR}/gn"
 
 # musl-specific patches.
 #
@@ -372,7 +374,7 @@ do_configure() {
     #
     # Custom Build config
     #
-    cp ${UNPACKDIR}/BUILD.gn.in build/toolchain/custom/BUILD.gn
+    cp ${WORKDIR}/BUILD.gn.in build/toolchain/custom/BUILD.gn
     sed -i "s|@DEBUG_FLAGS@|${FLUTTER_ENGINE_DEBUG_FLAGS}|g" build/toolchain/custom/BUILD.gn
     sed -i "s|@CXX_LIBC_FLAGS@|${FLUTTER_ENGINE_CXX_LIBC_FLAGS}|g" build/toolchain/custom/BUILD.gn
 
