@@ -27,6 +27,8 @@ LICENSE = "Apache-2.0"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=1bb8e4c9af5dd10ccb6c8bae63fb4a2d"
 
 SRC_URI = "git://github.com/toyota-connected/ihs_vss_location.git;protocol=https;branch=main"
+
+S = "${WORKDIR}/git"
 SRCREV = "cab7838568e5253ebcce18131b614b296f6f2e13"
 PV = "0.1.0+git"
 

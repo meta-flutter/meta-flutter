@@ -18,21 +18,21 @@ HOMEPAGE = "https://github.com/meta-flutter/rive-native"
 BUGTRACKER = "https://github.com/meta-flutter/rive-native/issues"
 SECTION = "libs"
 
-LICENSE = "MIT AND Apache-2.0 AND BSD-3-Clause AND ISC AND IJG AND Libpng AND Zlib AND (MIT-0 OR Unlicense)"
+LICENSE = "MIT & Apache-2.0 & BSD-3-Clause & ISC & IJG & Libpng & Zlib & (MIT-0 | Unlicense)"
 LIC_FILES_CHKSUM = " \
     file://LICENSE;md5=5f21e274861e5605c9c57ce0707cfd82 \
     file://runtime/LICENSE;md5=9a8a5e004196b5614e34130e5558fb6c \
-    file://${UNPACKDIR}/rive-deps/rive-app_harfbuzz_rive_13.1.1/COPYING;md5=b98429b8e8e3c2a67cfef01e99e4893d \
-    file://${UNPACKDIR}/rive-deps/luigi-rosso_libhydrogen_rive_0_2/LICENSE;md5=0da4f1c6649a49bf83fb36caf16d7f1b \
-    file://${UNPACKDIR}/rive-deps/rive-app_libjpeg_v9f/README;md5=c455de577f8df2982c198074ff8d084f \
-    file://${UNPACKDIR}/rive-deps/glennrp_libpng_libpng16/LICENSE;md5=9dc350edbbbee660c7d9af79487168f2 \
-    file://${UNPACKDIR}/rive-deps/webmproject_libwebp_v1.4.0/COPYING;md5=6e8dee932c26f2dab503abf70c96d8bb \
-    file://${UNPACKDIR}/rive-deps/luigi-rosso_luau_rive_0_734_break/LICENSE.txt;md5=600fa9646eba3310b6fd9008921fdf1e \
-    file://${UNPACKDIR}/rive-deps/rive-app_miniaudio_rive_changes_13/LICENSE;md5=c2b2ddeaee959afb19308ce144c3e667 \
-    file://${UNPACKDIR}/rive-deps/xiph_opus_v1.5.2/COPYING;md5=4b365c2155d66e550e1447075d6744a5 \
-    file://${UNPACKDIR}/rive-deps/Tehreer_SheenBidi_v2.6/LICENSE;md5=3b83ef96387f14655fc854ddc3c6bd57 \
-    file://${UNPACKDIR}/rive-deps/rive-app_yoga_rive_yoga_b40b7659aa14/LICENSE;md5=901f6cd9846257b3a9c69dbd0a49caf1 \
-    file://${UNPACKDIR}/rive-deps/madler_zlib_v1.3.1/LICENSE;md5=b51a40671bc46e961c0498897742c0b8 \
+    file://${WORKDIR}/rive-deps/rive-app_harfbuzz_rive_13.1.1/COPYING;md5=b98429b8e8e3c2a67cfef01e99e4893d \
+    file://${WORKDIR}/rive-deps/luigi-rosso_libhydrogen_rive_0_2/LICENSE;md5=0da4f1c6649a49bf83fb36caf16d7f1b \
+    file://${WORKDIR}/rive-deps/rive-app_libjpeg_v9f/README;md5=c455de577f8df2982c198074ff8d084f \
+    file://${WORKDIR}/rive-deps/glennrp_libpng_libpng16/LICENSE;md5=9dc350edbbbee660c7d9af79487168f2 \
+    file://${WORKDIR}/rive-deps/webmproject_libwebp_v1.4.0/COPYING;md5=6e8dee932c26f2dab503abf70c96d8bb \
+    file://${WORKDIR}/rive-deps/luigi-rosso_luau_rive_0_734_break/LICENSE.txt;md5=600fa9646eba3310b6fd9008921fdf1e \
+    file://${WORKDIR}/rive-deps/rive-app_miniaudio_rive_changes_13/LICENSE;md5=c2b2ddeaee959afb19308ce144c3e667 \
+    file://${WORKDIR}/rive-deps/xiph_opus_v1.5.2/COPYING;md5=4b365c2155d66e550e1447075d6744a5 \
+    file://${WORKDIR}/rive-deps/Tehreer_SheenBidi_v2.6/LICENSE;md5=3b83ef96387f14655fc854ddc3c6bd57 \
+    file://${WORKDIR}/rive-deps/rive-app_yoga_rive_yoga_b40b7659aa14/LICENSE;md5=901f6cd9846257b3a9c69dbd0a49caf1 \
+    file://${WORKDIR}/rive-deps/madler_zlib_v1.3.1/LICENSE;md5=b51a40671bc46e961c0498897742c0b8 \
 "
 
 # The premake scripts fetch each dependency into $DEPENDENCIES as
@@ -54,6 +54,8 @@ SRC_URI = " \
     git://github.com/rive-app/yoga.git;protocol=https;nobranch=1;name=yoga;destsuffix=rive-deps/rive-app_yoga_rive_yoga_b40b7659aa14 \
     git://github.com/madler/zlib.git;protocol=https;nobranch=1;name=zlib;destsuffix=rive-deps/madler_zlib_v1.3.1 \
 "
+
+S = "${WORKDIR}/git"
 
 SRCREV_FORMAT = "rive"
 SRCREV_rive = "7781c44ff66a3f22e3625ed4182fccb2591ce717"
@@ -146,8 +148,8 @@ do_compile() {
 
     cd ${S}/native
     export PATH="${B}/rive-bin:$PATH"
-    export DEPENDENCIES="${UNPACKDIR}/rive-deps"
-    export PREMAKE_PATH="${UNPACKDIR}/premake-ninja:${S}/runtime/build"
+    export DEPENDENCIES="${WORKDIR}/rive-deps"
+    export PREMAKE_PATH="${WORKDIR}/premake-ninja:${S}/runtime/build"
     premake5 ninja ${RIVE_PREMAKE_ARGS}
     ninja -C ${RIVE_OUT} ${PARALLEL_MAKE}
 }

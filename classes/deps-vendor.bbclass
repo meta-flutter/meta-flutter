@@ -38,7 +38,7 @@ python () {
 deps_vendor_path() {
     mkdir -p ${WORKDIR}/deps-vendor-bin
     ln -sf "$(command -v python3)" ${WORKDIR}/deps-vendor-bin/vpython3
-    export PATH="${WORKDIR}/deps-vendor-bin:${UNPACKDIR}/${DEPS_VENDOR_DIR}/buildtools/linux64:$PATH"
+    export PATH="${WORKDIR}/deps-vendor-bin:${WORKDIR}/${DEPS_VENDOR_DIR}/buildtools/linux64:$PATH"
 }
 
 do_configure:prepend() {
@@ -52,7 +52,7 @@ do_compile:prepend() {
 # Writes what gclient writes after a sync, and runs the hooks the config
 # keeps.  None of them use the network.
 deps_vendor_unpack() {
-    cd ${UNPACKDIR}/${DEPS_VENDOR_DIR}
+    cd ${WORKDIR}/${DEPS_VENDOR_DIR}
     export PYTHONDONTWRITEBYTECODE=1
     for f in ${DEPS_VENDOR_EXECUTABLES}; do
         chmod 0755 $f
@@ -69,7 +69,7 @@ python deps_vendor_cipd() {
     import json
     import stat
     import zipfile
-    unpackdir = d.getVar('UNPACKDIR')
+    unpackdir = (d.getVar('UNPACKDIR') or d.getVar('WORKDIR'))
     fetcher = bb.fetch2.Fetch((d.getVar('SRC_URI') or '').split(), d)
     for ud in fetcher.ud.values():
         subdir = ud.parm.get('subdir', '')

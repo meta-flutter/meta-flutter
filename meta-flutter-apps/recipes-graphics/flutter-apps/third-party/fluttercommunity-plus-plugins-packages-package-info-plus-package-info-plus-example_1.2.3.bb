@@ -17,6 +17,8 @@ LIC_FILES_CHKSUM = "file://LICENSE;md5=aaa4daf7a83c6896af2c007b59db56e4"
 SRCREV = "907994b0e52c2c11ae2f2ccc08d0658e1c73dbaf"
 SRC_URI = "git://github.com/fluttercommunity/plus_plugins.git;lfs=1;branch=main;protocol=https"
 
+S = "${WORKDIR}/git"
+
 PUBSPEC_APPNAME = "package_info_plus_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "fluttercommunity-plus-plugins-packages-package-info-plus-package-info-plus-example"
 PUBSPEC_IGNORE_LOCKFILE = "0"

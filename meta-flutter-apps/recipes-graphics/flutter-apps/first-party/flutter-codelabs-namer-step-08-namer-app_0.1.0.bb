@@ -17,6 +17,8 @@ LIC_FILES_CHKSUM = "file://LICENSE;md5=9d8e3b6e2d6f5ebb2e15ef8b4c937df3"
 SRCREV = "70931fb048a11a3152ef4c713f9d69027a9cab38"
 SRC_URI = "git://github.com/flutter/codelabs.git;lfs=1;branch=main;protocol=https"
 
+S = "${WORKDIR}/git"
+
 PUBSPEC_APPNAME = "namer_app"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-codelabs-namer-step-08-namer-app"
 PUBSPEC_IGNORE_LOCKFILE = "0"

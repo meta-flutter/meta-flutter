@@ -18,6 +18,9 @@ LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=809dddcc2d654c695eea8e318fe7d606"
 SRC_URI = "git://github.com/premake/premake-core.git;protocol=https;nobranch=1 \
            file://0001-premake5-keep-symbols-in-the-release-build.patch \
            "
+
+S = "${WORKDIR}/git"
+
 # v5.0.0-beta7
 SRCREV = "ba2c383c0456aa75d1b93faf62f4aec2691f23b2"
 
@@ -27,7 +30,7 @@ inherit native
 
 B = "${S}"
 
-do_configure[noexec] = True
+do_configure[noexec] = "1"
 
 # The bootstrap step compiles with $(CC) alone, so the flags that find
 # libuuid in the native sysroot ride in CC.

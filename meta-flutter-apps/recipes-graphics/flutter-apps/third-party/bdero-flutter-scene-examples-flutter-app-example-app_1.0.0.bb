@@ -21,6 +21,8 @@ SRC_URI = " \
     file://flutter_scene/config.toml \
 "
 
+S = "${WORKDIR}/git"
+
 PUBSPEC_APPNAME = "example_app"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "bdero-flutter-scene-examples-flutter-app-example-app"
 PUBSPEC_IGNORE_LOCKFILE = "0"

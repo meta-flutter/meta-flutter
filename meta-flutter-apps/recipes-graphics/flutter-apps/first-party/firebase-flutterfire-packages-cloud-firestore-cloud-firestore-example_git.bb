@@ -20,6 +20,8 @@ SRC_URI = " \
     file://flutterfire/0001-examples-run-on-Linux-through-firebase_ffi.patch \
 "
 
+S = "${WORKDIR}/git"
+
 PUBSPEC_APPNAME = "cloud_firestore_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "firebase-flutterfire-packages-cloud-firestore-cloud-firestore-example"
 PUBSPEC_IGNORE_LOCKFILE = "0"

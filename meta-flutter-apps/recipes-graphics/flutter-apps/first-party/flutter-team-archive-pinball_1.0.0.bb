@@ -24,6 +24,8 @@ SRC_URI = " \
     file://pinball/0005-Load-the-pooled-sound-effects-as-assets.patch \
 "
 
+S = "${WORKDIR}/git"
+
 PUBSPEC_APPNAME = "pinball"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-team-archive-pinball"
 PUBSPEC_IGNORE_LOCKFILE = "0"

@@ -526,7 +526,7 @@ def flutter_cargo_git_checkouts(d):
         dest = ud.parm.get('destsuffix', '')
         if ud.type in ('git', 'gitsm') and dest.startswith('cargo-git/'):
             repo = f'{ud.proto}://{ud.host}{ud.path}'
-            checkouts[repo] = os.path.join(d.getVar('UNPACKDIR'), dest)
+            checkouts[repo] = os.path.join((d.getVar('UNPACKDIR') or d.getVar('WORKDIR')), dest)
     return checkouts
 
 def flutter_cargo_crate_dirs(checkout):
@@ -621,7 +621,7 @@ python do_flutter_cargo_setup() {
     host = d.getVar('RUST_HOST_SYS')
     build = d.getVar('RUST_BUILD_SYS')
     config = ''
-    crates = os.path.join(d.getVar('UNPACKDIR'), 'cargo_home', 'bitbake')
+    crates = os.path.join((d.getVar('UNPACKDIR') or d.getVar('WORKDIR')), 'cargo_home', 'bitbake')
     if os.path.exists(vendor + '.toml'):
         # The archive is shared between machines, and the path in it is the
         # WORKDIR of whichever built it.

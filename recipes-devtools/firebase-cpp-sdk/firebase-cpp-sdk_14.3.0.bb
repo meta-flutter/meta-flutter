@@ -17,7 +17,7 @@ CVE_PRODUCT = "google:firebase_cpp_sdk"
 
 # Where the supplied dependency sources land. file:// and a git destsuffix are
 # both relative to UNPACKDIR from styhead on.
-EXTERNALS = "${UNPACKDIR}/externals"
+EXTERNALS = "${WORKDIR}/externals"
 
 # Where the SDK's own download step would have put them. Setting <NAME>_SOURCE_DIR
 # is enough to stop the download, but not enough on its own: the post-download
@@ -32,7 +32,7 @@ EXTERNAL_SRC = "${B}/external/src"
 # flatbuffers share the Apache-2.0 text and so the same md5; boringssl is
 # OpenSSL with ISC on its newer files; leveldb is BSD-3-Clause; zlib is
 # Zlib, and states its terms in README, which is why that is the file named.
-LICENSE = "Apache-2.0 AND BSD-3-Clause AND ISC AND OpenSSL AND Zlib AND curl"
+LICENSE = "Apache-2.0 & BSD-3-Clause & ISC & OpenSSL & Zlib & curl"
 LIC_FILES_CHKSUM = "\
     file://LICENSE;md5=3b83ef96387f14655fc854ddc3c6bd57 \
     file://${EXTERNALS}/boringssl/LICENSE;md5=2ca501bc96ce9ed0814e2c592c3f9593 \
@@ -53,7 +53,7 @@ LIC_FILES_CHKSUM = "\
 #
 # Keep SRCREV_ffi equal to the firebase_ffi app recipes' SRCREV.
 #
-FIREBASE_FFI = "${UNPACKDIR}/firebase_ffi"
+FIREBASE_FFI = "${WORKDIR}/firebase_ffi"
 FIREBASE_FFI_PATCHES = "${FIREBASE_FFI}/packages/firebase_ffi/patches"
 
 SRC_URI = "\
@@ -101,7 +101,7 @@ SRCREV_leveldb = "99b3c03b3284f5886f9ef9a4ef703d57373e61be"
 SRCREV_zlib = "7085a61bce3ed39d5e56ca4d01d80f4338c8a4a6"
 SRCREV_FORMAT = "sdk_ffi_boringssl_curl_flatbuffers_leveldb_zlib"
 
-S = "${UNPACKDIR}/firebase-cpp-sdk"
+S = "${WORKDIR}/firebase-cpp-sdk"
 
 # libsecret backs the Linux secure store and libuuid the installation id. Both
 # are link-time, not runtime only, and patch 0004 publishes them through the

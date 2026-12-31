@@ -626,7 +626,7 @@ def main():
 
     # Early: it can stop the roll, and the steps below take much longer.
     print_banner('Updating flutter-engine DEPS fragment')
-    update_engine_deps_fragment(layer_path, flutter_sdk_version)
+    update_engine_deps_fragment(args.path, flutter_sdk_version)
 
     print_banner(f'Updating dart-sdk recipe')
     update_dart_recipe(args.path, flutter_sdk_version)

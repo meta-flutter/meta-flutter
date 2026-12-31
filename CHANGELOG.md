@@ -1,5 +1,23 @@
 # Changelog
 
+December 31, 2026
+1. port master #1260 through #1387
+   - not ported: #1304, the new layer format; #1344 and #1348,
+     booleans bitbake 2.8 does not read; #1349, master's oe-core pin;
+     #1270, #1285, #1306 and #1331, master's own rolls; #1271 and
+     #1272, already here as #1275
+   - this branch keeps the old layer format, "1" for flags, & in
+     LICENSE, dynamic-layers/, WORKDIR for UNPACKDIR, S on git
+     recipes, and meta-clang with the clang-layer bbappends
+   - libwebrtc 125 goes; 144 builds here, its DEPS through SRC_URI
+   - flutter-engine: no riscv64 clang-native, meta-clang's 18.1.8 is
+     too old for the engine's flags
+   - flutter-clang-toolchain.inc checks target recipes only;
+     meta-clang pins native to gcc, and dart-sdk-native builds with
+     the vendored clang
+   - ci: master's pdfium, libwebrtc, dart app, rive, flutter_scene,
+     firebase_ffi, ffi-plugin-test and jit_release steps
+
 December 30, 2026
 1. ivi-homescreen and flutter-auto: roll to 3.3.0 (e9c30411), with
    ivi-homescreen-plugins v3.1.0 (84044fcd).  ivi-homescreen-shared

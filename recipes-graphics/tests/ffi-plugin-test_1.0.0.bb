@@ -40,7 +40,7 @@ SRC_URI = " \
     file://ffi_plugin \
     "
 
-S = "${UNPACKDIR}"
+S = "${WORKDIR}"
 
 FLUTTER_APPLICATION_PATH = "ffi_plugin_test"
 PUBSPEC_APPNAME = "ffi_plugin_test"
