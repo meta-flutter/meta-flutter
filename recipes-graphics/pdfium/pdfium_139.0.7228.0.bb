@@ -20,7 +20,6 @@ DEPENDS += "\
     libpng \
     openjpeg \
     zlib \
-    depot-tools-native \
     ninja-native \
     "
 
@@ -28,7 +27,7 @@ DEPENDS:append:x86-64 = " nasm-native"
 
 SRCREV = "4e4d7a14a4d9d484feb4a4770a892cd964cfd968"
 SRC_URI = "\
-    gn://pdfium.googlesource.com/pdfium.git \
+    git://pdfium.googlesource.com/pdfium.git;protocol=https;nobranch=1;lfs=0;destsuffix=${DEPS_VENDOR_DIR} \
     \
     file://0001-public-headers.patch \
     file://0002-shared-library.patch \
@@ -41,24 +40,12 @@ SRC_URI = "\
 S = "${WORKDIR}/gn/pdfium"
 B = "${WORKDIR}/gn/out"
 
-inherit gn-fetcher pkgconfig
+# The DEPS tree.  What is left out, and why, is in pdfium-deps.json.
+require pdfium-deps.inc
+
+inherit deps-vendor pkgconfig
 
 require conf/include/gn-utils.inc
-
-# For gn.bbclass
-# Trick `gclient sync`. Download some binary in order to satisfy dependencies.
-# Check reasoning at:
-# - https://github.com/meta-flutter/meta-flutter/issues/411#issuecomment-2955621158
-# Keep this workaround while the following issue is unsolved:
-# - https://issues.chromium.org/issues/424205782
-GN_CUSTOM_VARS ?= '\
-{\
-    "reclient_package": "gn/gn/", \
-    "reclient_version": "git_revision:b99a82ca8ee957da829d6313b818b99df8e7ccb8", \
-    "checkout_configuration": "small" \
-}'
-
-EXTRA_GN_SYNC ?= "--shallow --no-history -R -D"
 
 # cc here is a bare ${TARGET_SYS}-gcc, so nothing the distro puts on CC reaches
 # the compile lines gn bakes into build.ninja. TARGET_CC_ARCH carries the tune,

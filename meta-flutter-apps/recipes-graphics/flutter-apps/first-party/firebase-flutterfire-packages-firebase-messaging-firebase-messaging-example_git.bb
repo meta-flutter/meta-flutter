@@ -14,18 +14,24 @@ SECTION = "graphics"
 LICENSE = "BSD-3-Clause"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=93a5f7c47732566fb2849f7dcddabeaf"
 
-SRCREV = "d41e30a808b47458d7ebd402862bcd55d8563ccb"
-SRC_URI = "git://github.com/firebase/flutterfire.git;lfs=0;branch=master;protocol=https"
+SRCREV = "1964f136b0a712a751c4a546d6355443d46d919c"
+SRC_URI = " \
+    git://github.com/firebase/flutterfire.git;lfs=0;branch=main;protocol=https \
+    file://flutterfire/0001-examples-run-on-Linux-through-firebase_ffi.patch \
+"
 
 S = "${WORKDIR}/git"
 
-PUB_CACHE_EXTRA_ARCHIVE_PATH = "${WORKDIR}/pub_cache/bin"
-PUB_CACHE_EXTRA_ARCHIVE_CMD = "flutter pub global activate melos; \
-    melos bootstrap"
-
 PUBSPEC_APPNAME = "firebase_messaging_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "firebase-flutterfire-packages-firebase-messaging-firebase-messaging-example"
-PUBSPEC_IGNORE_LOCKFILE = "1"
+PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/firebase_messaging/firebase_messaging/example"
 
 inherit flutter-app
+
+FILESEXTRAPATHS:prepend := "${THISDIR}:"
+SRC_URI += "file://firebase-flutterfire-packages-firebase-messaging-firebase-messaging-example-pubspec.lock"
+require firebase-flutterfire-packages-firebase-messaging-firebase-messaging-example-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}"
+PUBSPEC_LOCK_FILE = "firebase-flutterfire-packages-firebase-messaging-firebase-messaging-example-pubspec.lock"

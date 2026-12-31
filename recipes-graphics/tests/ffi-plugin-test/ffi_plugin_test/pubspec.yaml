@@ -1,0 +1,15 @@
+name: ffi_plugin_test
+description: >-
+  A Flutter app whose only plugin is an FFI plugin, to check that an app with
+  nothing to register builds.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  ffi_plugin:
+    path: ../ffi_plugin
+  flutter:
+    sdk: flutter

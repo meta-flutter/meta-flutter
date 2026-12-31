@@ -1,0 +1,24 @@
+From: Joel Winarske <joel.winarske@linux.com>
+Subject: [PATCH] platform_thread_types: include asm/unistd_64.h only where
+ it exists
+
+riscv64 kernel headers before 6.11 have no asm/unistd_64.h; the
+syscall numbers come from asm/unistd.h through sys/syscall.h, which
+is already included.
+
+Upstream-Status: Pending
+
+Signed-off-by: Joel Winarske <joel.winarske@linux.com>
+---
+--- a/rtc_base/platform_thread_types.cc
++++ b/rtc_base/platform_thread_types.cc
+@@ -16,7 +16,8 @@
+ #include <sys/prctl.h>
+ #include <sys/syscall.h>
+ 
+-#if !defined(WEBRTC_ARCH_ARM) && !defined(WEBRTC_ARCH_ARM64)
++#if !defined(WEBRTC_ARCH_ARM) && !defined(WEBRTC_ARCH_ARM64) && \
++    __has_include(<asm/unistd_64.h>)
+ #include <asm/unistd_64.h>
+ #endif
+ #endif

@@ -11,6 +11,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import traceback
 
 from common import detect_licenses
 from common import license_agrees_with_source
@@ -62,7 +63,9 @@ def get_repo(repo_path: str, output_path: str,
              patch_dir: str,
              pubvendor: bool = False,
              generate_recipes: bool = True,
-             resolve_all: bool = False):
+             resolve_all: bool = False,
+             include_list: list = None,
+             allow_webview: bool = False):
     """ Clone Git Repo """
 
     print(f'repo_path: {repo_path}')
@@ -208,7 +211,9 @@ def get_repo(repo_path: str, output_path: str,
                          patch_dir=patch_dir,
                          pubvendor=pubvendor,
                          generate_recipes=generate_recipes,
-                         resolve_all=resolve_all)
+                         resolve_all=resolve_all,
+                         include_list=include_list,
+                         allow_webview=allow_webview)
 
 
 def get_workspace_repos(repo_path, repos, output_path, package_output_path,
@@ -232,6 +237,8 @@ def get_workspace_repos(repo_path, repos, output_path, package_output_path,
                                     author=r.get('author'),
                                     recipe_folder=r.get('folder'),
                                     ignore_list=r.get('ignore'),
+                                    include_list=r.get('include'),
+                                    allow_webview=r.get('allow_webview', False),
                                     rdepends_list=r.get('rdepends'),
                                     output_path_override_list=r.get('output_folder'),
                                     compiler_requires_network_list=r.get('compiler_requires_network'),
@@ -261,6 +268,7 @@ def get_workspace_repos(repo_path, repos, output_path, package_output_path,
         print_banner(f'{len(failed)} of {len(futures)} repos failed to roll')
         for uri, e in failed:
             print(f'  {uri}\n      {type(e).__name__}: {e}')
+            traceback.print_exception(e)
         sys.exit(1)
 
     print_banner("Repos Cloned")
@@ -326,6 +334,65 @@ def update_pub_cache_fragment(root_path: str, flutter_sdk_version: str):
     finally:
         if os.path.exists(tmp_lock):
             os.remove(tmp_lock)
+
+
+def update_engine_deps_fragment(root_path: str, flutter_sdk_version: str):
+    """Regenerate flutter-engine-deps.inc for the engine being rolled to.
+
+    flutter-engine_git.bb is skipped when the fragment and the engine revision
+    disagree, so a roll that leaves it behind has no engine.
+    """
+    from host_sdk_hashes import engine_revision
+
+    revision = engine_revision(os.path.join(root_path, 'conf', 'include'),
+                               flutter_sdk_version)
+    update_deps_fragment(
+        os.path.join(root_path, 'recipes-graphics', 'flutter-engine',
+                     'flutter-engine-deps.json'), revision)
+
+
+def update_deps_fragment(config: str, revision: str):
+    """Run depsvendor on <bpn>-deps.json, and print what changed.
+
+    depsvendor fails on a hook the config does not list, and on an exclude
+    that matches nothing. Both need a person, so the roll stops.
+    """
+    from common import OVERRIDE_STYLE
+
+    fragment = config[:-len('.json')] + '.inc'
+    if not os.path.exists(config):
+        print(f'No {config}, skipping DEPS fragment')
+        return
+
+    before = deps_fragment_paths(fragment)
+
+    depsvendor = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                              'depsvendor', 'depsvendor.py')
+    cmd = [sys.executable, depsvendor, config,
+           '--rev', revision,
+           '-o', fragment,
+           '--style', OVERRIDE_STYLE]
+    if subprocess.call(cmd) != 0:
+        sys.exit(f'{config} does not fit {revision}, see the errors '
+                 f'above. Edit it and roll again.')
+
+    after = deps_fragment_paths(fragment)
+    for path in sorted(after - before):
+        print(f'  new dependency: {path}')
+    for path in sorted(before - after):
+        print(f'  dropped dependency: {path}')
+
+
+def deps_fragment_paths(fragment: str) -> set:
+    """Where each dependency in a depsvendor fragment is unpacked."""
+    import re
+
+    if not os.path.exists(fragment):
+        return set()
+    with open(fragment, 'r') as f:
+        return set(re.findall(
+            r'(?:destsuffix|subdir)=\$\{DEPS_VENDOR_DIR\}/([^;"\s]+)',
+            f.read()))
 
 
 def get_dart_sdk_version(root_path: str, flutter_sdk_version: str) -> str:
@@ -417,6 +484,9 @@ def update_dart_recipe(root_path: str, flutter_sdk_version: str):
         raise RuntimeError(f'{dart_recipe_path} has no SRCREV to update')
 
     os.remove(dart_recipe_path)
+
+    update_deps_fragment(
+        os.path.join(dart_recipe_path_root, 'dart-sdk-deps.json'), commit_hash)
 
     report_removed_gn_options(root_path, new_dart_recipe_path, tmp_path, commit_hash)
 
@@ -553,6 +623,10 @@ def main():
 
     print_banner('Updating flutter-sdk pub cache fragment')
     update_pub_cache_fragment(args.path, flutter_sdk_version)
+
+    # Early: it can stop the roll, and the steps below take much longer.
+    print_banner('Updating flutter-engine DEPS fragment')
+    update_engine_deps_fragment(args.path, flutter_sdk_version)
 
     print_banner(f'Updating dart-sdk recipe')
     update_dart_recipe(args.path, flutter_sdk_version)
