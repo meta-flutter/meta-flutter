@@ -18,7 +18,6 @@ DEPENDS += "\
     freetype \
     glib-2.0 \
     libpng \
-    openjpeg \
     zlib \
     ninja-native \
     "
@@ -72,6 +71,8 @@ PACKAGECONFIG[release] = "is_debug = false, is_debug = true"
 PACKAGECONFIG[skia] = "pdf_use_skia = true, pdf_use_skia = false, fontconfig"
 PACKAGECONFIG[v8] = "pdf_enable_v8=true pdf_enable_xfa=true, pdf_enable_v8=false pdf_enable_xfa=false"
 
+# The bundled openjpeg, not meta-oe's: this branch carries 2.4.0, and
+# cjpx_decoder.cpp calls opj_decoder_set_strict_mode, which arrived in 2.5.
 GN_ARGS = '\
     ${PACKAGECONFIG_CONFARGS} \
     pdf_is_standalone = true \
@@ -79,7 +80,7 @@ GN_ARGS = '\
     treat_warnings_as_errors = false \
     \
     use_system_freetype = true \
-    use_system_libopenjpeg2 = true \
+    use_system_libopenjpeg2 = false \
     use_system_zlib = true \
     use_system_libpng = true \
     \
