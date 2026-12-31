@@ -64,8 +64,8 @@ REQUIRED_DISTRO_FEATURES = "\
     ${@bb.utils.contains_any('PACKAGECONFIG', 'backend-wayland-egl backend-drm-kms-egl backend-headless-egl', 'opengl', '', d)} \
 "
 
-HOMESCREEN_COMMIT ??= "0495cc866530af1f2ecd6dfa92ba1bd166778985"
-PLUGINS_COMMIT ??= "a1f81e909cae75d21fce6177aac087d3c500e8fb"
+HOMESCREEN_COMMIT ??= "e9c304111ff232bd97813cd32c6db5526611d300"
+PLUGINS_COMMIT ??= "84044fcdf0c19cea05077f94c4cf6d5f346d1525"
 # v4l2-webrtc-codec supplies the V4L2 M2M encoder sources the embedder compiles
 # in directly (it installs nothing, so it is consumed as a source tree via
 # V4L2WC_DIR rather than as a library).
@@ -315,7 +315,7 @@ PACKAGECONFIG[audioplayer_linux] = "\
     "
 PACKAGECONFIG[camera] = "-DBUILD_PLUGIN_CAMERA=ON,-DBUILD_PLUGIN_CAMERA=OFF,libcamera"
 PACKAGECONFIG[camera-pipewire] = "-DBUILD_PLUGIN_CAMERA_PIPEWIRE=ON -DBUILD_PLUGIN_CAMERA=OFF,\
-    -DBUILD_PLUGIN_CAMERA_PIPEWIRE=OFF,pipewire jpeg glib-2.0"
+    -DBUILD_PLUGIN_CAMERA_PIPEWIRE=OFF,pipewire jpeg glib-2.0 virtual/egl virtual/libgles2"
 PACKAGECONFIG[desktop_window_linux] = "-DBUILD_PLUGIN_DESKTOP_WINDOW_LINUX=ON,\
     -DBUILD_PLUGIN_DESKTOP_WINDOW_LINUX=OFF"
 PACKAGECONFIG[file_selector] = "-DBUILD_PLUGIN_FILE_SELECTOR=ON,-DBUILD_PLUGIN_FILE_SELECTOR=OFF,,zenity"
