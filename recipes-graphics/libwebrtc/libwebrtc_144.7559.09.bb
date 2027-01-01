@@ -242,6 +242,14 @@ apply_libwebrtc_patch() {
     fi
 }
 
+# webrtc's ffmpeg config says riscv64 has <asm/hwprobe.h>, which arrived in
+# Linux 6.4; kirkstone's linux-libc-headers are 5.16.  Without it cpu.c
+# falls back to getauxval().
+do_configure:prepend:riscv64() {
+    sed -i 's/^#define HAVE_ASM_HWPROBE_H 1$/#define HAVE_ASM_HWPROBE_H 0/' \
+        ${S}/third_party/ffmpeg/chromium/config/*/linux/riscv64/config.h
+}
+
 do_configure() {
     # stage runtime binaries for linking
     cd ${STAGING_DIR_TARGET}/usr/lib
