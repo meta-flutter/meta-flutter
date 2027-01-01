@@ -19,6 +19,11 @@ January 1, 2027
      meta-lts-mixins): rive-native-plugin and premake5-native,
      flutter_scene, ihs-wl-server-example, ihs-vss-location and its
      example, and ivi-homescreen's vss-location PACKAGECONFIG
+   - pseudo: backport 472c897, ENOSYS for openat2 through syscall();
+     host tar with the CVE-2025-45582 fix otherwise fails every
+     do_package under pseudo
+   - deps-vendor: unzip-native for the cipd packages, which this
+     release's base.bbclass does not add
    - ci: firebase_ffi, ffi-plugin-test and jit_release steps, bluez
      built offline from its vendored cache, timeout-minutes 720
 
