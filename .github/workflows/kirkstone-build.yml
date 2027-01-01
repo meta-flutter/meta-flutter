@@ -620,7 +620,8 @@ jobs:
               echo "::error::no package for $1 in tmp-glibc/deploy/ipk" >&2
               return 1
             fi
-            ar p "$ipk" data.tar.zst | zstd -dc
+            # kirkstone's package_ipk builds with -Z xz, not zstd.
+            ar p "$ipk" data.tar.xz | xz -dc
           }
 
           for app in $apps; do
