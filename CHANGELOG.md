@@ -1,5 +1,28 @@
 # Changelog
 
+December 31, 2026
+1. port scarthgap's #1389, which brought master #1260 through #1387
+   - not ported, as on scarthgap: #1304, the new layer format; #1344
+     and #1348, booleans this bitbake does not read; #1349, master's
+     oe-core pin; master's own rolls
+   - this branch keeps the old layer format, "1" for flags, & in
+     LICENSE, dynamic-layers/, WORKDIR for UNPACKDIR, S on git
+     recipes, and meta-clang kirkstone-clang18 with the clang-layer
+     bbappends
+   - flutter-app-native: inherit, not inherit_defer, for rust-common;
+     bitbake 2.0 has no inherit_defer
+   - meta-lts-mixins kirkstone/rust (Rust 1.92) for cargo hooks
+   - left out: ihs-wl-server-example, whose crate needs Rust 1.94.1
+   - Flutter 3.50.4, libwebrtc 144, firebase-cpp-sdk 14.3.0, Toyota
+     3.3.0
+   - kept from this branch: firebase-cpp-sdk's python3-six-native,
+     sentry's inproc backend on riscv64, buildpaths skips on the
+     ivi-homescreen -dbg packages, and the packagekit_dart step
+   - dropped: wonders 2.2.2 (2.2.7 replaces it) and the rive-text
+     0.4.11 bbappend (rive-text_% covers it)
+   - ci: master's pdfium, libwebrtc, dart app, rive, flutter_scene,
+     firebase_ffi, ffi-plugin-test and jit_release steps
+
 November 17, 2026
 1. roll to Flutter 3.50.0 (#1282)
    - FLUTTER_SDK_TAG 3.47.8 -> 3.50.0, dart-sdk 3.13.7 -> 3.14.0 with the

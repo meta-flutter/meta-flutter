@@ -2,11 +2,11 @@
     {
         "uri": "https://github.com/flutter/packages.git",
         "branch": "main",
-        "ver": "0af905d779d52fc81ffc239c211e8c5956154f34",
         "license_file": "LICENSE",
         "license_type": "BSD-3-Clause",
         "author": "Google",
         "folder": "first-party",
+        "pubvendor": true,
         "ignore": [
             "packages/camera/camera_android_camerax",
             "packages/camera/camera_android_camerax/example",
@@ -14,6 +14,7 @@
             "packages/camera/camera_avfoundation/example",
             "packages/camera/camera_web/example",
             "packages/camera/camera_windows/example",
+            "packages/cross_file/cross_file_web/example",
             "packages/file_selector/file_selector_android/example",
             "packages/file_selector/file_selector/example",
             "packages/file_selector/file_selector_ios/example",
@@ -21,6 +22,7 @@
             "packages/file_selector/file_selector_web/example",
             "packages/file_selector/file_selector_windows/example",
             "packages/flutter_plugin_android_lifecycle/example",
+            "packages/google_adsense/example",
             "packages/google_maps_flutter/google_maps_flutter_ios/example/ios12",
             "packages/google_maps_flutter/google_maps_flutter_ios/example/ios13",
             "packages/google_maps_flutter/google_maps_flutter_ios/example/ios14",
@@ -59,6 +61,7 @@
             "packages/shared_preferences/shared_preferences_foundation/example",
             "packages/shared_preferences/shared_preferences_web/example",
             "packages/shared_preferences/shared_preferences_windows/example",
+            "packages/shared_preferences/shared_preferences_tool",
             "packages/url_launcher/url_launcher_android/example",
             "packages/url_launcher/url_launcher/example",
             "packages/url_launcher/url_launcher_ios/example",
@@ -70,6 +73,8 @@
             "packages/video_player/video_player_android/example",
             "packages/video_player/video_player_avfoundation/example",
             "packages/web_benchmarks/testing/test_app",
+            "packages/webview_flutter/webview_flutter/example",
+            "packages/webview_flutter/webview_flutter_android/example",
             "packages/webview_flutter/webview_flutter_web/example",
             "packages/webview_flutter/webview_flutter_wkwebview/example",
             "packages/google_identity_services_web/example",
@@ -93,34 +98,49 @@
         "license_type": "Apache-2.0 & BSD-3-Clause & OFL-1.1",
         "author": "Google",
         "folder": "first-party",
-        "ignore": [
-            "experimental/linting_tool",
-            "experimental/web_dashboard",
-            "web/_packages/web_startup_analyzer/example",
-            "web/animations",
-            "web_embedding/element_embedding_demo",
-            "web_embedding/ng-flutter/flutter",
-            "web/form_app",
-            "web/game_template",
-            "web/material_3_demo",
-            "web/navigation_and_routing",
-            "web/place_tracker",
-            "web/provider_shopper",
-            "web/simplistic_editor",
-            "web/web_dashboard"
-        ],
-        "compiler_requires_network": [
+        "pubvendor": true,
+        "include": [
             "animations",
-            "desktop_photo_search/fluent_ui",
-            "desktop_photo_search/material",
+            "asset_transformation",
+            "cupertino_gallery",
+            "date_planner",
             "form_app",
-            "infinite_list",
-            "isolate_example",
+            "material_3_demo",
             "navigation_and_routing",
-            "provider_counter",
-            "provider_shopper",
-            "simplistic_calculator",
-            "veggieseasons"
+            "simple_sdf",
+            "simple_shader",
+            "testing_app"
+        ]
+    },
+    {
+        "uri": "https://github.com/flutter/codelabs.git",
+        "branch": "main",
+        "license_file": "LICENSE",
+        "license_type": "BSD-3-Clause",
+        "author": "Google",
+        "folder": "first-party",
+        "pubvendor": true,
+        "include": [
+            "animated-responsive-layout/step_08",
+            "animations/step_05_d",
+            "brick_breaker/step_10",
+            "dart-patterns-and-records/step_12",
+            "deeplink_cookbook",
+            "generate_crossword/step_09",
+            "namer/step_08"
+        ]
+    },
+    {
+        "uri": "https://github.com/flutter/demos.git",
+        "branch": "main",
+        "license_file": "LICENSE",
+        "license_type": "BSD-3-Clause & Apache-2.0 & OFL-1.1",
+        "author": "Google",
+        "folder": "first-party",
+        "pubvendor": true,
+        "include": [
+            "devexp_demos/devtools_companion",
+            "varfont_shader_puzzle"
         ]
     },
     {
@@ -129,7 +149,21 @@
         "license_file": "LICENSE",
         "license_type": "Apache-2.0 & BSD-3-Clause & OFL-1.1",
         "folder": "first-party",
-        "author": "Google"
+        "author": "Google",
+        "pubvendor": true,
+        "src_folder": "games",
+        "src_files": {
+            "samples/multiplayer": [
+                "0001-multiplayer-run-on-Linux-through-firebase_ffi.patch"
+            ]
+        },
+        "variables": {
+            "samples/multiplayer": [
+                "FIREBASE_FFI_PRODUCTS = \"auth database firestore\"",
+                "FIREBASE_FFI_NEEDS_FIRESTORE = \"1\"",
+                "inherit firebase-ffi-app"
+            ]
+        }
     },
     {
         "uri": "https://github.com/gskinnerTeam/flutter-wonderous-app.git",
@@ -138,9 +172,8 @@
         "license_type": "MIT",
         "author": "gskinner team",
         "folder": "third-party",
-        "compiler_requires_network": [
-            ""
-        ]
+        "pubvendor": true,
+        "allow_webview": true
     },
     {
         "uri": "https://github.com/mogol/flutter_secure_storage.git",
@@ -149,25 +182,10 @@
         "license_type": "BSD-3-Clause",
         "author": "German Saprykin",
         "folder": "third-party",
+        "pubvendor": true,
         "ignore": [
             "flutter_secure_storage_windows/example"
         ]
-    },
-    {
-        "uri": "https://github.com/theyakka/qr.flutter.git",
-        "branch": "master",
-        "license_file": "LICENSE",
-        "license_type": "BSD-3-Clause",
-        "author": "Yakka",
-        "folder": "third-party"
-    },
-    {
-        "uri": "https://github.com/bernardpumped/ped.git",
-        "branch": "next_main",
-        "license_file": "COPYING",
-        "license_type": "GPL-3.0-or-later",
-        "author": "Bernard Craddock",
-        "folder": "third-party"
     },
     {
         "uri": "https://github.com/bluefireteam/audioplayers.git",
@@ -176,6 +194,7 @@
         "license_type": "MIT",
         "author": "Luan Nico",
         "folder": "third-party",
+        "pubvendor": true,
         "rdepends": {
             "packages/audioplayers/example": [
                 "gstreamer1.0",
@@ -185,19 +204,13 @@
         }
     },
     {
-        "uri": "https://github.com/knopp/layer_playground.git",
-        "branch": "main",
-        "license_type": "CLOSED",
-        "author": "Matej Knopp",
-        "folder": "third-party"
-    },
-    {
         "uri": "https://github.com/mix1009/desktop_window.git",
         "branch": "master",
         "license_file": "LICENSE",
         "license_type": "MIT",
         "author": "ChunKoo Park",
-        "folder": "third-party"
+        "folder": "third-party",
+        "pubvendor": true
     },
     {
         "uri": "https://github.com/Baseflow/flutter-geolocator.git",
@@ -206,6 +219,7 @@
         "license_type": "MIT",
         "author": "baseflow",
         "folder": "third-party",
+        "pubvendor": true,
         "ignore": [
             "geolocator/example",
             "geolocator_android/example",
@@ -221,14 +235,86 @@
     },
     {
         "uri": "https://github.com/firebase/flutterfire.git",
-        "branch": "master",
+        "branch": "main",
         "license_file": "LICENSE",
         "license_type": "BSD-3-Clause",
         "author": "Google",
         "folder": "first-party",
+        "pubvendor": true,
         "ignore": [
             "tests"
-        ]
+        ],
+        "rdepends": {
+            "packages/firebase_data_connect/firebase_data_connect/example": [
+                "libsqlite3"
+            ]
+        },
+        "variables": {
+            "packages/firebase_data_connect/firebase_data_connect/example": [
+                "# sqlite3's build hook downloads a prebuilt; take the system one.",
+                "# Hooks read user_defines only from the workspace root.",
+                "DEPENDS += \"sqlite3\"",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FLUTTER_NATIVE_USER_DEFINES = '{\"sqlite3\": {\"source\": \"system\", \"name\": \"${libdir}/libsqlite3.so.0\"}}'",
+                "inherit flutter-app-native"
+            ],
+            "packages/firebase_core/firebase_core/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database\"",
+                "inherit firebase-ffi-app"
+            ],
+            "packages/cloud_firestore/cloud_firestore/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database firestore\"",
+                "FIREBASE_FFI_NEEDS_FIRESTORE = \"1\"",
+                "inherit firebase-ffi-app"
+            ],
+            "packages/firebase_auth/firebase_auth/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database\"",
+                "inherit firebase-ffi-app"
+            ],
+            "packages/firebase_database/firebase_database/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database\"",
+                "inherit firebase-ffi-app"
+            ],
+            "packages/firebase_storage/firebase_storage/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database storage\"",
+                "inherit firebase-ffi-app"
+            ],
+            "packages/cloud_functions/cloud_functions/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database functions\"",
+                "inherit firebase-ffi-app"
+            ],
+            "packages/firebase_remote_config/firebase_remote_config/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database remote_config\"",
+                "inherit firebase-ffi-app"
+            ],
+            "packages/firebase_app_check/firebase_app_check/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database app_check firestore\"",
+                "FIREBASE_FFI_NEEDS_FIRESTORE = \"1\"",
+                "inherit firebase-ffi-app"
+            ]
+        },
+        "src_folder": "flutterfire",
+        "src_files": {
+            "*": [
+                "0001-examples-run-on-Linux-through-firebase_ffi.patch"
+            ]
+        }
     },
     {
         "uri": "https://github.com/meta-flutter/tests",
@@ -237,6 +323,7 @@
         "license_type": "BSD-3-Clause",
         "author": "Misc",
         "folder": "third-party",
+        "pubvendor": true,
         "ignore": [
             "localization",
             "plugins"
@@ -249,6 +336,7 @@
         "license_type": "BSD-3-Clause",
         "author": "Flutter Community",
         "folder": "third-party",
+        "pubvendor": true,
         "ignore": [
             "packages/android_alarm_manager_plus/example",
             "packages/android_intent_plus/example"
@@ -261,6 +349,7 @@
         "license_type": "Apache-2.0",
         "author": "David PHAM-VAN",
         "folder": "third-party",
+        "pubvendor": true,
         "rdepends": {
             "demo": [
                 "pdfium"
@@ -276,23 +365,8 @@
         "license_file": "LICENSE",
         "license_type": "BSD-3-Clause",
         "author": "Joel Winarske",
-        "folder": "third-party"
-    },
-    {
-        "uri": "https://github.com/googleads/googleads-mobile-flutter.git",
-        "branch": "main",
-        "license_file": "LICENSE",
-        "license_type": "Apache-2.0",
-        "author": "Goolge Ads",
-        "folder": "first-party"
-    },
-    {
-        "uri": "https://github.com/widgetbakery/pixel_snap",
-        "branch": "main",
-        "license_file": "LICENSE",
-        "license_type": "MIT",
-        "author": "Widget Bakery",
-        "folder": "third-party"
+        "folder": "third-party",
+        "pubvendor": true
     },
     {
         "uri": "https://github.com/google/generative-ai-dart.git",
@@ -301,6 +375,7 @@
         "license_type": "Apache-2.0",
         "author": "Google",
         "folder": "first-party",
+        "pubvendor": true,
         "variables": {
             "samples/flutter_app": [
                 "GOOGLE_API_KEY ??= \"\"",
@@ -310,12 +385,13 @@
         }
     },
     {
-        "uri": "https://github.com/flutter/super_dash",
+        "uri": "https://github.com/flutter-team-archive/super_dash",
         "branch": "main",
         "license_file": "LICENSE",
         "license_type": "BSD-3-Clause",
         "author": "Google",
         "folder": "first-party",
+        "pubvendor": true,
         "entry_files": {
             "": [
                 "main_prod.dart"
@@ -325,30 +401,70 @@
         "src_files": {
             "": [
                 "0001-ivi-homescreen-support.patch",
-                "0001-intl-0.19.0.patch"
+                "0002-Use-firebase_ffi-for-Firebase-on-Linux.patch",
+                "0003-Pin-leap-and-flame_tiled-to-their-February-2024-comm.patch",
+                "0004-Update-intl-to-0.20-and-generate-localizations-into-.patch",
+                "0005-Update-font_awesome_flutter-to-11.patch"
             ]
         },
         "variables": {
             "": [
-                "FLUTTER_BUILD_ARGS = \"bundle --target lib/main_prod.dart --dart-define FLUTTER_APP_FLAVOR=prod\"",
-                "APP_AOT_EXTRA = \"-DFLUTTER_APP_FLAVOR=prod\"",
+                "FLUTTER_BUILD_ARGS = \"bundle --target lib/main_prod.dart\"",
                 "APP_AOT_ENTRY_FILE = \"main_prod.dart\"",
                 "",
-                "do_compile[network] = \"1\""
+                "FIREBASE_FFI_PRODUCTS = \"auth firestore\"",
+                "FIREBASE_FFI_NEEDS_FIRESTORE = \"1\"",
+                "inherit firebase-ffi-app"
+            ]
+        }
+    },
+    {
+        "uri": "https://github.com/flutter-team-archive/pinball",
+        "branch": "main",
+        "license_file": "LICENSE",
+        "license_type": "MIT",
+        "author": "Google",
+        "folder": "first-party",
+        "pubvendor": true,
+        "ignore": [
+            "packages/pinball_components/sandbox"
+        ],
+        "src_folder": "pinball",
+        "src_files": {
+            "": [
+                "0001-Update-intl-to-0.20-and-generate-localizations-into-.patch",
+                "0002-Use-firebase_ffi-for-Firebase-on-Linux.patch",
+                "0003-Run-without-a-Firebase-project.patch",
+                "0004-Update-flame-to-1.38.patch",
+                "0005-Load-the-pooled-sound-effects-as-assets.patch"
+            ]
+        },
+        "variables": {
+            "": [
+                "FIREBASE_FFI_PRODUCTS = \"auth firestore\"",
+                "FIREBASE_FFI_NEEDS_FIRESTORE = \"1\"",
+                "inherit firebase-ffi-app"
             ]
         }
     },
     {
         "uri": "https://github.com/rive-app/rive-flutter.git",
         "branch": "master",
-        "ver": "0.8.4",
+        "rev": "2ab6cc7ab8259155b59744414ba2f5fec75615dc",
         "license_file": "LICENSE",
         "license_type": "MIT",
         "author": "Rive",
         "folder": "third-party",
+        "pubvendor": true,
+        "src_folder": "rive-flutter",
+        "src_files": {
+            "example": [
+                "0001-example-take-rive_native-from-meta-flutter-rive-native.patch"
+            ]
+        },
         "rdepends": {
             "example": [
-                "rive-text"
+                "rive-native-plugin"
             ]
         }
     },
@@ -358,15 +474,44 @@
         "license_file": "LICENSE",
         "license_type": "Apache-2.0",
         "author": "Google",
-        "folder": "first-party"
+        "folder": "first-party",
+        "pubvendor": true,
+        "src_folder": "firebaseui",
+        "src_files": {
+            "*": [
+                "0001-examples-run-on-Linux-through-firebase_ffi.patch"
+            ]
+        },
+        "variables": {
+            "packages/firebase_ui_firestore/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database firestore\"",
+                "FIREBASE_FFI_NEEDS_FIRESTORE = \"1\"",
+                "inherit firebase-ffi-app"
+            ],
+            "packages/firebase_ui_database/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database\"",
+                "inherit firebase-ffi-app"
+            ],
+            "packages/firebase_ui_storage/example": [
+                "# firebase_ffi reads its user_defines at the workspace root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "FIREBASE_FFI_PRODUCTS = \"auth database storage\"",
+                "inherit firebase-ffi-app"
+            ]
+        }
     },
     {
         "uri": "https://github.com/toyota-connected/tcna-packages.git",
-        "branch": "v2.0",
+        "branch": "v3.0",
         "license_file": "LICENSE",
         "license_type": "BSD-3-Clause",
         "author": "Toyota Connected North America",
         "folder": "third-party",
+        "pubvendor": true,
         "ignore": [
             "packages/flatpak",
             "packages/webview/webview_flutter_linux/example"
@@ -380,6 +525,7 @@
         "output_folder": {
             "packages/flatpak/example": "dynamic-layers/gnome-layer/recipes-graphics/flutter-apps"
         }
+
     },
     {
         "uri": "https://github.com/meta-flutter/flutter-tflite.git",
@@ -388,6 +534,7 @@
         "license_type": "Apache-2.0",
         "author": "Amish Garg",
         "folder": "first-party",
+        "pubvendor": true,
         "ignore": [
             "example/audio_classification",
             "example/bertqa",
@@ -419,6 +566,118 @@
         "variables": {
             "example/live_object_detection_ssd_mobilenet": [
                 "\nSRC_URI[model_file.sha256sum] = \"cbdecd08b44c5dea3821f77c5468e2936ecfbf43cde0795a2729fdb43401e58b\""
+            ]
+        }
+    },
+    {
+        "uri": "https://github.com/jwinarske/bluez_native.git",
+        "branch": "main",
+        "rev": "3655dc75016c41057d5b67e436b2e4eb15fe91da",
+        "license_file": "LICENSE",
+        "license_type": "Apache-2.0",
+        "author": "Joel Winarske",
+        "folder": "third-party",
+        "pubvendor": true,
+        "generate_recipes": false
+    },
+    {
+        "uri": "https://github.com/jwinarske/packagekit_dart.git",
+        "branch": "main",
+        "rev": "706534b5e5b6ef36df8b0a34a2922c94c2df948f",
+        "license_file": "LICENSE",
+        "license_type": "Apache-2.0",
+        "author": "Joel Winarske",
+        "folder": "third-party",
+        "pubvendor": true,
+        "generate_recipes": false
+    },
+    {
+        "uri": "https://github.com/jwinarske/firebase_ffi.git",
+        "branch": "main",
+        "rev": "e2e506dbb0498ec4b2811caef1263873737ef4e2",
+        "license_file": "LICENSE",
+        "license_type": "Apache-2.0",
+        "author": "Joel Winarske",
+        "pubvendor": true,
+        "generate_recipes": false,
+        "include": [
+            "example",
+            "packages/cloud_firestore_ffi/example",
+            "packages/cloud_functions_ffi/example",
+            "packages/firebase_app_check_ffi/example",
+            "packages/firebase_auth_ffi/example",
+            "packages/firebase_core_ffi/example",
+            "packages/firebase_database_ffi/example",
+            "packages/firebase_remote_config_ffi/example",
+            "packages/firebase_storage_ffi/example"
+        ],
+        "output_folder": {
+            "example": "recipes-graphics/flutter-apps/third-party/firebase-ffi",
+            "packages/cloud_firestore_ffi/example": "recipes-graphics/flutter-apps/third-party/firebase-ffi",
+            "packages/cloud_functions_ffi/example": "recipes-graphics/flutter-apps/third-party/firebase-ffi",
+            "packages/firebase_app_check_ffi/example": "recipes-graphics/flutter-apps/third-party/firebase-ffi",
+            "packages/firebase_auth_ffi/example": "recipes-graphics/flutter-apps/third-party/firebase-ffi",
+            "packages/firebase_core_ffi/example": "recipes-graphics/flutter-apps/third-party/firebase-ffi",
+            "packages/firebase_database_ffi/example": "recipes-graphics/flutter-apps/third-party/firebase-ffi",
+            "packages/firebase_remote_config_ffi/example": "recipes-graphics/flutter-apps/third-party/firebase-ffi",
+            "packages/firebase_storage_ffi/example": "recipes-graphics/flutter-apps/third-party/firebase-ffi"
+        }
+    },
+    {
+        "uri": "https://github.com/toyota-connected/ivi-homescreen.git",
+        "branch": "v3.0",
+        "rev": "e9c304111ff232bd97813cd32c6db5526611d300",
+        "license_file": "LICENSE",
+        "license_type": "Apache-2.0",
+        "author": "Toyota Connected North America",
+        "pubvendor": true,
+        "generate_recipes": false,
+        "output_folder": {
+            "examples/cockpit_demo": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/gesture_playground": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/hardware_keyboard_test": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/keyboard_test": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/mcp_drive_test": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/multi_touch_test": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/multi_view_test": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/osgi_activator_test": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/platform_info_test": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/pv_bench": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/scroll_bench": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/stopwatch_stress_test": "../meta-flutter/recipes-graphics/toyota/pubvendor",
+            "test/integration/watchdog_test": "../meta-flutter/recipes-graphics/toyota/pubvendor"
+        }
+    },
+    {
+        "uri": "https://github.com/bdero/flutter_scene.git",
+        "branch": "master",
+        "rev": "2dc99664966035be003851e1b507f30b19907be9",
+        "license_file": "LICENSE",
+        "license_type": "MIT",
+        "author": "Brandon DeRosier",
+        "folder": "third-party",
+        "pubvendor": true,
+        "include": [
+            "examples/flutter_app"
+        ],
+        "src_folder": "flutter_scene",
+        "src_files": {
+            "examples/flutter_app": [
+                "0001-Build-the-native-libraries-from-source-for-Yocto.patch",
+                "config.toml"
+            ]
+        },
+        "variables": {
+            "examples/flutter_app": [
+                "# A pub workspace: hooks read user_defines from the root.",
+                "FLUTTER_PUB_ROOT = \"\"",
+                "# rapier builds with cargo.",
+                "FLUTTER_NATIVE_CARGO = \"1\"",
+                "# soloud, box3d and flutter_scene_input build with CBuilder.",
+                "FLUTTER_NATIVE_CC = \"1\"",
+                "# ivi-homescreen reads the engine switches from the bundle.",
+                "APP_CONFIG = \"flutter_scene/config.toml\"",
+                "inherit flutter-app-native"
             ]
         }
     }

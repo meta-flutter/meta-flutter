@@ -9,8 +9,7 @@ DESCRIPTION = "Multi-monitor single-engine integration test for ivi-homescreen. 
 Flutter engine renders to N views, one per output; a shared tick counter \
 proves a single engine drives every monitor."
 
+PUBSPEC_APPNAME = "multi_view_test"
 require ivi-homescreen-test.inc
 
 # Ships a pubspec.lock, so the resolve is pinned rather than ignored.
-
-PUBSPEC_APPNAME = "multi_view_test"

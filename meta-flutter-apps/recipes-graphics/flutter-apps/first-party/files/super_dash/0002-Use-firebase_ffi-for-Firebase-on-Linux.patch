@@ -1,0 +1,94 @@
+From 45b7e7d4a4943b4dc73066b2b91a190f39f9902c Mon Sep 17 00:00:00 2001
+From: Joel Winarske <joel.winarske@linux.com>
+Date: Mon, 21 Dec 2026 07:26:41 -0800
+Subject: [PATCH 2/5] Use firebase_ffi for Firebase on Linux
+
+FlutterFire has no Linux implementations.  firebase_core_ffi,
+firebase_auth_ffi and cloud_firestore_ffi implement its platform
+interfaces over the Firebase C++ SDK, so the app keeps using
+firebase_core, firebase_auth and cloud_firestore.  They target
+FlutterFire's current majors: firebase_core 4, firebase_auth 6 and
+cloud_firestore 6, here and in the two repository packages.
+
+firebase_analytics is dropped: it is declared but never imported, and
+firebase_ffi has no implementation of it.
+
+The hooks block configures firebase_ffi's build hook for Auth and
+Firestore.  with_firebase: false is the host default; a build against
+the SDK replaces the block.
+
+Upstream-Status: Inappropriate [upstream archived]
+Signed-off-by: Joel Winarske <joel.winarske@linux.com>
+---
+ .../authentication_repository/pubspec.yaml    |  6 +++---
+ packages/leaderboard_repository/pubspec.yaml  |  2 +-
+ pubspec.yaml                                  | 20 +++++++++++++++----
+ 3 files changed, 20 insertions(+), 8 deletions(-)
+
+diff --git a/packages/authentication_repository/pubspec.yaml b/packages/authentication_repository/pubspec.yaml
+index a4ca2fa..35fa475 100644
+--- a/packages/authentication_repository/pubspec.yaml
++++ b/packages/authentication_repository/pubspec.yaml
+@@ -9,9 +9,9 @@ environment:
+ 
+ dependencies:
+   equatable: ^2.0.5
+-  firebase_auth: ^4.12.1
+-  firebase_core: ^2.21.0
+-  firebase_core_platform_interface: ^5.0.0
++  firebase_auth: ^6.0.0
++  firebase_core: ^4.0.0
++  firebase_core_platform_interface: ^8.1.1
+   flutter:
+     sdk: flutter
+   plugin_platform_interface: ^2.1.6
+diff --git a/packages/leaderboard_repository/pubspec.yaml b/packages/leaderboard_repository/pubspec.yaml
+index 62c1f0b..7c50730 100644
+--- a/packages/leaderboard_repository/pubspec.yaml
++++ b/packages/leaderboard_repository/pubspec.yaml
+@@ -8,7 +8,7 @@ environment:
+   flutter: ">=3.10.0"
+ 
+ dependencies:
+-  cloud_firestore: ^4.12.1
++  cloud_firestore: ^6.0.0
+   equatable: ^2.0.5
+   flutter:
+     sdk: flutter
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 9e1e0f5..75a8062 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -14,12 +14,14 @@ dependencies:
+   authentication_repository:
+     path: packages/authentication_repository
+   bloc: ^8.1.2
+-  cloud_firestore: ^4.15.6
++  cloud_firestore: ^6.0.0
++  cloud_firestore_ffi: ^0.2.0
+   equatable: ^2.0.5
+   file_selector: ^1.0.1
+-  firebase_analytics: ^10.8.7
+-  firebase_auth: ^4.17.6
+-  firebase_core: ^2.25.5
++  firebase_auth: ^6.0.0
++  firebase_auth_ffi: ^0.2.0
++  firebase_core: ^4.0.0
++  firebase_core_ffi: ^0.2.0
+   flame: ^1.10.0
+   flame_behaviors: ^1.0.0
+   flame_tiled: ^1.15.0
+@@ -97,3 +99,13 @@ flutter_launcher_icons:
+   macos:
+     generate: true
+     image_path: 'android_icon.png'
++
++# firebase_ffi's build hook.  with_firebase: false builds the library
++# without the Firebase C++ SDK, so pub get and analyze need nothing
++# installed; a build against the SDK replaces this block, as the
++# meta-flutter recipe does.
++hooks:
++  user_defines:
++    firebase_ffi:
++      products: [auth, firestore]
++      with_firebase: false

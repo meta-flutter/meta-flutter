@@ -41,12 +41,13 @@ tools/roll_meta_flutter.py --channel=dev
 tools/roll_meta_flutter.py --version=3.47.1    # a specific version
 ```
 
-It rolls `FLUTTER_SDK_TAG`, the dart-sdk recipe, and every app in
+It rolls `FLUTTER_SDK_TAG`, the dart-sdk recipe, the `-deps.inc` of
+flutter-engine and dart-sdk, and every app in
 `meta-flutter-apps/conf/flutter-apps.json`.
 
 ## Reading the output
 
-The roll is not silent and is not always successful. Three things it reports
+The roll is not silent and is not always successful. Four things it reports
 are worth reading before opening the PR.
 
 ### Failures
@@ -67,6 +68,12 @@ Before #863 these were swallowed -- the work ran in a thread pool whose futures
 were never read, so the roll printed "Repos Cloned" and exited 0 having
 generated nothing for that repo. A roll that exits 0 has rolled everything it
 was asked to.
+
+### Engine and dart-sdk dependencies
+
+The roll prints each dependency the new version adds or drops.  It stops when
+a hook was added or dropped, or when something the recipe's `-deps.json`
+excludes is gone.  Edit that file, see `depsvendor/README.md`, and roll again.
 
 ### Skipped apps
 
@@ -110,6 +117,11 @@ This is deliberately conservative: a constraint it cannot parse, a missing
 misfires drops an app silently, which is worse than the build failure it
 prevents. Use the manifest's `ignore` list for deliberate exclusions, so
 "we do not want this" and "this cannot work here" stay distinguishable.
+
+For a repo where only a few apps are wanted, `include` names them instead,
+and only those get a recipe.  flutter/codelabs keeps a copy of each app per
+tutorial step, so its entry lists the last step of each codelab.  An
+`include` entry that names no app fails the roll for that repo.
 
 ### Vendored lockfiles
 
@@ -210,3 +222,11 @@ python -m pytest tools -q
 Runs in CI on every change under `tools/`, against two Python versions, plus a
 real offline `pub get` against two Dart SDKs -- the staged pub cache layout is
 a pub internal, so only a real resolve shows it is one pub accepts.
+
+## Rolling a recipe that vendors DEPS
+
+The roll does not do this yet.  After changing `SRCREV` in the recipe:
+
+    tools/depsvendor/depsvendor.py <dir>/<bpn>-deps.json --recipe <dir>/<bpn>_<pv>.bb
+
+See `tools/depsvendor/README.md`.
