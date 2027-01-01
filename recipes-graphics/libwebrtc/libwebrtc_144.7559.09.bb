@@ -139,10 +139,13 @@ GN_HOST_ARCH = "${@gn_host_arch_name(d)}"
 # no screen-grab API and capture goes through xdg-desktop-portal + PipeWire.
 # rtc_use_x11 is the parallel X11 backend. So when the distro has both, prefer
 # Wayland and leave the libX* tail out entirely.
+#
+# Not pipewire or desktop-capture on kirkstone: meta-oe carries pipewire
+# 0.3.50, and webrtc's capture code includes spa/param/format-types.h,
+# which 0.3.50 does not have.
 PACKAGECONFIG ??= "\
-    ${@bb.utils.filter('DISTRO_FEATURES', 'pulseaudio pipewire', d)} \
+    ${@bb.utils.filter('DISTRO_FEATURES', 'pulseaudio', d)} \
     ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', '', bb.utils.filter('DISTRO_FEATURES', 'x11', d), d)} \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'pipewire', 'desktop-capture', '', d)} \
 "
 PACKAGECONFIG[pulseaudio] = "rtc_include_pulse_audio=true,rtc_include_pulse_audio=false,pulseaudio"
 # X11 desktop capture backend (Xcomposite/Xdamage/Xfixes/Xrandr). Enabled only
