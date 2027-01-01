@@ -1,5 +1,11 @@
 # Changelog
 
+January 1, 2027
+1. meta-lts-mixins from meta-flutter's fork, branch kirkstone/rust-1.94.1:
+   upstream kirkstone/rust plus scarthgap/rust's 1.93, 1.94 and 1.94.1
+   upgrades
+   - ihs-wl-server-example back, as a dynamic layer on it
+
 December 31, 2026
 1. port scarthgap's #1389, which brought master #1260 through #1387
    - not ported, as on scarthgap: #1304, the new layer format; #1344
