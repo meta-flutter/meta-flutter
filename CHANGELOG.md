@@ -1,5 +1,27 @@
 # Changelog
 
+January 1, 2027
+1. port kirkstone's #1390 and #1391, which brought master #1260 through
+   #1387
+   - merged file by file from kirkstone, with every override rewritten
+     to the _ form this bitbake reads
+   - this branch keeps the old layer format, "1" for flags, & in
+     LICENSE, dynamic-layers/, WORKDIR for UNPACKDIR, S on git
+     recipes, and meta-clang dunfell-clang14 with the clang-layer
+     bbappends
+   - Flutter 3.50.4, firebase-cpp-sdk 14.3.0, Toyota 3.3.0, pub
+     vendoring for the app recipes, dart-sdk 3.14.4
+   - kept from this branch: libwebrtc 125 and pdfium 130 with the gn
+     and cipd fetchers and depot-tools-native they fetch through, the
+     rive example on rive-text, PRIVATE_LIBS_${PN} on bluez_native, and
+     the dunfell comments on flutter-engine's musl SRC_URI and WORKDIR
+   - left out, as nothing provides Rust here (no dunfell/rust in
+     meta-lts-mixins): rive-native-plugin and premake5-native,
+     flutter_scene, ihs-wl-server-example, ihs-vss-location and its
+     example, and ivi-homescreen's vss-location PACKAGECONFIG
+   - ci: firebase_ffi, ffi-plugin-test and jit_release steps, bluez
+     built offline from its vendored cache, timeout-minutes 720
+
 November 17, 2026
 1. roll to Flutter 3.50.0 (#1281)
    - FLUTTER_SDK_TAG 3.47.8 -> 3.50.0, dart-sdk 3.13.7 -> 3.14.0 with the

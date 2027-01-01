@@ -1,0 +1,36 @@
+From dad51bcbb88fc751ab49ad28e52f19965a6cbf65 Mon Sep 17 00:00:00 2001
+From: Joel Winarske <joel.winarske@linux.com>
+Date: Mon, 21 Dec 2026 07:26:41 -0800
+Subject: [PATCH 3/5] Pin leap and flame_tiled to their February 2024 commits
+
+The dependency_overrides follow leap's vgv branch and flame's main.
+Both have moved on: leap now wants tiled ^0.10.1 and flame_tiled
+^0.12.0, so neither resolves against the other.  Pin each to the last
+commit before this app's own, which is what it was written against.
+Current leap is a different API.
+
+Upstream-Status: Inappropriate [upstream archived]
+Signed-off-by: Joel Winarske <joel.winarske@linux.com>
+---
+ pubspec.yaml | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 75a8062..6acb213 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -58,12 +58,12 @@ dependency_overrides:
+   flame_tiled:
+     git:
+       url: https://github.com/flame-engine/flame.git
+-      ref: main
++      ref: e434bafb15fc486c51b43aaa9d9190b8b7e783cb
+       path: packages/flame_tiled
+   leap:
+     git:
+       url: https://github.com/VeryGoodOpenSource/leap.git
+-      ref: vgv
++      ref: aa63e24a7e549d8a0dafdb61ed48034f78de333e
+       path: packages/leap
+ 
+ flutter:

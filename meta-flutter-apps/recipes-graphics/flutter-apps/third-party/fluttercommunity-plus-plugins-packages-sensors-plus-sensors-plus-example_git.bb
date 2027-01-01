@@ -19,13 +19,18 @@ SRC_URI = "git://github.com/fluttercommunity/plus_plugins.git;lfs=1;branch=main;
 
 S = "${WORKDIR}/git"
 
-PUB_CACHE_EXTRA_ARCHIVE_PATH = "${WORKDIR}/pub_cache/bin"
-PUB_CACHE_EXTRA_ARCHIVE_CMD = "flutter pub global activate melos; \
-    melos bootstrap"
-
 PUBSPEC_APPNAME = "sensors_plus_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "fluttercommunity-plus-plugins-packages-sensors-plus-sensors-plus-example"
-PUBSPEC_IGNORE_LOCKFILE = "1"
+PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/sensors_plus/sensors_plus/example"
 
 inherit flutter-app
+
+FILESEXTRAPATHS_prepend := "${THISDIR}:"
+SRC_URI += "file://fluttercommunity-plus-plugins-packages-sensors-plus-sensors-plus-example-pubspec.lock"
+require fluttercommunity-plus-plugins-packages-sensors-plus-sensors-plus-example-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}/${FLUTTER_APPLICATION_PATH}"
+PUBSPEC_LOCK_FILE = "fluttercommunity-plus-plugins-packages-sensors-plus-sensors-plus-example-pubspec.lock"
+SRC_URI += "file://fluttercommunity-plus-plugins-packages-sensors-plus-sensors-plus-example-pubspec_overrides.yaml"
+PUBSPEC_OVERRIDES_FILE = "fluttercommunity-plus-plugins-packages-sensors-plus-sensors-plus-example-pubspec_overrides.yaml"

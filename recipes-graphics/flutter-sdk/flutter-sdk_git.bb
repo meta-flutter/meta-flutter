@@ -99,7 +99,7 @@ python () {
 # unknown parameter. The files landed in ${WORKDIR} and were never installed.
 #
 # Placement would not have survived anyway: ${D} does not exist at do_unpack,
-# and do_unpack:append used to delete ${S}/bin/cache outright. The archive
+# and do_unpack_append used to delete ${S}/bin/cache outright. The archive
 # ships the fonts, which is why the dead entry looked like it worked.
 #
 # Fetching precache artifacts declaratively is #711 and needs more than a

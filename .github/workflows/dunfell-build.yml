@@ -98,6 +98,11 @@ jobs:
     # self-hosted and Linux (built-in labels cannot be removed), so without an
     # arch label it would pick these jobs up too. See #1286.
     runs-on: [self-hosted, linux, X64]
+    # The default is 360 and qemuarm needs more than that on the slower
+    # runner: a measured run reached step 23 of 29 at exactly 6h00m00s and
+    # was cancelled mid-step, where the same job on the faster runner takes
+    # 1h26m. 720 still catches a wedged job long before GitHub's own cap.
+    timeout-minutes: 720
 
     container:
       image: ghcr.io/meta-flutter/meta-flutter/ubuntu-22-dev:main
@@ -489,13 +494,19 @@ jobs:
           . ./openembedded-core/oe-init-build-env
           bitbake dart-example-hello
 
+      # bluez_native: compiles a vendored sdbus-c++ from its own hook.
       - name: Build jwinarske-bluez-native-flutter-ble-scanner
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
         shell: bash
         working-directory: ../dunfell-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
-          bitbake jwinarske-bluez-native-flutter-ble-scanner
+          APP=jwinarske-bluez-native-flutter-ble-scanner
+          # Vendored pub cache, and the first app with a build hook to have
+          # one: fetch, then build with the network off, so a package the
+          # fragment does not declare fails here.
+          bitbake --runall=fetch "$APP"
+          BB_NO_NETWORK=1 bitbake "$APP"
 
       # A generated app recipe, through do_populate_lic only. The apps above
       # are hand-maintained and carry their own S, so none of them caught the
@@ -508,6 +519,136 @@ jobs:
         run: |
           . ./openembedded-core/oe-init-build-env
           bitbake -c populate_lic meta-flutter-video-player-linux-example-video-player-example
+
+      - name: Build the firebase_ffi apps
+        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
+        shell: bash
+        working-directory: ../dunfell-linux-dummy
+        run: |
+          . ./openembedded-core/oe-init-build-env
+          # The demo and the package examples, less cloud_firestore's, which
+          # needs FIREBASE_WITH_FIRESTORE.  Vendored pub cache: fetch, then
+          # build with the network off.
+          APPS="jwinarske-firebase-ffi-firebase-ffi-demo"
+          for p in cloud-functions firebase-app-check firebase-auth \
+                   firebase-core firebase-database firebase-remote-config \
+                   firebase-storage; do
+            APPS="$APPS jwinarske-firebase-ffi-$p-ffi-example"
+          done
+          bitbake --runall=fetch $APPS
+          BB_NO_NETWORK=1 bitbake $APPS
+          # The hook's library has to reach each package, not just build.
+          for app in $APPS; do
+            if ! oe-pkgdata-util list-pkg-files $app \
+                | grep -q '/libfirebase_ffi\.so$'; then
+              echo "::error::libfirebase_ffi.so is not in the $app package"
+              exit 1
+            fi
+          done
+
+      # An app whose only plugin is an FFI plugin: listed, but with no
+      # registrant, which the registrant checks (#908) have to accept.
+      - name: Build ffi-plugin-test
+        # One machine: nothing it checks depends on the target.
+        if: ${{ !cancelled() && steps.base.outcome == 'success' && matrix.machine == 'qemuarm64' }}
+        shell: bash
+        working-directory: ../dunfell-linux-dummy
+        run: |
+          . ./openembedded-core/oe-init-build-env
+          bitbake ffi-plugin-test
+
+      # jit_release: an engine mode no other step builds, and an app kernel the
+      # layer compiles itself, since flutter_tools no longer does (#1245). Its
+      # own build dir, so the engine PACKAGECONFIG change does not re-sign every
+      # app in build/. DL_DIR and SSTATE_DIR are shared as for build-musl. The
+      # packages are uploaded so the kernels can be run on a board.
+      #
+      # hello_world for the kernel; bluez_native for native assets, whose
+      # libraries flutter-app-native installs for jit_release too.
+      - name: Build jit_release apps
+        id: jit
+        # One machine: arm64, what the boards to run it on are.
+        if: ${{ !cancelled() && steps.base.outcome == 'success' && matrix.machine == 'qemuarm64' }}
+        shell: bash
+        working-directory: ../dunfell-linux-dummy
+        run: |
+          apps="flutter-sdk-examples-hello-world jwinarske-bluez-native-flutter-ble-scanner"
+          native_app=jwinarske-bluez-native-flutter-ble-scanner
+          rm -rf build-jit
+          mkdir -p build-jit/conf
+          cp build/conf/bblayers.conf build/conf/local.conf build-jit/conf/
+          {
+            echo 'PACKAGECONFIG_remove_pn-flutter-engine = "release"'
+            echo 'PACKAGECONFIG_append_pn-flutter-engine = " jit_release"'
+            for app in $apps; do
+              echo "FLUTTER_APP_RUNTIME_MODES_pn-$app = \"jit_release\""
+            done
+            echo "RM_WORK_EXCLUDE += \"$apps\""
+          } >> build-jit/conf/local.conf
+          . ./openembedded-core/oe-init-build-env build-jit > /dev/null
+          bitbake $apps
+
+          # Checked in the packages, not image/: a recipe restored from sstate
+          # has no image directory. Listings go to a variable first, as a
+          # grep -q that exits early fails the pipe under pipefail.
+          ipk_data() {
+            local ipk
+            ipk=$(find tmp-glibc/deploy/ipk -name "$1_*.ipk" | head -n1)
+            if [ -z "$ipk" ]; then
+              echo "::error::no package for $1 in tmp-glibc/deploy/ipk" >&2
+              return 1
+            fi
+            # dunfell's package_ipk builds with -Z xz, not zstd.
+            ar p "$ipk" data.tar.xz | xz -dc
+          }
+
+          for app in $apps; do
+            list=$(ipk_data $app | tar tv)
+            if ! awk '$3 > 0 && $NF ~ /\/jit_release\/data\/flutter_assets\/kernel_blob\.bin$/' <<< "$list" | grep -q .; then
+              echo "::error::$app has no jit_release kernel_blob.bin, or an empty one"
+              exit 1
+            fi
+            if grep -q '/jit_release/lib/libapp\.so$' <<< "$list"; then
+              echo "::error::$app installed a libapp.so for jit_release"
+              exit 1
+            fi
+            grep 'jit_release/data/flutter_assets/kernel_blob\.bin$' <<< "$list"
+          done
+
+          list=$(ipk_data $native_app | tar tv)
+          if ! grep -qE '/jit_release/lib/native_assets/[^/]+\.so$' <<< "$list"; then
+            echo "::error::$native_app installed no native assets for jit_release"
+            exit 1
+          fi
+          # Each bundled library is named by its path on target, so dlopen
+          # does not search for it.
+          manifest=$(ipk_data $native_app | tar xO --wildcards '*/jit_release/data/flutter_assets/NativeAssetsManifest.json')
+          if ! grep -qE '"absolute","/[^"]+/jit_release/lib/native_assets/[^"/]+\.so"' <<< "$manifest"; then
+            echo "::error::$native_app's NativeAssetsManifest.json does not name its libraries by path"
+            exit 1
+          fi
+          grep -E '/jit_release/lib/native_assets/' <<< "$list"
+
+          # upload-artifact takes no '..' in a path, so hand it an absolute one.
+          out=$(realpath ..)/jit-release-artifact
+          rm -rf "$out"
+          mkdir -p "$out"
+          for app in $apps; do
+            find tmp-glibc/deploy -name "$app[-_]*" -type f -exec cp {} "$out"/ \;
+          done
+          find tmp-glibc/deploy \( -name 'flutter-engine_*' -o -name 'flutter-engine-jit-release[-_]*' \) \
+            -type f -exec cp {} "$out"/ \;
+          ls -l "$out"
+          echo "dir=$out" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the jit_release packages
+        if: ${{ !cancelled() && steps.jit.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: jit-release-qemuarm64
+          path: ${{ steps.jit.outputs.dir }}
+          if-no-files-found: error
+          retention-days: 14
 
       # Only reached when every step above succeeded; a failed or cancelled run
       # leaves the marker behind for the next one to act on.

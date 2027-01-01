@@ -1,0 +1,630 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Joel Winarske <joel.winarske@linux.com>
+Date: Fri, 25 Dec 2026 10:12:10 -0800
+Subject: [PATCH] examples: run on Linux through firebase_ffi
+
+FlutterFire has no Linux implementation; firebase_ffi provides one on
+the Firebase C++ SDK.  For the core, auth, firestore, database,
+storage, functions, remote_config and app_check examples:
+
+- the *_ffi packages and firebase_ffi as dependencies
+- Linux options for a demo- project, which only the Local Emulator
+  Suite serves, so nothing reaches a live project
+- the emulator host from $FIREBASE_EMULATOR_HOST on Linux, so a VM or
+  device can reach it; auth and app_check's Firestore use the
+  emulator on Linux
+
+Upstream-Status: Inappropriate [meta-flutter specific]
+Signed-off-by: Joel Winarske <joel.winarske@linux.com>
+---
+ .../example/lib/firebase_options.dart         | 23 +++++++++++++++++++
+ .../cloud_firestore/example/lib/main.dart     |  2 +-
+ .../cloud_firestore/example/pubspec.yaml      |  4 ++++
+ .../example/lib/firebase_options.dart         | 23 +++++++++++++++++++
+ .../cloud_functions/example/lib/main.dart     |  2 +-
+ .../cloud_functions/example/pubspec.yaml      |  4 ++++
+ .../example/lib/firebase_options.dart         | 23 +++++++++++++++++++
+ .../firebase_app_check/example/lib/main.dart  |  7 ++++++
+ .../firebase_app_check/example/pubspec.yaml   |  5 ++++
+ .../example/lib/firebase_options.dart         | 23 +++++++++++++++++++
+ .../firebase_auth/example/lib/main.dart       |  7 ++++--
+ .../firebase_auth/example/pubspec.yaml        |  3 +++
+ .../example/lib/firebase_options.dart         | 23 +++++++++++++++++++
+ .../firebase_core/example/pubspec.yaml        |  2 ++
+ .../example/lib/firebase_options.dart         | 23 +++++++++++++++++++
+ .../firebase_database/example/lib/main.dart   |  2 +-
+ .../firebase_database/example/pubspec.yaml    |  4 ++++
+ .../example/lib/firebase_options.dart         | 23 +++++++++++++++++++
+ .../example/pubspec.yaml                      |  3 +++
+ .../example/lib/firebase_options.dart         | 23 +++++++++++++++++++
+ .../firebase_storage/example/lib/main.dart    |  2 +-
+ .../firebase_storage/example/pubspec.yaml     |  4 ++++
+ 22 files changed, 229 insertions(+), 6 deletions(-)
+
+diff --git a/packages/cloud_firestore/cloud_firestore/example/lib/firebase_options.dart b/packages/cloud_firestore/cloud_firestore/example/lib/firebase_options.dart
+index a73209882..6a996a789 100644
+--- a/packages/cloud_firestore/cloud_firestore/example/lib/firebase_options.dart
++++ b/packages/cloud_firestore/cloud_firestore/example/lib/firebase_options.dart
+@@ -3,6 +3,8 @@
+ // BSD-style license that can be found in the LICENSE file.
+ 
+ // Generated for CI builds and emulator tests. These are not real credentials.
++import 'dart:io' as io;
++
+ import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+ import 'package:flutter/foundation.dart'
+     show defaultTargetPlatform, kIsWeb, TargetPlatform;
+@@ -17,6 +19,7 @@ class DefaultFirebaseOptions {
+       TargetPlatform.iOS => ios,
+       TargetPlatform.macOS => macos,
+       TargetPlatform.windows => windows,
++      TargetPlatform.linux => linux,
+       _ => throw UnsupportedError(
+         'DefaultFirebaseOptions are not supported for this platform.',
+       ),
+@@ -58,4 +61,24 @@ class DefaultFirebaseOptions {
+     authDomain: 'flutterfire-e2e-tests.firebaseapp.com',
+     storageBucket: 'flutterfire-e2e-tests.appspot.com',
+   );
++
++  /// Linux, through firebase_ffi.  A demo- project, which only the Local
++  /// Emulator Suite serves: nothing here reaches a live project.
++  static const linux = FirebaseOptions(
++    apiKey: 'dummy-api-key',
++    appId: '1:123456789012:web:0000000000000000000000',
++    messagingSenderId: '123456789012',
++    projectId: 'demo-meta-flutter',
++    databaseURL: 'https://demo-meta-flutter-default-rtdb.firebaseio.com',
++    storageBucket: 'demo-meta-flutter.appspot.com',
++  );
++}
++
++/// The host running the Local Emulator Suite.  On Linux it is
++/// $FIREBASE_EMULATOR_HOST when set, so a device or VM can reach it.
++String firebaseEmulatorHost(String fallback) {
++  if (kIsWeb || defaultTargetPlatform != TargetPlatform.linux) {
++    return fallback;
++  }
++  return io.Platform.environment['FIREBASE_EMULATOR_HOST'] ?? fallback;
+ }
+diff --git a/packages/cloud_firestore/cloud_firestore/example/lib/main.dart b/packages/cloud_firestore/cloud_firestore/example/lib/main.dart
+index 2967cd721..1b6366b43 100755
+--- a/packages/cloud_firestore/cloud_firestore/example/lib/main.dart
++++ b/packages/cloud_firestore/cloud_firestore/example/lib/main.dart
+@@ -35,7 +35,7 @@ Future<void> main() async {
+     persistenceEnabled: true,
+   );
+   if (shouldUseFirestoreEmulator) {
+-    FirebaseFirestore.instance.useFirestoreEmulator('localhost', 8080);
++    FirebaseFirestore.instance.useFirestoreEmulator(firebaseEmulatorHost('localhost'), 8080);
+   }
+ 
+   runApp(FirestoreExampleApp());
+diff --git a/packages/cloud_firestore/cloud_firestore/example/pubspec.yaml b/packages/cloud_firestore/cloud_firestore/example/pubspec.yaml
+index a85b9d847..94a24f3d1 100755
+--- a/packages/cloud_firestore/cloud_firestore/example/pubspec.yaml
++++ b/packages/cloud_firestore/cloud_firestore/example/pubspec.yaml
+@@ -7,6 +7,10 @@ environment:
+   flutter: '>=3.44.0'
+ 
+ dependencies:
++  cloud_firestore_ffi: ^0.2.1
++  firebase_auth_ffi: ^0.2.1
++  firebase_core_ffi: ^0.2.0
++  firebase_ffi: ^0.2.2
+   cloud_firestore: ^7.1.0
+   firebase_core: ^5.1.0
+   flutter:
+diff --git a/packages/cloud_functions/cloud_functions/example/lib/firebase_options.dart b/packages/cloud_functions/cloud_functions/example/lib/firebase_options.dart
+index a73209882..6a996a789 100644
+--- a/packages/cloud_functions/cloud_functions/example/lib/firebase_options.dart
++++ b/packages/cloud_functions/cloud_functions/example/lib/firebase_options.dart
+@@ -3,6 +3,8 @@
+ // BSD-style license that can be found in the LICENSE file.
+ 
+ // Generated for CI builds and emulator tests. These are not real credentials.
++import 'dart:io' as io;
++
+ import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+ import 'package:flutter/foundation.dart'
+     show defaultTargetPlatform, kIsWeb, TargetPlatform;
+@@ -17,6 +19,7 @@ class DefaultFirebaseOptions {
+       TargetPlatform.iOS => ios,
+       TargetPlatform.macOS => macos,
+       TargetPlatform.windows => windows,
++      TargetPlatform.linux => linux,
+       _ => throw UnsupportedError(
+         'DefaultFirebaseOptions are not supported for this platform.',
+       ),
+@@ -58,4 +61,24 @@ class DefaultFirebaseOptions {
+     authDomain: 'flutterfire-e2e-tests.firebaseapp.com',
+     storageBucket: 'flutterfire-e2e-tests.appspot.com',
+   );
++
++  /// Linux, through firebase_ffi.  A demo- project, which only the Local
++  /// Emulator Suite serves: nothing here reaches a live project.
++  static const linux = FirebaseOptions(
++    apiKey: 'dummy-api-key',
++    appId: '1:123456789012:web:0000000000000000000000',
++    messagingSenderId: '123456789012',
++    projectId: 'demo-meta-flutter',
++    databaseURL: 'https://demo-meta-flutter-default-rtdb.firebaseio.com',
++    storageBucket: 'demo-meta-flutter.appspot.com',
++  );
++}
++
++/// The host running the Local Emulator Suite.  On Linux it is
++/// $FIREBASE_EMULATOR_HOST when set, so a device or VM can reach it.
++String firebaseEmulatorHost(String fallback) {
++  if (kIsWeb || defaultTargetPlatform != TargetPlatform.linux) {
++    return fallback;
++  }
++  return io.Platform.environment['FIREBASE_EMULATOR_HOST'] ?? fallback;
+ }
+diff --git a/packages/cloud_functions/cloud_functions/example/lib/main.dart b/packages/cloud_functions/cloud_functions/example/lib/main.dart
+index 8714120e9..610497965 100644
+--- a/packages/cloud_functions/cloud_functions/example/lib/main.dart
++++ b/packages/cloud_functions/cloud_functions/example/lib/main.dart
+@@ -18,7 +18,7 @@ Future<void> main() async {
+ 
+   // You should have the Functions Emulator running locally to use it
+   // https://firebase.google.com/docs/functions/local-emulator
+-  FirebaseFunctions.instance.useFunctionsEmulator('localhost', 5001);
++  FirebaseFunctions.instance.useFunctionsEmulator(firebaseEmulatorHost('localhost'), 5001);
+ 
+   runApp(MyApp());
+ }
+diff --git a/packages/cloud_functions/cloud_functions/example/pubspec.yaml b/packages/cloud_functions/cloud_functions/example/pubspec.yaml
+index f8bfd5ed7..dfdc1e295 100644
+--- a/packages/cloud_functions/cloud_functions/example/pubspec.yaml
++++ b/packages/cloud_functions/cloud_functions/example/pubspec.yaml
+@@ -7,6 +7,10 @@ environment:
+   flutter: '>=3.44.0'
+ 
+ dependencies:
++  cloud_functions_ffi: ^0.2.1
++  firebase_auth_ffi: ^0.2.1
++  firebase_core_ffi: ^0.2.0
++  firebase_ffi: ^0.2.2
+   cloud_functions: ^7.0.1
+   firebase_core: ^5.1.0
+   flutter:
+diff --git a/packages/firebase_app_check/firebase_app_check/example/lib/firebase_options.dart b/packages/firebase_app_check/firebase_app_check/example/lib/firebase_options.dart
+index a73209882..6a996a789 100644
+--- a/packages/firebase_app_check/firebase_app_check/example/lib/firebase_options.dart
++++ b/packages/firebase_app_check/firebase_app_check/example/lib/firebase_options.dart
+@@ -3,6 +3,8 @@
+ // BSD-style license that can be found in the LICENSE file.
+ 
+ // Generated for CI builds and emulator tests. These are not real credentials.
++import 'dart:io' as io;
++
+ import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+ import 'package:flutter/foundation.dart'
+     show defaultTargetPlatform, kIsWeb, TargetPlatform;
+@@ -17,6 +19,7 @@ class DefaultFirebaseOptions {
+       TargetPlatform.iOS => ios,
+       TargetPlatform.macOS => macos,
+       TargetPlatform.windows => windows,
++      TargetPlatform.linux => linux,
+       _ => throw UnsupportedError(
+         'DefaultFirebaseOptions are not supported for this platform.',
+       ),
+@@ -58,4 +61,24 @@ class DefaultFirebaseOptions {
+     authDomain: 'flutterfire-e2e-tests.firebaseapp.com',
+     storageBucket: 'flutterfire-e2e-tests.appspot.com',
+   );
++
++  /// Linux, through firebase_ffi.  A demo- project, which only the Local
++  /// Emulator Suite serves: nothing here reaches a live project.
++  static const linux = FirebaseOptions(
++    apiKey: 'dummy-api-key',
++    appId: '1:123456789012:web:0000000000000000000000',
++    messagingSenderId: '123456789012',
++    projectId: 'demo-meta-flutter',
++    databaseURL: 'https://demo-meta-flutter-default-rtdb.firebaseio.com',
++    storageBucket: 'demo-meta-flutter.appspot.com',
++  );
++}
++
++/// The host running the Local Emulator Suite.  On Linux it is
++/// $FIREBASE_EMULATOR_HOST when set, so a device or VM can reach it.
++String firebaseEmulatorHost(String fallback) {
++  if (kIsWeb || defaultTargetPlatform != TargetPlatform.linux) {
++    return fallback;
++  }
++  return io.Platform.environment['FIREBASE_EMULATOR_HOST'] ?? fallback;
+ }
+diff --git a/packages/firebase_app_check/firebase_app_check/example/lib/main.dart b/packages/firebase_app_check/firebase_app_check/example/lib/main.dart
+index 8dd42bdbe..520fcca49 100644
+--- a/packages/firebase_app_check/firebase_app_check/example/lib/main.dart
++++ b/packages/firebase_app_check/firebase_app_check/example/lib/main.dart
+@@ -28,6 +28,13 @@ const kWindowsDebugToken = String.fromEnvironment(
+ Future<void> main() async {
+   WidgetsFlutterBinding.ensureInitialized();
+   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
++  // On Linux the demo project is served only by the emulator.
++  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.linux) {
++    FirebaseFirestore.instance.useFirestoreEmulator(
++      firebaseEmulatorHost('localhost'),
++      8080,
++    );
++  }
+ 
+   // Activate app check after initialization, but before
+   // usage of any Firebase services.
+diff --git a/packages/firebase_app_check/firebase_app_check/example/pubspec.yaml b/packages/firebase_app_check/firebase_app_check/example/pubspec.yaml
+index ad7e91eb3..90f21392d 100644
+--- a/packages/firebase_app_check/firebase_app_check/example/pubspec.yaml
++++ b/packages/firebase_app_check/firebase_app_check/example/pubspec.yaml
+@@ -11,6 +11,11 @@ environment:
+   flutter: '>=3.44.0'
+ 
+ dependencies:
++  cloud_firestore_ffi: ^0.2.1
++  firebase_app_check_ffi: ^0.3.0
++  firebase_auth_ffi: ^0.2.1
++  firebase_core_ffi: ^0.2.0
++  firebase_ffi: ^0.2.2
+   cloud_firestore: ^7.1.0
+   firebase_app_check: ^0.5.1
+   firebase_core: ^5.1.0
+diff --git a/packages/firebase_auth/firebase_auth/example/lib/firebase_options.dart b/packages/firebase_auth/firebase_auth/example/lib/firebase_options.dart
+index a73209882..6a996a789 100644
+--- a/packages/firebase_auth/firebase_auth/example/lib/firebase_options.dart
++++ b/packages/firebase_auth/firebase_auth/example/lib/firebase_options.dart
+@@ -3,6 +3,8 @@
+ // BSD-style license that can be found in the LICENSE file.
+ 
+ // Generated for CI builds and emulator tests. These are not real credentials.
++import 'dart:io' as io;
++
+ import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+ import 'package:flutter/foundation.dart'
+     show defaultTargetPlatform, kIsWeb, TargetPlatform;
+@@ -17,6 +19,7 @@ class DefaultFirebaseOptions {
+       TargetPlatform.iOS => ios,
+       TargetPlatform.macOS => macos,
+       TargetPlatform.windows => windows,
++      TargetPlatform.linux => linux,
+       _ => throw UnsupportedError(
+         'DefaultFirebaseOptions are not supported for this platform.',
+       ),
+@@ -58,4 +61,24 @@ class DefaultFirebaseOptions {
+     authDomain: 'flutterfire-e2e-tests.firebaseapp.com',
+     storageBucket: 'flutterfire-e2e-tests.appspot.com',
+   );
++
++  /// Linux, through firebase_ffi.  A demo- project, which only the Local
++  /// Emulator Suite serves: nothing here reaches a live project.
++  static const linux = FirebaseOptions(
++    apiKey: 'dummy-api-key',
++    appId: '1:123456789012:web:0000000000000000000000',
++    messagingSenderId: '123456789012',
++    projectId: 'demo-meta-flutter',
++    databaseURL: 'https://demo-meta-flutter-default-rtdb.firebaseio.com',
++    storageBucket: 'demo-meta-flutter.appspot.com',
++  );
++}
++
++/// The host running the Local Emulator Suite.  On Linux it is
++/// $FIREBASE_EMULATOR_HOST when set, so a device or VM can reach it.
++String firebaseEmulatorHost(String fallback) {
++  if (kIsWeb || defaultTargetPlatform != TargetPlatform.linux) {
++    return fallback;
++  }
++  return io.Platform.environment['FIREBASE_EMULATOR_HOST'] ?? fallback;
+ }
+diff --git a/packages/firebase_auth/firebase_auth/example/lib/main.dart b/packages/firebase_auth/firebase_auth/example/lib/main.dart
+index 5be009cd0..426e0886a 100755
+--- a/packages/firebase_auth/firebase_auth/example/lib/main.dart
++++ b/packages/firebase_auth/firebase_auth/example/lib/main.dart
+@@ -4,6 +4,7 @@
+ 
+ import 'package:firebase_auth/firebase_auth.dart';
+ import 'package:firebase_core/firebase_core.dart';
++import 'package:flutter/foundation.dart';
+ import 'package:material_ui/material_ui.dart';
+ 
+ import 'auth.dart';
+@@ -12,7 +13,9 @@ import 'profile.dart';
+ 
+ /// Requires that a Firebase local emulator is running locally.
+ /// See https://firebase.google.com/docs/auth/flutter/start#optional_prototype_and_test_with_firebase_local_emulator_suite
+-bool shouldUseFirebaseEmulator = false;
++// On Linux the demo project is served only by the emulator.
++bool shouldUseFirebaseEmulator =
++    !kIsWeb && defaultTargetPlatform == TargetPlatform.linux;
+ 
+ late final FirebaseApp app;
+ late final FirebaseAuth auth;
+@@ -31,7 +34,7 @@ Future<void> main() async {
+   auth = FirebaseAuth.instanceFor(app: app);
+ 
+   if (shouldUseFirebaseEmulator) {
+-    await auth.useAuthEmulator('localhost', 9099);
++    await auth.useAuthEmulator(firebaseEmulatorHost('localhost'), 9099);
+   }
+ 
+   runApp(const AuthExampleApp());
+diff --git a/packages/firebase_auth/firebase_auth/example/pubspec.yaml b/packages/firebase_auth/firebase_auth/example/pubspec.yaml
+index ff20c79d7..bbaddeb9d 100644
+--- a/packages/firebase_auth/firebase_auth/example/pubspec.yaml
++++ b/packages/firebase_auth/firebase_auth/example/pubspec.yaml
+@@ -7,6 +7,9 @@ environment:
+   flutter: '>=3.44.0'
+ 
+ dependencies:
++  firebase_auth_ffi: ^0.2.1
++  firebase_core_ffi: ^0.2.0
++  firebase_ffi: ^0.2.2
+   barcode_widget: ^2.0.4
+   firebase_auth: ^7.0.1
+   firebase_core: ^5.1.0
+diff --git a/packages/firebase_core/firebase_core/example/lib/firebase_options.dart b/packages/firebase_core/firebase_core/example/lib/firebase_options.dart
+index a73209882..6a996a789 100644
+--- a/packages/firebase_core/firebase_core/example/lib/firebase_options.dart
++++ b/packages/firebase_core/firebase_core/example/lib/firebase_options.dart
+@@ -3,6 +3,8 @@
+ // BSD-style license that can be found in the LICENSE file.
+ 
+ // Generated for CI builds and emulator tests. These are not real credentials.
++import 'dart:io' as io;
++
+ import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+ import 'package:flutter/foundation.dart'
+     show defaultTargetPlatform, kIsWeb, TargetPlatform;
+@@ -17,6 +19,7 @@ class DefaultFirebaseOptions {
+       TargetPlatform.iOS => ios,
+       TargetPlatform.macOS => macos,
+       TargetPlatform.windows => windows,
++      TargetPlatform.linux => linux,
+       _ => throw UnsupportedError(
+         'DefaultFirebaseOptions are not supported for this platform.',
+       ),
+@@ -58,4 +61,24 @@ class DefaultFirebaseOptions {
+     authDomain: 'flutterfire-e2e-tests.firebaseapp.com',
+     storageBucket: 'flutterfire-e2e-tests.appspot.com',
+   );
++
++  /// Linux, through firebase_ffi.  A demo- project, which only the Local
++  /// Emulator Suite serves: nothing here reaches a live project.
++  static const linux = FirebaseOptions(
++    apiKey: 'dummy-api-key',
++    appId: '1:123456789012:web:0000000000000000000000',
++    messagingSenderId: '123456789012',
++    projectId: 'demo-meta-flutter',
++    databaseURL: 'https://demo-meta-flutter-default-rtdb.firebaseio.com',
++    storageBucket: 'demo-meta-flutter.appspot.com',
++  );
++}
++
++/// The host running the Local Emulator Suite.  On Linux it is
++/// $FIREBASE_EMULATOR_HOST when set, so a device or VM can reach it.
++String firebaseEmulatorHost(String fallback) {
++  if (kIsWeb || defaultTargetPlatform != TargetPlatform.linux) {
++    return fallback;
++  }
++  return io.Platform.environment['FIREBASE_EMULATOR_HOST'] ?? fallback;
+ }
+diff --git a/packages/firebase_core/firebase_core/example/pubspec.yaml b/packages/firebase_core/firebase_core/example/pubspec.yaml
+index bcf57cde9..cccb95587 100644
+--- a/packages/firebase_core/firebase_core/example/pubspec.yaml
++++ b/packages/firebase_core/firebase_core/example/pubspec.yaml
+@@ -7,6 +7,8 @@ environment:
+   flutter: '>=3.44.0'
+ 
+ dependencies:
++  firebase_core_ffi: ^0.2.0
++  firebase_ffi: ^0.2.2
+   firebase_core: ^5.1.0
+   flutter:
+     sdk: flutter
+diff --git a/packages/firebase_database/firebase_database/example/lib/firebase_options.dart b/packages/firebase_database/firebase_database/example/lib/firebase_options.dart
+index a73209882..6a996a789 100644
+--- a/packages/firebase_database/firebase_database/example/lib/firebase_options.dart
++++ b/packages/firebase_database/firebase_database/example/lib/firebase_options.dart
+@@ -3,6 +3,8 @@
+ // BSD-style license that can be found in the LICENSE file.
+ 
+ // Generated for CI builds and emulator tests. These are not real credentials.
++import 'dart:io' as io;
++
+ import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+ import 'package:flutter/foundation.dart'
+     show defaultTargetPlatform, kIsWeb, TargetPlatform;
+@@ -17,6 +19,7 @@ class DefaultFirebaseOptions {
+       TargetPlatform.iOS => ios,
+       TargetPlatform.macOS => macos,
+       TargetPlatform.windows => windows,
++      TargetPlatform.linux => linux,
+       _ => throw UnsupportedError(
+         'DefaultFirebaseOptions are not supported for this platform.',
+       ),
+@@ -58,4 +61,24 @@ class DefaultFirebaseOptions {
+     authDomain: 'flutterfire-e2e-tests.firebaseapp.com',
+     storageBucket: 'flutterfire-e2e-tests.appspot.com',
+   );
++
++  /// Linux, through firebase_ffi.  A demo- project, which only the Local
++  /// Emulator Suite serves: nothing here reaches a live project.
++  static const linux = FirebaseOptions(
++    apiKey: 'dummy-api-key',
++    appId: '1:123456789012:web:0000000000000000000000',
++    messagingSenderId: '123456789012',
++    projectId: 'demo-meta-flutter',
++    databaseURL: 'https://demo-meta-flutter-default-rtdb.firebaseio.com',
++    storageBucket: 'demo-meta-flutter.appspot.com',
++  );
++}
++
++/// The host running the Local Emulator Suite.  On Linux it is
++/// $FIREBASE_EMULATOR_HOST when set, so a device or VM can reach it.
++String firebaseEmulatorHost(String fallback) {
++  if (kIsWeb || defaultTargetPlatform != TargetPlatform.linux) {
++    return fallback;
++  }
++  return io.Platform.environment['FIREBASE_EMULATOR_HOST'] ?? fallback;
+ }
+diff --git a/packages/firebase_database/firebase_database/example/lib/main.dart b/packages/firebase_database/firebase_database/example/lib/main.dart
+index 76b8e78a0..4ed0c35c9 100755
+--- a/packages/firebase_database/firebase_database/example/lib/main.dart
++++ b/packages/firebase_database/firebase_database/example/lib/main.dart
+@@ -22,7 +22,7 @@ const emulatorPort = 9000;
+ final emulatorHost =
+     (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
+     ? '10.0.2.2'
+-    : 'localhost';
++    : firebaseEmulatorHost('localhost');
+ 
+ Future<void> main() async {
+   WidgetsFlutterBinding.ensureInitialized();
+diff --git a/packages/firebase_database/firebase_database/example/pubspec.yaml b/packages/firebase_database/firebase_database/example/pubspec.yaml
+index 763ee48fb..404d276ac 100755
+--- a/packages/firebase_database/firebase_database/example/pubspec.yaml
++++ b/packages/firebase_database/firebase_database/example/pubspec.yaml
+@@ -7,6 +7,10 @@ environment:
+   flutter: '>=3.44.0'
+ 
+ dependencies:
++  firebase_auth_ffi: ^0.2.1
++  firebase_core_ffi: ^0.2.0
++  firebase_database_ffi: ^0.2.2
++  firebase_ffi: ^0.2.4
+   firebase_core: ^5.1.0
+   firebase_database: ^13.0.1
+   flutter:
+diff --git a/packages/firebase_remote_config/firebase_remote_config/example/lib/firebase_options.dart b/packages/firebase_remote_config/firebase_remote_config/example/lib/firebase_options.dart
+index a73209882..6a996a789 100644
+--- a/packages/firebase_remote_config/firebase_remote_config/example/lib/firebase_options.dart
++++ b/packages/firebase_remote_config/firebase_remote_config/example/lib/firebase_options.dart
+@@ -3,6 +3,8 @@
+ // BSD-style license that can be found in the LICENSE file.
+ 
+ // Generated for CI builds and emulator tests. These are not real credentials.
++import 'dart:io' as io;
++
+ import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+ import 'package:flutter/foundation.dart'
+     show defaultTargetPlatform, kIsWeb, TargetPlatform;
+@@ -17,6 +19,7 @@ class DefaultFirebaseOptions {
+       TargetPlatform.iOS => ios,
+       TargetPlatform.macOS => macos,
+       TargetPlatform.windows => windows,
++      TargetPlatform.linux => linux,
+       _ => throw UnsupportedError(
+         'DefaultFirebaseOptions are not supported for this platform.',
+       ),
+@@ -58,4 +61,24 @@ class DefaultFirebaseOptions {
+     authDomain: 'flutterfire-e2e-tests.firebaseapp.com',
+     storageBucket: 'flutterfire-e2e-tests.appspot.com',
+   );
++
++  /// Linux, through firebase_ffi.  A demo- project, which only the Local
++  /// Emulator Suite serves: nothing here reaches a live project.
++  static const linux = FirebaseOptions(
++    apiKey: 'dummy-api-key',
++    appId: '1:123456789012:web:0000000000000000000000',
++    messagingSenderId: '123456789012',
++    projectId: 'demo-meta-flutter',
++    databaseURL: 'https://demo-meta-flutter-default-rtdb.firebaseio.com',
++    storageBucket: 'demo-meta-flutter.appspot.com',
++  );
++}
++
++/// The host running the Local Emulator Suite.  On Linux it is
++/// $FIREBASE_EMULATOR_HOST when set, so a device or VM can reach it.
++String firebaseEmulatorHost(String fallback) {
++  if (kIsWeb || defaultTargetPlatform != TargetPlatform.linux) {
++    return fallback;
++  }
++  return io.Platform.environment['FIREBASE_EMULATOR_HOST'] ?? fallback;
+ }
+diff --git a/packages/firebase_remote_config/firebase_remote_config/example/pubspec.yaml b/packages/firebase_remote_config/firebase_remote_config/example/pubspec.yaml
+index 171b61443..112423fcb 100644
+--- a/packages/firebase_remote_config/firebase_remote_config/example/pubspec.yaml
++++ b/packages/firebase_remote_config/firebase_remote_config/example/pubspec.yaml
+@@ -7,6 +7,9 @@ environment:
+   flutter: '>=3.44.0'
+ 
+ dependencies:
++  firebase_core_ffi: ^0.2.0
++  firebase_remote_config_ffi: ^0.2.1
++  firebase_ffi: ^0.2.2
+   # The following adds the Cupertino Icons font to your application.
+   # Use with the CupertinoIcons class for iOS style icons.
+   firebase_core: ^5.1.0
+diff --git a/packages/firebase_storage/firebase_storage/example/lib/firebase_options.dart b/packages/firebase_storage/firebase_storage/example/lib/firebase_options.dart
+index a73209882..6a996a789 100644
+--- a/packages/firebase_storage/firebase_storage/example/lib/firebase_options.dart
++++ b/packages/firebase_storage/firebase_storage/example/lib/firebase_options.dart
+@@ -3,6 +3,8 @@
+ // BSD-style license that can be found in the LICENSE file.
+ 
+ // Generated for CI builds and emulator tests. These are not real credentials.
++import 'dart:io' as io;
++
+ import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+ import 'package:flutter/foundation.dart'
+     show defaultTargetPlatform, kIsWeb, TargetPlatform;
+@@ -17,6 +19,7 @@ class DefaultFirebaseOptions {
+       TargetPlatform.iOS => ios,
+       TargetPlatform.macOS => macos,
+       TargetPlatform.windows => windows,
++      TargetPlatform.linux => linux,
+       _ => throw UnsupportedError(
+         'DefaultFirebaseOptions are not supported for this platform.',
+       ),
+@@ -58,4 +61,24 @@ class DefaultFirebaseOptions {
+     authDomain: 'flutterfire-e2e-tests.firebaseapp.com',
+     storageBucket: 'flutterfire-e2e-tests.appspot.com',
+   );
++
++  /// Linux, through firebase_ffi.  A demo- project, which only the Local
++  /// Emulator Suite serves: nothing here reaches a live project.
++  static const linux = FirebaseOptions(
++    apiKey: 'dummy-api-key',
++    appId: '1:123456789012:web:0000000000000000000000',
++    messagingSenderId: '123456789012',
++    projectId: 'demo-meta-flutter',
++    databaseURL: 'https://demo-meta-flutter-default-rtdb.firebaseio.com',
++    storageBucket: 'demo-meta-flutter.appspot.com',
++  );
++}
++
++/// The host running the Local Emulator Suite.  On Linux it is
++/// $FIREBASE_EMULATOR_HOST when set, so a device or VM can reach it.
++String firebaseEmulatorHost(String fallback) {
++  if (kIsWeb || defaultTargetPlatform != TargetPlatform.linux) {
++    return fallback;
++  }
++  return io.Platform.environment['FIREBASE_EMULATOR_HOST'] ?? fallback;
+ }
+diff --git a/packages/firebase_storage/firebase_storage/example/lib/main.dart b/packages/firebase_storage/firebase_storage/example/lib/main.dart
+index c8bc9d58f..03948a78d 100755
+--- a/packages/firebase_storage/firebase_storage/example/lib/main.dart
++++ b/packages/firebase_storage/firebase_storage/example/lib/main.dart
+@@ -25,7 +25,7 @@ Future<void> main() async {
+     final emulatorHost =
+         (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
+         ? '10.0.2.2'
+-        : 'localhost';
++        : firebaseEmulatorHost('localhost');
+ 
+     await FirebaseStorage.instance.useStorageEmulator(emulatorHost, 9199);
+   }
+diff --git a/packages/firebase_storage/firebase_storage/example/pubspec.yaml b/packages/firebase_storage/firebase_storage/example/pubspec.yaml
+index 63f4a8b71..4f607b80a 100755
+--- a/packages/firebase_storage/firebase_storage/example/pubspec.yaml
++++ b/packages/firebase_storage/firebase_storage/example/pubspec.yaml
+@@ -7,6 +7,10 @@ environment:
+   flutter: '>=3.44.0'
+ 
+ dependencies:
++  firebase_auth_ffi: ^0.2.1
++  firebase_core_ffi: ^0.2.0
++  firebase_storage_ffi: ^0.2.1
++  firebase_ffi: ^0.2.2
+   firebase_core: ^5.1.0
+   firebase_storage: ^14.0.1
+   flutter:
