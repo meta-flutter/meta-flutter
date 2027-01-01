@@ -32,7 +32,6 @@ env:
   # version in its name. Neither follows the release name, unlike master.
   BITBAKE_BRANCH: '2.0'
   CLANG_BRANCH: kirkstone-clang18
-  RUST_MIXIN_BRANCH: kirkstone/rust
 
 jobs:
   check-layer:
@@ -81,16 +80,14 @@ jobs:
           # always returns 0 and would hide a failed clone.
           #
           # Per-repo branches, unlike master, where everything is on the same
-          # name: bitbake is on 2.0, meta-clang on kirkstone-clang18 and the
-          # rust mixin on a branch of its own.
+          # name: bitbake is on 2.0 and meta-clang on kirkstone-clang18.
           pids=""
           for spec in \
               "${{ env.BITBAKE_BRANCH }}|https://git.openembedded.org/bitbake.git" \
               "${{ env.YOCTO_BRANCH }}|https://git.openembedded.org/openembedded-core.git" \
               "${{ env.YOCTO_BRANCH }}|https://git.yoctoproject.org/meta-yocto.git" \
               "${{ env.YOCTO_BRANCH }}|https://github.com/openembedded/meta-openembedded.git" \
-              "${{ env.CLANG_BRANCH }}|https://github.com/kraj/meta-clang.git" \
-              "${{ env.RUST_MIXIN_BRANCH }}|https://git.yoctoproject.org/meta-lts-mixins" ; do
+              "${{ env.CLANG_BRANCH }}|https://github.com/kraj/meta-clang.git" ; do
               branch=${spec%%|*}
               repo=${spec#*|}
               git clone -q --depth 1 --single-branch -b "$branch" "$repo" &
@@ -173,12 +170,9 @@ jobs:
           #
           # Everything else the suite checks is worth watching, so it runs.
           #
-          # Two layers here that master does not need, both because a
-          # BBFILES_DYNAMIC key names their collection:
-          #
-          #   meta-clang       clang-layer, in both layers under test, and
-          #                    LAYERRECOMMENDS of flutter-layer
-          #   meta-lts-mixins  lts-rust-mixin, in meta-flutter
+          # meta-clang is here and not on master, because a BBFILES_DYNAMIC key
+          # names clang-layer in both layers under test and flutter-layer
+          # LAYERRECOMMENDS it.
           #
           # meta-drm and meta-vulkan are in kirkstone-build.yml but not here.
           # Nothing under test reaches them in a world build: the only
@@ -211,8 +205,7 @@ jobs:
                  ../meta-openembedded/meta-networking
                  ../meta-openembedded/meta-python
                  ../meta-yocto/meta-poky
-                 ../meta-clang
-                 ../meta-lts-mixins"
+                 ../meta-clang"
           rc=0
           yocto-check-layer ../meta-flutter ../meta-flutter/meta-flutter-apps -n \
               --no-auto-dependency \

@@ -70,9 +70,9 @@ jobs:
       CLANG_BRANCH: kirkstone-clang18
       DRM_BRANCH: kirkstone
       VULKAN_BRANCH: kirkstone
-      # kirkstone's Rust (1.59) cannot build smithay or rapier; the mixin brings
-      # 1.92, and ihs-wl-server-example is a dynamic layer on it. No GitHub
-      # mirror.
+      # kirkstone's Rust (1.59) cannot build rapier; the mixin brings 1.92.
+      # ihs-wl-server-example is left off this branch: its crate needs
+      # 1.94.1. No GitHub mirror.
       RUST_MIXIN_BRANCH: kirkstone/rust
 
     # X64 pins this to the x86-64 runner. A Linux arm64 runner also carries
@@ -423,21 +423,6 @@ jobs:
           done
           if [ -n "$failed" ]; then
             echo "::error::integration tests failed:$failed"
-            exit 1
-          fi
-
-      # ihs_wayland_server's example: an FFI app whose build hook builds its
-      # Rust library with cargo (flutter-app-native, FLUTTER_NATIVE_CARGO).
-      - name: Build ihs-wl-server-example
-        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
-        shell: bash
-        working-directory: ../kirkstone-linux-dummy
-        run: |
-          . ./openembedded-core/oe-init-build-env
-          bitbake ihs-wl-server-example
-          # The hook's library has to reach the package, not just build.
-          if ! oe-pkgdata-util list-pkg-files ihs-wl-server-example | grep -q '/libihs_wl_server\.so$'; then
-            echo "::error::libihs_wl_server.so is not in the ihs-wl-server-example package"
             exit 1
           fi
 

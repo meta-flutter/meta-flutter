@@ -11,8 +11,8 @@ December 31, 2026
      bbappends
    - flutter-app-native: inherit, not inherit_defer, for rust-common;
      bitbake 2.0 has no inherit_defer
-   - meta-lts-mixins kirkstone/rust (Rust 1.92) for cargo hooks, and
-     ihs-wl-server-example as a dynamic layer on it
+   - meta-lts-mixins kirkstone/rust (Rust 1.92) for cargo hooks
+   - left out: ihs-wl-server-example, whose crate needs Rust 1.94.1
    - Flutter 3.50.4, libwebrtc 144, firebase-cpp-sdk 14.3.0, Toyota
      3.3.0
    - kept from this branch: firebase-cpp-sdk's python3-six-native,
@@ -21,8 +21,7 @@ December 31, 2026
    - dropped: wonders 2.2.2 (2.2.7 replaces it) and the rive-text
      0.4.11 bbappend (rive-text_% covers it)
    - ci: master's pdfium, libwebrtc, dart app, rive, flutter_scene,
-     firebase_ffi, ffi-plugin-test, jit_release and ihs-wl-server
-     steps
+     firebase_ffi, ffi-plugin-test and jit_release steps
 
 November 17, 2026
 1. roll to Flutter 3.50.0 (#1282)
