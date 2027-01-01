@@ -23,6 +23,11 @@ BB_GIT_SHALLOW = "1"
 # The main repository is the unnamed SRC_URI entry.
 SRCREV_FORMAT = "default"
 
+# cipd packages unpack with unzip.  This release's base.bbclass adds
+# unzip-native only for a URL path ending in .zip, and a cipd URL ends in
+# its instance id; newer releases also read downloadfilename.
+do_unpack[depends] += "unzip-native:do_populate_sysroot"
+
 python () {
     want = d.getVar('DEPS_VENDOR_SRCREV')
     have = d.getVar('SRCREV')
