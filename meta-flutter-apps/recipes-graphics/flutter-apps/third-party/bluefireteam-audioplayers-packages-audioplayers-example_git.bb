@@ -21,12 +21,19 @@ S = "${WORKDIR}/git"
 
 PUBSPEC_APPNAME = "audioplayers_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "bluefireteam-audioplayers-packages-audioplayers-example"
-PUBSPEC_IGNORE_LOCKFILE = "1"
+PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/audioplayers/example"
 
 inherit flutter-app
 
-RDEPENDS:${PN} += " \
+FILESEXTRAPATHS_prepend := "${THISDIR}:"
+SRC_URI += "file://bluefireteam-audioplayers-packages-audioplayers-example-pubspec.lock"
+require bluefireteam-audioplayers-packages-audioplayers-example-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}"
+PUBSPEC_LOCK_FILE = "bluefireteam-audioplayers-packages-audioplayers-example-pubspec.lock"
+
+RDEPENDS_${PN} += " \
     gstreamer1.0 \
     gstreamer1.0-plugins-base \
     gstreamer1.0-plugins-good \

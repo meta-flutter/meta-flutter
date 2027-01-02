@@ -11,6 +11,7 @@
 # defect it was meant to catch, because the next person routes around the
 # script.
 
+import json
 import os
 import re
 
@@ -150,6 +151,19 @@ def dangling_packagegroup_rdepends(root):
     return sorted(set(dangling))
 
 
+def _layer_root(root):
+    """Where the layer lives inside the repo.
+
+    master keeps the layer in meta-flutter/ because bitbake no longer permits
+    nested layers and meta-flutter-apps sits beside it. The release branches
+    still have the layer at the repo root, and this script runs on all of
+    them, so detect the layout instead of assuming one.
+    """
+    if os.path.isdir(os.path.join(root, 'meta-flutter', 'conf')):
+        return os.path.join(root, 'meta-flutter')
+    return root
+
+
 def override_style(root):
     """Which override syntax this branch's own metadata uses.
 
@@ -158,8 +172,9 @@ def override_style(root):
     needs 'old'; carrying 'new' there emits fragments its bitbake cannot parse.
     """
     new = old = 0
+    layer = _layer_root(root)
     for sub in ('conf', 'classes'):
-        d = os.path.join(root, sub)
+        d = os.path.join(layer, sub)
         if not os.path.isdir(d):
             continue
         for path in _walk(d, _RECIPE_SUFFIX):
@@ -237,9 +252,11 @@ def stale_pub_cache_fragment(root):
     by checking PUBSPEC_LOCK_SHA256 against the archive, but the tag is right
     here in the tree and costs nothing to compare.
     """
-    fragment = os.path.join(root, 'recipes-graphics', 'flutter-sdk',
+    layer = _layer_root(root)
+    fragment = os.path.join(layer, 'recipes-graphics', 'flutter-sdk',
                             'flutter-sdk-pubcache.inc')
-    version_inc = os.path.join(root, 'conf', 'include', 'flutter-version.inc')
+    version_inc = os.path.join(layer, 'conf', 'include',
+                               'flutter-version.inc')
     if not os.path.exists(fragment) or not os.path.exists(version_inc):
         return []
 
@@ -262,6 +279,69 @@ def stale_pub_cache_fragment(root):
     return []
 
 
+def stale_engine_deps_fragment(root):
+    """flutter-engine-deps.inc generated for a different engine revision.
+
+    flutter-engine_git.bb is skipped in that case. Nothing fails until a build
+    asks for the engine.
+    """
+    layer = _layer_root(root)
+    fragment = os.path.join(layer, 'recipes-graphics', 'flutter-engine',
+                            'flutter-engine-deps.inc')
+    include = os.path.join(layer, 'conf', 'include')
+    version_inc = os.path.join(include, 'flutter-version.inc')
+    revisions = os.path.join(include, 'engine-revision.json')
+    if not all(os.path.exists(p) for p in (fragment, version_inc, revisions)):
+        return []
+
+    m = re.search(r'FLUTTER_SDK_TAG \?\?=\s*"([^"]+)"', _read(version_inc))
+    if not m:
+        return []
+    want = json.loads(_read(revisions)).get(m.group(1))
+    if not want:
+        return []
+
+    have = re.search(r'^DEPS_VENDOR_SRCREV = "([^"]+)"', _read(fragment), re.M)
+    if have and have.group(1) == want:
+        return []
+    return ['%s: generated for %s but FLUTTER_SDK_TAG %s is engine %s; '
+            'regenerate with tools/depsvendor'
+            % (os.path.relpath(fragment, root),
+               have.group(1) if have else 'no revision', m.group(1), want)]
+
+
+def stale_deps_fragments(root):
+    """<bpn>-deps.inc generated for another SRCREV than <bpn>_<pv>.bb's.
+
+    flutter-engine computes its SRCREV and has its own check."""
+    layer = _layer_root(root)
+    bad = []
+    for top in sorted(os.listdir(layer)):
+        if not top.startswith('recipes-'):
+            continue
+        for sub in sorted(os.listdir(os.path.join(layer, top))):
+            recipes = os.path.join(layer, top, sub)
+            if not os.path.isdir(recipes):
+                continue
+            for frag in sorted(os.listdir(recipes)):
+                if not frag.endswith('-deps.inc'):
+                    continue
+                bpn = frag[:-len('-deps.inc')]
+                fragment = os.path.join(recipes, frag)
+                have = re.search(r'^DEPS_VENDOR_SRCREV = "([^"]+)"',
+                                 _read(fragment), re.M)
+                for name in sorted(os.listdir(recipes)):
+                    if not re.fullmatch(re.escape(bpn) + r'_[\d.]+\.bb', name):
+                        continue
+                    want = re.search(r'^SRCREV = "([0-9a-f]+)"',
+                                     _read(os.path.join(recipes, name)), re.M)
+                    if want and not (have and have.group(1) == want.group(1)):
+                        bad.append('%s: not generated for the SRCREV in %s; '
+                                   'regenerate with tools/depsvendor'
+                                   % (os.path.relpath(fragment, root), name))
+    return bad
+
+
 CHECKS = (
     ('unwired patches', unwired_patches,
      'patch file no SRC_URI names -- dead, or a fix believed to be applied'),
@@ -275,6 +355,10 @@ CHECKS = (
      'common.py declares a value this branch does not use'),
     ('stale pub cache fragment', stale_pub_cache_fragment,
      'flutter-sdk-pubcache.inc was generated for a different FLUTTER_SDK_TAG'),
+    ('stale engine DEPS fragment', stale_engine_deps_fragment,
+     'flutter-engine-deps.inc was generated for a different engine revision'),
+    ('stale DEPS fragments', stale_deps_fragments,
+     '<bpn>-deps.inc was generated for a different SRCREV'),
 )
 
 

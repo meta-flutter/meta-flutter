@@ -105,5 +105,5 @@ class CIPD(FetchMethod):
             raise UnpackError("Unpack command %s failed with return value %s\n%s" % (cmd, e.returncode, e.stdout), ud.url)
 
     def clean(self, ud, d):
-        logger.debug2("Cleaning CIPD package %s" % (ud.localpath))
+        logger.debug(1, "Cleaning CIPD package %s" % (ud.localpath))
         bb.utils.remove(ud.localpath, recurse=True)

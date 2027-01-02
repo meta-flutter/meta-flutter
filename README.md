@@ -98,6 +98,21 @@ Targets flutter-engine-* is known to work on
 * STM32MP157x - cortexa7t2hf
 * etc
 
+### Gesture responsiveness on custom touch controllers
+
+If drags and swipes feel unresponsive on a custom touch controller, the
+cause is usually Flutter's touch slop -- the distance a pointer must travel
+before a movement counts as a drag rather than a tap. The default suits a
+phone digitizer and is often too small for an industrial or resistive panel.
+
+Patch `kTouchSlop` in `flutter-sdk-native`:
+
+    packages/flutter/lib/src/gestures/constants.dart
+
+Raising it from 18 to 64 has made custom touch controllers markedly more
+responsive in the field. The right value is panel-specific, so treat 64 as a
+starting point rather than a recommendation.
+
 ## Include the Flutter SDK into Yocto SDK
 
 Add to local.conf file:
@@ -134,7 +149,7 @@ path is not writable, and the two ways an image can arrange one:
     INHERIT:remove = "uninative"
 
 
-* The initial fetch with Flutter build will download over 14GB of source code. Running `bitbake -C cleanall flutter-engine` will clear the download cache. However, if an error occurs, the download cache remains intact, allowing you to resume the fetch later.
+* The first `flutter-engine` fetch downloads about 1.6 GB, or 1 GB with `FLUTTER_ENGINE_CLANG = "yocto"`. Each dependency is its own download, so a failed fetch resumes where it stopped. `bitbake -c cleanall flutter-engine` clears them.
 
 ## Flutter Workspace Automation
 
@@ -197,6 +212,67 @@ This file is the origin of truth for all of the Flutter Applications present, an
 
 roll_meta_flutter.py autogenerates all of the flutter application recipes.
 
+### An app's pubspec.lock belongs to the SDK it was resolved under
+
+The Flutter SDK pins some packages exactly -- flutter_test pins test_api -- and
+adds dependencies between releases. A pubspec.lock resolved under one SDK can
+fail `flutter pub get --enforce-lockfile` under the next, and that is what
+do_archive_pub_cache runs, so an SDK roll can break an app whose source did not
+change. An app that ships no pubspec.lock is unaffected: the build resolves one.
+
+`--resolve-all`, which the roll workflow passes, lists each such app at the end
+of the roll with what the lockfile would have to change. Either the app's
+upstream regenerates its lockfiles under the new SDK and the recipe's SRCREV
+moves to that revision, in the same roll, or the app's entry sets
+`"pubvendor": true` so the roll ships a lockfile it resolved itself. A
+regenerated lockfile does not resolve under the previous SDK either, so the
+SRCREV bump cannot land on a branch ahead of that branch's roll.
+
+### Apps that need a webview get no recipe
+
+There is no production-ready webview for the embedders yet.  When the roll
+vendors an app, it walks the app's dependency graph and skips the app if any
+package name contains `webview` or `web_view`: webview_flutter,
+desktop_webview_window, flutter_inappwebview and the like.  It prints the path
+that got there, e.g. `ads -> google_mobile_ads -> webview_flutter_android`.
+A repo whose apps run without the webview page sets `"allow_webview": true`.
+Apps that are not vendored yet are not checked; list them in `ignore`.
+
+### A cargo build hook's crates come through SRC_URI too
+
+A vendored app whose dependencies include a build hook that runs cargo (a
+package with `hook/build.dart` and a `Cargo.lock` at its root or up to two
+directories above) gets a third file beside the lockfile and pubcache.inc:
+`<recipe>-crates.inc`.  It holds a `crate://` URL for each registry crate in
+those lockfiles, and a named `git://` URL for each git dependency.
+flutter-app-native (`FLUTTER_NATIVE_CARGO = "1"`) replaces crates-io with
+the unpacked crates, and each git source with a directory of its crates,
+the way `cargo vendor` does, so the lockfile is used as it is.  The recipe
+`require`s the file; the roll rewrites it, and removes it once no hook
+needs cargo.
+
+### The LICENSE operator differs between master and the release branches
+
+A `license_type` naming more than one license joins them with **`AND` on
+master** and with **`&` on wrynose, scarthgap, kirkstone and dunfell**. The
+same split applies to `LICENSE` in hand-written recipes. Both spellings are
+correct, on their own branch, and converting either way is a regression on the
+other -- so do not "fix" one to match the other, and take care when
+cherry-picking a recipe or a manifest entry between branches.
+
+The dividing line is oe-core commit 51c7930220 (2026-07-15, "lib/oe: Add SPDX
+license library"). Before it, `license.py` recognized only `& | ( )` as
+operators, and a bare `AND` matched the license *name* pattern -- so it was
+read as a license called "AND" and failed. Since it, `AND` is the native SPDX
+operator; `&` is accepted only because `_substitute_legacy_license()` rewrites
+it, and `license.py` then warns
+
+    <pn>: LICENSE is using an old syntax and should be upgraded to: "..."
+
+exactly when that rewrite fires. master builds against oe-core `master` -- CI
+clones it fresh on every run -- so master needs the newer form, and the release
+branches, pinned to older oe-core, need the older one.
+
 ## Process used to update a Rust recipe
 
 * Update recipe SRCREV to desired version, rename recipe name to match
@@ -217,39 +293,84 @@ If you need a more recent Rust toolchain for Kirkstone, you can use
 
 The takeaway should be that Cargo.lock and toolchain versions are tightly coupled in Yocto.  If you don't follow this in theory you could set network enable for compile, and set the cargo bbclass to auto-vend.  This would break all LTS scenarios.
 
-## Mirroring gn-fetched sources
+## The engine's compiler
 
-Recipes that fetch with `gn://` (`flutter-engine`, `dart-sdk`, `pdfium`,
-`libwebrtc`) pack their gclient tree into a single tarball in `DL_DIR`. That
-tarball is an ordinary download as far as bitbake is concerned, so `PREMIRRORS`,
-`MIRRORS` and `BB_FETCH_PREMIRRORONLY` work without anything special in the
-fetcher. Two details are not obvious:
+`flutter-engine` builds with the clang the engine pins, downloaded from
+Google.  To build with the distro's clang instead:
 
-Match the scheme generically rather than naming `gn`:
+    FLUTTER_ENGINE_CLANG = "yocto"
 
-    PREMIRRORS:prepend = ".*://.*  file:///path/to/mirror/ \n"
+That needs clang 20 or newer.  riscv64 targets always use the distro's clang
+for target code.
 
-oe-core's mirror sanity check carries a hardcoded protocol list that predates
-out-of-tree fetchers and does not include `gn`, so an explicit `gn://` pattern
-produces an "Invalid protocol" warning.
+To override `FLUTTER_SDK_TAG`, regenerate `flutter-engine-deps.inc` for that
+engine revision first, see `tools/depsvendor/README.md`.  Otherwise the recipe
+is skipped.
 
-Place the tarball under the url's own path, not at the mirror root. For
-`gn://github.com/dart-lang/sdk.git` that means:
+## Mirroring gn-based sources
 
-    <mirror>/dart-lang/dart-sdk-<pv>-<srcrev>-<confighash>.tar.bz2
+dart-sdk, flutter-engine, libwebrtc and pdfium inherit `deps-vendor`.  Their
+gclient dependencies are plain `git://` and `https://` entries, so
+`PREMIRRORS`, `MIRRORS` and `BB_GENERATE_MIRROR_TARBALLS` apply as usual.  See
+`tools/depsvendor/README.md`.
 
-The `<confighash>` covers the gclient config, `EXTRA_GN_SYNC` and
-`GN_DEPS_SED_PATCHES`, so a recipe that changes any of them uses a different
-tarball. Take the exact filename from a failed fetch log rather than
-constructing it by hand.
+## Flutter FFI plugins that load a system library
 
-To populate a mirror, build once with network access and copy the tarball out of
-`DL_DIR`. An offline build then needs:
+A Dart FFI plugin whose build hook emits a code asset resolved from the system
+ends up in `NativeAssetsManifest.json` as `["system", "lib<name>.so"]`, and the
+engine `dlopen`s that name at runtime. Plugins are written against desktop
+Linux, where the unversioned `.so` is always present. On a Yocto image it is
+not: oe-core ships `lib<name>.so.0.X.Y` and the SONAME symlink `lib<name>.so.0`
+in the runtime package, and the unversioned symlink only in `-dev`, which
+production images exclude. The plugin then fails at first use with
 
-    BB_FETCH_PREMIRRORONLY = "1"
-    BB_NO_NETWORK = "1"
+    ArgumentError: Failed to load dynamic library 'libsqlite3.so'
 
-## 32-bit targets
+Two things have to be true, and fixing one without the other still fails.
+
+**The asset has to resolve to the system library rather than a vendored copy.**
+That is an app-side choice, expressed in the app's own `pubspec.yaml` -- a
+`hooks:` section is rejected in `pubspec_overrides.yaml`, so a recipe that does
+not own the source has to append it:
+
+    hooks:
+      user_defines:
+        sqlite3:
+          source: system
+
+`flutter-app-native` writes that block. Set `FLUTTER_NATIVE_USER_DEFINES` and
+the class appends it between `do_patch` and `do_archive_pub_cache`, which is
+where it has to land: editing `pubspec.yaml` after the first dependency
+resolution makes the offline `pub get` in `do_compile` re-resolve, which
+reaches for security advisories and fails with no network. A `hooks:` section
+changes no dependency, so the lockfile is unaffected. The variable, the values
+it takes and what it refuses are in
+[docs/native-assets.md](docs/native-assets.md).
+
+**The unversioned name has to exist on the image.** Depend on the runtime
+package and symlink the unversioned name into the bundle's own `lib` directory:
+
+    RDEPENDS:${PN} += "libsqlite3"
+
+    do_install:append() {
+        ln -sf ${libdir}/libsqlite3.so.0 \
+            ${D}${FLUTTER_INSTALL_DIR}/${FLUTTER_SDK_VERSION}/${FLUTTER_RUNTIME_MODE}/lib/libsqlite3.so
+    }
+
+The bundle's `lib` directory, not `${libdir}`. An unversioned `.so` under
+`${libdir}` belongs to `-dev` by oe-core convention and trips the `dev-so` QA
+check, so putting it there means suppressing a QA rule that is right. The bundle
+directory is already where the embedder finds `libflutter_engine.so`, and
+keeping the symlink there also avoids pulling `-dev` -- headers, static
+libraries and all -- into a production image.
+
+`flatpak-minimal-appstream-dart-flathub-catalog` carries both halves and is
+worth reading before writing a new one.
+
+This is per-app by necessity: only the recipe knows which FFI plugins its app
+uses and which libraries they name. There is no layer-wide hook.
+
+### 32-bit targets
 
 Upstream `flutter build bundle` accepts only 64-bit Linux target platforms --
 `TargetPlatform` carries `linux_x64`, `linux_arm64` and `linux_riscv64`. The

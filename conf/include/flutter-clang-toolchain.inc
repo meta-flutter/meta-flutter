@@ -50,10 +50,22 @@ TOOLCHAIN = "clang"
 # wrapper, a prefix, the compiler and flags, so "ccache clang++" made the first
 # word ccache and skipped every recipe here (#1155), and icecc, distcc or a
 # hand-set CXX would each have done it again.
+#
+# Target recipes only on this branch. meta-clang pins TOOLCHAIN:class-native
+# and :class-nativesdk to "gcc" (clang.bbclass), so the override never lands
+# there and dart-sdk-native would be skipped. It needs no OE clang: gn's
+# --clang builds with the clang vendored in dart-sdk-deps.inc.
 python () {
+    if bb.data.inherits_class('native', d) or bb.data.inherits_class('nativesdk', d):
+        return
     if 'toolchain-clang' not in (d.getVar('OVERRIDES') or '').split(':'):
         raise bb.parse.SkipRecipe(
             "requires clang, and TOOLCHAIN = \"%s\" did not take effect: CXX is "
             "%s. On this release clang may come from meta-clang -- check that "
             "layer is present." % (d.getVar('TOOLCHAIN'), d.getVar('CXX')))
 }
+
+# meta-clang drops gcc's -fcanon-prefix-map only under toolchain-clang, which
+# native and nativesdk never get here.  dart-sdk-native puts DEBUG_FLAGS on the
+# vendored clang's command line, and clang rejects it.
+DEBUG_PREFIX_MAP_remove = "-fcanon-prefix-map"

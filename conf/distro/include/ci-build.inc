@@ -18,6 +18,14 @@ DISTRO_FEATURES_append = " systemd x11 wayland opengl pam polkit pipewire pulsea
 
 DISTRO_FEATURES_BACKFILL_CONSIDERED = ""
 
+# pipewire's jack PACKAGECONFIG pulls in meta-oe's jack 1.19.20, whose bundled
+# waf runs on the host python3 and imports imp, gone since Python 3.12:
+#
+#   ModuleNotFoundError: No module named 'imp'
+#
+# Nothing here needs JACK; libwebrtc only reaches it through pipewire.
+PACKAGECONFIG_remove_pn-pipewire = "jack"
+
 # ***************************************
 # CI clones every layer at master. oe-core master's license-format QA resolves
 # every LicenseRef- in a LICENSE expression, either to a file in

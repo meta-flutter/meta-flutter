@@ -21,7 +21,14 @@ S = "${WORKDIR}/git"
 
 PUBSPEC_APPNAME = "flutter_secure_storage_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "mogol-flutter-secure-storage-flutter-secure-storage-example"
-PUBSPEC_IGNORE_LOCKFILE = "1"
+PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "flutter_secure_storage/example"
 
 inherit flutter-app
+
+FILESEXTRAPATHS_prepend := "${THISDIR}:"
+SRC_URI += "file://mogol-flutter-secure-storage-flutter-secure-storage-example-pubspec.lock"
+require mogol-flutter-secure-storage-flutter-secure-storage-example-pubcache.inc
+inherit pub-cache
+PUBSPEC_APP_DIR = "${S}"
+PUBSPEC_LOCK_FILE = "mogol-flutter-secure-storage-flutter-secure-storage-example-pubspec.lock"
