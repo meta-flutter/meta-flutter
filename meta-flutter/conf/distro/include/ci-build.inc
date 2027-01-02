@@ -86,9 +86,8 @@ BBMASK += "meta-openembedded/meta-oe/recipes-kernel/turbostat/"
 BBMASK += "meta-openembedded/meta-oe/recipes-support/vboxguestdrivers/"
 #
 #   floret               PV carries no SRCREV pin, so parsing it runs
-#                        git ls-remote. Harmless normally; fatal in the SDK
-#                        example-apps step, which parses with BB_NO_NETWORK=1
-#                        after pre-fetching:
+#                        git ls-remote. Harmless normally; fatal in CI,
+#                        which builds with BB_NO_NETWORK after pre-fetching:
 #
 #                          Failure expanding fetcher_hashes_dummyfunc[vardepvalue]
 #                          NetworkAccess: ... git ls-remote https://github.com/explosion/floret.git
