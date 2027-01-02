@@ -247,8 +247,8 @@ jobs:
 
       # musl, parsed and resolved but never compiled.
       #
-      # The layer carries musl overrides in flutter-engine, dart-sdk and
-      # pdfium, and nothing here ever read them: a stale override, a provider
+      # The layer carries musl overrides in flutter-engine and dart-sdk,
+      # and nothing here ever read them: a stale override, a provider
       # that does not exist on musl, or an override written in the other
       # branch's syntax surfaced only when somebody built with TCLIBC=musl.
       # This branch is the one where that matters most -- its overrides are
@@ -286,7 +286,6 @@ jobs:
               dart-example-hello \
               dart-example-pub \
               flutter-engine \
-              pdfium \
               flutter-pi \
               ivi-homescreen \
               flutter-wayland-client

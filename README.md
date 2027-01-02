@@ -309,7 +309,7 @@ is skipped.
 
 ## Mirroring gn-based sources
 
-dart-sdk, flutter-engine, libwebrtc and pdfium inherit `deps-vendor`.  Their
+dart-sdk and flutter-engine inherit `deps-vendor`.  Their
 gclient dependencies are plain `git://` and `https://` entries, so
 `PREMIRRORS`, `MIRRORS` and `BB_GENERATE_MIRROR_TARBALLS` apply as usual.  See
 `tools/depsvendor/README.md`.
