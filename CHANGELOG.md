@@ -15,6 +15,9 @@ January 2, 2027
 4. tools: every app is vendored by default, and one that is not gets
    no recipe.  compiler_requires_network, the melos bootstrap command
    and lockfile_check go
+5. docs: docs/app-recipes.md, writing a recipe for an app of your own
+   and migrating one off the archive; linked from the README, whose
+   app variable table gains the pub-cache variables
 
 January 1, 2027
 1. ci: every master build step fetches its targets, then builds with

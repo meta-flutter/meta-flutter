@@ -32,11 +32,9 @@ because the `.inc` is otherwise identical in all three:
 | `Lockfile: re-resolved by the roll; the app's own did not hold` | it did not, so the roll resolved instead |
 | `Lockfile: created by the roll; the app ships none` | there was nothing to preserve |
 
-The last is more common than it looks. Plenty of apps commit no `pubspec.lock`
-at all, and for those the layer already resolves per build and with the
-network -- `conf/include/common.inc` creates one when absent -- so doing it
-once here and committing the result is strictly better: one resolution
-everyone shares instead of one per builder.
+The last is more common than it looks. Plenty of apps commit no
+`pubspec.lock` at all, and the build never resolves one, so the roll's is
+the only resolution there is.
 
 The middle case is the one to read carefully. Replacing a committed lockfile
 substitutes this layer's resolution for the author's, including any pin they
@@ -60,9 +58,9 @@ generating it for any other, so the cost is paid once however many are
 vendored.
 
 An app that cannot resolve against the pinned SDK is reported and skipped
-rather than failing the roll, and its recipe is written *without* the
-`require` line -- a recipe requiring a fragment that was never generated is
-a parse error for the whole layer.
+rather than failing the roll, and gets no recipe: a recipe requiring a
+fragment that was never generated is a parse error for the whole layer, and
+one without it has no pub cache.
 
 ### Melos
 
@@ -82,6 +80,9 @@ Melos on pub workspaces (`resolution: workspace`) needs neither: it
 resolves at the workspace root like any other member.
 
 ## Consuming a fragment by hand
+
+The full walk-through, for an app of your own, is in
+[docs/app-recipes.md](../../docs/app-recipes.md).
 
     FILESEXTRAPATHS:prepend := "${THISDIR}:"
     SRC_URI += "file://app-pubspec.lock"

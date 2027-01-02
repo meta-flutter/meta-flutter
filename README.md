@@ -12,7 +12,7 @@ Send patches as pull requests against the branch for your release.
 
 * Create a flutter workspace using [flutter_workspace.py](https://github.com/meta-flutter/workspace-automation/blob/main/flutter_workspace.py)
 * Debug and validate application running on your host machine using ivi-homescreen, flutter-auto, AGL QEMU, or Linux GTK.
-* Create Yocto Recipe for your Flutter application using one of the pre-existing recipes as your template.
+* Create a Yocto recipe for your Flutter application: [docs/app-recipes.md](docs/app-recipes.md).  Its pub dependencies come through SRC_URI from a fragment generated from the app's pubspec.lock; a recipe on the old networked pub cache archive no longer parses, and the same page covers migrating one.
 * Add your apps recipe and your selected embedder to IMAGE_INSTALL in your conf/local.conf file.
 * Image device
 
@@ -34,6 +34,11 @@ x86-64 only, so aarch64 is supported but not continuously tested.
 | Variable                             | Description|
 |--------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------|
 | `FLUTTER_APPLICATION_PATH`           | This is the path relative to the root of the repository. Override in your application recipe.|
+| `PUBSPEC_APPNAME`                    | The `name:` in the app's pubspec.yaml.  Required.|
+| `PUBSPEC_LOCK_FILE`                  | The vendored lockfile, in SRC_URI, that the pubcache.inc was generated from.  Required (pub-cache).|
+| `PUBSPEC_APP_DIR`                    | Where pub resolves: the app, or a workspace root.  Default `${S}` (pub-cache).|
+| `PUBSPEC_OVERRIDES_FILE`             | A pubspec_overrides.yaml, in SRC_URI, installed beside the lockfile (pub-cache).|
+| `FLUTTER_PUB_ROOT`                   | flutter-app-native's pubspec.yaml, relative to `S`.  Default `${FLUTTER_APPLICATION_PATH}`.|
 | `FLUTTER_PREBUILD_CMD`               | If set will run before Flutter build step.|
 | `APP_AOT_EXTRA`                      | Allows passing dart defines to AOT step. e.g. `-DFLUTTER_APP_FLAVOR=prod`.|
 | `APP_AOT_ENTRY_FILE`                 | Allows overriding the entry file. Default is `main.dart`.|
@@ -206,7 +211,7 @@ specific version
 
     tools/roll_meta_flutter.py --version=2.40.0
 
-## conf/include/flutter-apps.json
+## meta-flutter-apps/conf/flutter-apps.json
 
 This file is the origin of truth for all of the Flutter Applications present, and is used by tools/roll_meta_flutter.py.
 
