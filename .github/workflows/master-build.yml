@@ -607,6 +607,25 @@ jobs:
             fi
           done
 
+      # Firestore is off by default; this builds the SDK with it and the
+      # cloud_firestore example on it, once, with the network off.  It pulls
+      # in gRPC, protobuf and abseil, so one machine only.
+      - name: Build firebase-cpp-sdk with Firestore
+        if: ${{ !cancelled() && steps.base.outcome == 'success' && matrix.machine == 'qemux86-64' }}
+        shell: bash
+        working-directory: ../master-linux-dummy
+        run: |
+          . ./openembedded-core/oe-init-build-env
+          echo 'FIREBASE_WITH_FIRESTORE = "1"' > conf/firestore.conf
+          APP=jwinarske-firebase-ffi-cloud-firestore-ffi-example
+          BB_NO_NETWORK=0 bitbake -R conf/firestore.conf --runall=fetch $APP
+          bitbake -R conf/firestore.conf $APP
+          if ! oe-pkgdata-util list-pkg-files $APP \
+              | grep -q '/libfirebase_ffi\.so$'; then
+            echo "::error::libfirebase_ffi.so is not in the $APP package"
+            exit 1
+          fi
+
       # An app whose only plugin is an FFI plugin: listed, but with no
       # registrant, which the registrant checks (#908) have to accept.
       - name: Build ffi-plugin-test

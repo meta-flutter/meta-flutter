@@ -88,7 +88,7 @@ SRC_URI += "\
 
 # v14.3.0
 SRCREV_sdk = "1c5e30f4eda48052f1daa7e963a7b1b7af982968"
-SRCREV_ffi = "e2e506dbb0498ec4b2811caef1263873737ef4e2"
+SRCREV_ffi = "c11b21e5fbc7d4321d62be7e2513ee4d56501914"
 # gRPC v1.69.0's, as cmake/external/boringssl.cmake pins it
 SRCREV_boringssl = "b8b3e6e11166719a8ebfa43c0cde9ad7d57a84f6"
 # curl-8_23_0
@@ -100,6 +100,56 @@ SRCREV_leveldb = "99b3c03b3284f5886f9ef9a4ef703d57373e61be"
 # v1.2.11
 SRCREV_zlib = "7085a61bce3ed39d5e56ca4d01d80f4338c8a4a6"
 SRCREV_FORMAT = "sdk_ffi_boringssl_curl_flatbuffers_leveldb_zlib"
+
+#
+# Firestore's sources, fetched only with the firestore PACKAGECONFIG.
+#
+# The Firestore core is firebase-ios-sdk's C++ tree, at the release
+# cmake/external/firestore.cmake names.  Its own superbuild would download
+# the rest; these are the revisions firebase-ios-sdk's cmake/external/*.cmake
+# pin, minus what a Linux build does not compile: GoogleUtilities is for
+# FirebaseCore, which is Apple only, boringssl comes from the SDK's own
+# build as OpenSSL, and leveldb and zlib are the ones above.
+#
+FIRESTORE_DEPS = "${UNPACKDIR}/externals/firestore-deps"
+FIRESTORE_SRC_URI = "\
+    git://github.com/firebase/firebase-ios-sdk.git;protocol=https;nobranch=1;name=firestore;destsuffix=externals/firestore \
+    git://github.com/abseil/abseil-cpp.git;protocol=https;nobranch=1;name=abseil;destsuffix=externals/firestore-deps/abseil-cpp \
+    git://github.com/c-ares/c-ares.git;protocol=https;nobranch=1;name=cares;destsuffix=externals/firestore-deps/cares \
+    git://github.com/grpc/grpc.git;protocol=https;nobranch=1;name=grpc;destsuffix=externals/firestore-deps/grpc \
+    git://github.com/nanopb/nanopb.git;protocol=https;nobranch=1;name=nanopb;destsuffix=externals/firestore-deps/nanopb \
+    git://github.com/protocolbuffers/protobuf.git;protocol=https;nobranch=1;name=protobuf;destsuffix=externals/firestore-deps/protobuf \
+    git://github.com/google/re2.git;protocol=https;nobranch=1;name=re2;destsuffix=externals/firestore-deps/re2 \
+    git://github.com/google/snappy.git;protocol=https;nobranch=1;name=snappy;destsuffix=externals/firestore-deps/snappy \
+    "
+# 13.3.0
+SRCREV_firestore = "5ecd830ad336a187db05d245ac33297ba863942a"
+# 20240722.1
+SRCREV_abseil = "dd4c89bd657f1e247ce5111a5c89ffe6ccfd0c92"
+SRCREV_cares = "e982924acee7f7313b4baa4ee5ec000c5e373c30"
+# v1.69.0
+SRCREV_grpc = "b4ef7c141d960be62e0008601261bb22cecb5d40"
+# nanopb-0.3.9.8
+SRCREV_nanopb = "7ee9ef9f627d85cbe1b8c4f49a3ed26eed216c77"
+SRCREV_protobuf = "7f94235e552599141950d7a4a3eaf93bc87d1b22"
+# 2022-04-01
+SRCREV_re2 = "0c5616df9c0aaa44c9440d87422012423d91c7d1"
+# 1.1.9
+SRCREV_snappy = "2b63814b15a2aaae54b7943f0cd935892fae628f"
+FIRESTORE_LIC_FILES_CHKSUM = "\
+    file://${EXTERNALS}/firestore/LICENSE;md5=3b83ef96387f14655fc854ddc3c6bd57 \
+    file://${FIRESTORE_DEPS}/abseil-cpp/LICENSE;md5=df52c6edb7adc22e533b2bacc3bd3915 \
+    file://${FIRESTORE_DEPS}/cares/LICENSE.md;md5=fb997454c8d62aa6a47f07a8cd48b006 \
+    file://${FIRESTORE_DEPS}/grpc/LICENSE;md5=731e401b36f8077ae0c134b59be5c906 \
+    file://${FIRESTORE_DEPS}/nanopb/LICENSE.txt;md5=9db4b73a55a3994384112efcdb37c01f \
+    file://${FIRESTORE_DEPS}/protobuf/LICENSE;md5=37b5762e07f0af8c74ce80a8bda4266b \
+    file://${FIRESTORE_DEPS}/re2/LICENSE;md5=3b5c31eb512bdf3cb11ffd5713963760 \
+    file://${FIRESTORE_DEPS}/snappy/COPYING;md5=f62f3080324a97b3159a7a7e61812d0c \
+    "
+
+# One commit per repository.  The histories of grpc, protobuf and abseil are
+# far larger than the trees.
+BB_GIT_SHALLOW = "1"
 
 S = "${UNPACKDIR}/firebase-cpp-sdk"
 
@@ -173,8 +223,7 @@ EXTRA_OECMAKE += "\
 # needs them. Storage is on -- it is a REST client over the transport the others
 # already build, so it costs almost nothing to have available.
 # FIREBASE_WITH_FIRESTORE = "1" turns it on, here and in the firebase_ffi app
-# recipes.  Not offline yet: firebase-ios-sdk and the gRPC, protobuf and
-# abseil it pulls in are fetched during do_configure, not through SRC_URI.
+# recipes.
 FIREBASE_WITH_FIRESTORE ??= "0"
 PACKAGECONFIG ??= "auth database storage functions remote_config app_check \
     ${@'firestore' if d.getVar('FIREBASE_WITH_FIRESTORE') == '1' else ''}"
@@ -185,21 +234,31 @@ PACKAGECONFIG[storage] = "-DFIREBASE_INCLUDE_STORAGE=ON,-DFIREBASE_INCLUDE_STORA
 PACKAGECONFIG[functions] = "-DFIREBASE_INCLUDE_FUNCTIONS=ON,-DFIREBASE_INCLUDE_FUNCTIONS=OFF"
 PACKAGECONFIG[remote_config] = "-DFIREBASE_INCLUDE_REMOTE_CONFIG=ON,-DFIREBASE_INCLUDE_REMOTE_CONFIG=OFF"
 PACKAGECONFIG[app_check] = "-DFIREBASE_INCLUDE_APP_CHECK=ON,-DFIREBASE_INCLUDE_APP_CHECK=OFF"
-PACKAGECONFIG[firestore] = "-DFIREBASE_INCLUDE_FIRESTORE=ON,-DFIREBASE_INCLUDE_FIRESTORE=OFF"
+# The SDK and firebase-ios-sdk take the supplied trees with no download, and
+# the host interpreter, which has six, with no virtualenv or pip.  gRPC
+# downloads the proto archives its submodules would hold; only its tests
+# read them.
+PACKAGECONFIG[firestore] = "\
+    -DFIREBASE_INCLUDE_FIRESTORE=ON \
+    -DgRPC_DOWNLOAD_ARCHIVES=OFF \
+    -DFIRESTORE_SOURCE_DIR=${EXTERNAL_SRC}/firestore \
+    -DFIREBASE_EXTERNAL_SOURCE_DIR=${EXTERNAL_SRC}/firestore-deps \
+    -DFIREBASE_PYTHON_USE_VIRTUALENV=OFF \
+    -DFIREBASE_PYTHON_HOST_EXECUTABLE=${PYTHON}, \
+    -DFIREBASE_INCLUDE_FIRESTORE=OFF, \
+    python3-six-native"
 
-# Until Firestore's dependencies come through SRC_URI, its CMake fetches them
-# in do_configure, which has no network by default.
-#
-# Firestore also makes Python virtualenvs in the build tree and looks for their
-# interpreters with find_program, which ONLY confines to the sysroots.
 python () {
     if bb.utils.contains('PACKAGECONFIG', 'firestore', True, False, d):
-        d.setVarFlag('do_configure', 'network', True)
-        d.setVar('OECMAKE_FIND_ROOT_PATH_MODE_PROGRAM', 'BOTH')
+        d.appendVar('SRC_URI', ' ' + d.getVar('FIRESTORE_SRC_URI'))
+        d.appendVar('SRCREV_FORMAT', '_firestore_abseil_cares_grpc_nanopb_protobuf_re2_snappy')
+        d.appendVar('LICENSE', ' AND MIT')
+        d.appendVar('LIC_FILES_CHKSUM', ' ' + d.getVar('FIRESTORE_LIC_FILES_CHKSUM'))
+        d.appendVarFlag('do_patch', 'postfuncs', ' patch_firestore')
         d.appendVarFlag('do_compile', 'prefuncs', ' firestore_fixups')
 }
 
-# Firestore's source arrives in do_configure, so it is fixed up here.
+# Fixed up in the staged copy, which do_configure makes fresh each run.
 # quadruple_builder.cc calls labs() and only gets <cstdlib> transitively,
 # which libc++ no longer provides.
 firestore_fixups() {
@@ -240,6 +299,26 @@ do_configure:prepend() {
         test -n "$(ls -A ${EXTERNAL_SRC}/$dep)" \
             || bbfatal "$dep did not stage: ${EXTERNAL_SRC}/$dep is empty"
     done
+    ${@'stage_firestore' if bb.utils.contains('PACKAGECONFIG', 'firestore', True, False, d) else ''}
+}
+
+# Firestore's tree where the SDK would have downloaded it, and its
+# dependencies in FIREBASE_EXTERNAL_SOURCE_DIR.  zlib is the one above.
+# Firestore builds the leveldb above too, through LEVELDB_SOURCE_DIR, so it
+# gets the snappy wiring firebase-ios-sdk's leveldb rule would have given it.
+stage_firestore() {
+    cp -a ${EXTERNALS}/firestore ${EXTERNAL_SRC}/firestore
+    install -d ${EXTERNAL_SRC}/firestore-deps
+    for dep in abseil-cpp cares grpc nanopb protobuf re2 snappy; do
+        cp -a ${FIRESTORE_DEPS}/$dep ${EXTERNAL_SRC}/firestore-deps/$dep
+    done
+    cp -a ${EXTERNALS}/zlib ${EXTERNAL_SRC}/firestore-deps/zlib
+    ext=${EXTERNAL_SRC}/firestore/cmake/external
+    (cd ${EXTERNAL_SRC}/leveldb && ${PYTHON} $ext/leveldb_patch.py \
+        --snappy-source-dir ${EXTERNAL_SRC}/firestore-deps/snappy \
+        --snappy-binary-dir ${EXTERNAL_SRC}/firestore-build/external/src/snappy-build \
+        --additional-patch-file $ext/leveldb-1.23_windows_paths.patch) \
+        || bbfatal "leveldb_patch.py failed"
 }
 
 # firebase_ffi's SDK patches.  Nothing in SRC_URI names them -- they arrive
@@ -257,6 +336,30 @@ patch_sdk() {
         bbnote "applying $(basename $p)"
         patch -p1 --no-backup-if-mismatch -d ${S} -i "$p" || \
             bbfatal "$(basename $p) did not apply; SRCREV_sdk and SRCREV_ffi disagree"
+        touch "$stamp"
+    done
+}
+
+# firebase-ios-sdk's own patches, and the SDK's, as firestore.cmake's
+# PATCH_COMMAND lists them; the rule is skipped when the tree is supplied.
+# nanopb and snappy take theirs from firebase-ios-sdk's rules the same way.
+patch_firestore() {
+    fs=${EXTERNALS}/firestore
+    for p in $(grep -o 'firestore[a-z_]*\.patch\.txt' ${S}/cmake/external/firestore.cmake | \
+               awk '!seen[$0]++'); do
+        stamp=$fs/.applied-$p
+        [ -e "$stamp" ] && continue
+        bbnote "applying $p to firestore"
+        patch -p1 -N --no-backup-if-mismatch -d $fs -i ${S}/cmake/external/$p || \
+            bbfatal "firestore: $p did not apply; SRCREV_firestore moved"
+        touch "$stamp"
+    done
+    for dep in nanopb snappy; do
+        stamp=${FIRESTORE_DEPS}/$dep/.applied-$dep.patch
+        [ -e "$stamp" ] && continue
+        patch -p1 -N --binary --no-backup-if-mismatch -d ${FIRESTORE_DEPS}/$dep \
+            -i $fs/cmake/external/$dep.patch || \
+            bbfatal "$dep: $dep.patch did not apply; its pin moved"
         touch "$stamp"
     done
 }

@@ -18,6 +18,15 @@ January 2, 2027
 5. docs: docs/app-recipes.md, writing a recipe for an app of your own
    and migrating one off the archive; linked from the README, whose
    app variable table gains the pub-cache variables
+6. firebase-cpp-sdk: Firestore builds offline.  With the firestore
+   PACKAGECONFIG, firebase-ios-sdk and the abseil, c-ares, gRPC,
+   nanopb, protobuf, re2 and snappy it builds come through SRC_URI,
+   and do_configure loses its [network] flag.  firebase_ffi's 0026 to
+   0028 stop the SDK and firebase-ios-sdk downloading supplied sources
+   and the pip install into a virtualenv.  BB_GIT_SHALLOW for the
+   recipe.  firebase_ffi moves to c11b21e5 for those patches, in the
+   SDK and the app recipes.  CI builds the cloud_firestore example with
+   Firestore on qemux86-64 (#1330)
 
 January 1, 2027
 1. ci: every master build step fetches its targets, then builds with
