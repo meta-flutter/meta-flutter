@@ -23,7 +23,7 @@ DISTRO_FEATURES_BACKFILL_CONSIDERED = ""
 #
 #   ModuleNotFoundError: No module named 'imp'
 #
-# Nothing here needs JACK; libwebrtc only reaches it through pipewire.
+# Nothing here needs JACK.
 PACKAGECONFIG_remove_pn-pipewire = "jack"
 
 # ***************************************

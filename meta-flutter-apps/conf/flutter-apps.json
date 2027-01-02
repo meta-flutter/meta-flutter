@@ -343,23 +343,6 @@
         ]
     },
     {
-        "uri": "https://github.com/DavBfr/dart_pdf.git",
-        "branch": "master",
-        "license_file": "LICENSE",
-        "license_type": "Apache-2.0",
-        "author": "David PHAM-VAN",
-        "folder": "third-party",
-        "pubvendor": true,
-        "rdepends": {
-            "demo": [
-                "pdfium"
-            ],
-            "printing/example": [
-                "pdfium"
-            ]
-        }
-    },
-    {
         "uri": "https://github.com/meta-flutter/video_player_linux.git",
         "branch": "main",
         "license_file": "LICENSE",

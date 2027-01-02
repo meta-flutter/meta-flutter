@@ -1,5 +1,17 @@
 # Changelog
 
+January 2, 2027
+1. remove libwebrtc 125 and pdfium 130, the last gn:// recipes here
+   - with them go the gn and cipd fetchers (gn-fetcher.bbclass,
+     cipd-fetcher.bbclass, lib/gn.py, lib/cipd.py) and
+     depot-tools-native
+   - the two DavBfr dart_pdf apps and their packagegroup, which
+     depend on pdfium
+   - ivi-homescreen and flutter-auto keep their pdf and webrtc
+     PACKAGECONFIGs, off by default; enabling one needs a pdfium or
+     libwebrtc from another layer
+   - refs #1330
+
 January 1, 2027
 1. port kirkstone's #1390 and #1391, which brought master #1260 through
    #1387
