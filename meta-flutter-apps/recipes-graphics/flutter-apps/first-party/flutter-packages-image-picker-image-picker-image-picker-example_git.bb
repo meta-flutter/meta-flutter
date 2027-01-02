@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/flutter/packages.git;lfs=1;branch=main;protocol=http
 
 PUBSPEC_APPNAME = "image_picker_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-packages-image-picker-image-picker-image-picker-example"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/image_picker/image_picker/example"
 
 inherit flutter-app

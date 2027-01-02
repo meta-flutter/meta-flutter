@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/flutter/games.git;lfs=1;branch=main;protocol=https"
 
 PUBSPEC_APPNAME = "card"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-games-templates-card"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "templates/card"
 
 inherit flutter-app

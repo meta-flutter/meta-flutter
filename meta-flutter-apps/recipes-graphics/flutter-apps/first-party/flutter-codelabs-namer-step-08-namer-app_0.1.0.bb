@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/flutter/codelabs.git;lfs=1;branch=main;protocol=http
 
 PUBSPEC_APPNAME = "namer_app"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-codelabs-namer-step-08-namer-app"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "namer/step_08"
 
 inherit flutter-app

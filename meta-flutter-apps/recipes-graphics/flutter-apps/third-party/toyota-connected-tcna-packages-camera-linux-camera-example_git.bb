@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/toyota-connected/tcna-packages.git;lfs=0;branch=v3.0
 
 PUBSPEC_APPNAME = "camera_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "toyota-connected-tcna-packages-camera-linux-camera-example"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/camera/camera_linux/example"
 
 inherit flutter-app

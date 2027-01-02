@@ -22,7 +22,6 @@ SRC_URI = " \
 
 PUBSPEC_APPNAME = "rive_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "rive-app-rive-flutter-example-rive-example"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "example"
 
 inherit flutter-app

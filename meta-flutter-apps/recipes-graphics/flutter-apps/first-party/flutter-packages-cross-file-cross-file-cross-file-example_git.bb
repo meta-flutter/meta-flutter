@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/flutter/packages.git;lfs=1;branch=main;protocol=http
 
 PUBSPEC_APPNAME = "cross_file_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-packages-cross-file-cross-file-cross-file-example"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/cross_file/cross_file/example"
 
 inherit flutter-app

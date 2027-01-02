@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/flutter/packages.git;lfs=1;branch=main;protocol=http
 
 PUBSPEC_APPNAME = "espresso_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-packages-espresso-example"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/espresso/example"
 
 inherit flutter-app

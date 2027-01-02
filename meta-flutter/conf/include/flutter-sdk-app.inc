@@ -49,12 +49,6 @@ S = "${UNPACKDIR}/flutter-sdk-workspace"
 # The app is whatever the pinned SDK ships, so that is its version.
 PV = "${FLUTTER_SDK_VERSION}"
 
-# Keep the lockfile. Unlike the third-party apps, the SDK ships a real one --
-# at the workspace root, covering all 78 members, and `flutter update-packages`
-# during the SDK build leaves it byte-identical. It is an authored resolution,
-# so there is nothing to gain by discarding it and re-resolving per build.
-PUBSPEC_IGNORE_LOCKFILE = "0"
-
 FLUTTER_APPLICATION_INSTALL_SUFFIX ?= "flutter-sdk-${@(d.getVar('FLUTTER_APPLICATION_PATH') or '').replace('/', '-').replace('_', '-')}"
 
 # pubspec.lock is not optional here. A workspace member resolves against the

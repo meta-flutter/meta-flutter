@@ -4,8 +4,18 @@ SRC_URI.  They used to get an opening quote and no closing one."""
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import create_recipes  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _vendored(monkeypatch):
+    # The recipe text is what is tested; every app is vendored, and the
+    # fragment needs pub, so stand it in.
+    monkeypatch.setattr(create_recipes, 'generate_pubcache_inc',
+                        lambda *a, **k: True)
 
 
 def _recipe(tmp_path, rel):
@@ -27,9 +37,9 @@ def _recipe(tmp_path, rel):
         license_file=None, license_type='CLOSED', license_md5='',
         author='x', recipe_folder='third-party', output_path=str(out),
         rdepends_list=None, output_path_override_list=None,
-        compiler_requires_network_list=None, src_folder='repo',
+        src_folder='repo',
         src_files={'patched': ['data.txt']}, variables=None,
-        patch_dir=str(tmp_path / 'patches'), pubvendor=False)
+        patch_dir=str(tmp_path / 'patches'))
     (bb,) = out.rglob('*.bb')
     return bb.read_text()
 
@@ -68,9 +78,9 @@ def test_the_star_key_reaches_every_app(tmp_path):
             license_file=None, license_type='CLOSED', license_md5='',
             author='x', recipe_folder='third-party', output_path=str(out),
             rdepends_list=None, output_path_override_list=None,
-            compiler_requires_network_list=None, src_folder='repo',
+            src_folder='repo',
             src_files={'*': ['all.txt'], 'two': ['own.txt']}, variables=None,
-            patch_dir=str(tmp_path / 'patches'), pubvendor=False)
+            patch_dir=str(tmp_path / 'patches'))
         (bb,) = out.rglob('*.bb')
         texts[rel] = bb.read_text()
     assert 'file://repo/all.txt' in texts['one']

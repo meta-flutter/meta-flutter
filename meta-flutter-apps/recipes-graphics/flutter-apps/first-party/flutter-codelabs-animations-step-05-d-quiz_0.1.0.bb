@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/flutter/codelabs.git;lfs=1;branch=main;protocol=http
 
 PUBSPEC_APPNAME = "quiz"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-codelabs-animations-step-05-d-quiz"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "animations/step_05_d"
 
 inherit flutter-app

@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/flutter/codelabs.git;lfs=1;branch=main;protocol=http
 
 PUBSPEC_APPNAME = "patterns_codelab"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-codelabs-dart-patterns-and-records-step-12-patterns-codelab"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "dart-patterns-and-records/step_12"
 
 inherit flutter-app

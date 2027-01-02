@@ -4,8 +4,18 @@ They used to stop the roll with a TypeError."""
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import create_recipes  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _vendored(monkeypatch):
+    # The recipe text is what is tested; every app is vendored, and the
+    # fragment needs pub, so stand it in.
+    monkeypatch.setattr(create_recipes, 'generate_pubcache_inc',
+                        lambda *a, **k: True)
 
 
 def _recipe(tmp_path, rel):
@@ -23,9 +33,9 @@ def _recipe(tmp_path, rel):
         license_file=None, license_type='CLOSED', license_md5='',
         author='x', recipe_folder='third-party', output_path=str(out),
         rdepends_list=None, output_path_override_list=None,
-        compiler_requires_network_list=None, src_folder=None,
+        src_folder=None,
         src_files=None, variables={'set': ['FOO = "1"']},
-        patch_dir=None, pubvendor=False)
+        patch_dir=None)
     (bb,) = out.rglob('*.bb')
     return bb.read_text()
 

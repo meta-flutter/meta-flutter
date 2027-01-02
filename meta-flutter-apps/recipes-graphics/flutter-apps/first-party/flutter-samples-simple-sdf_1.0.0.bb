@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/flutter/samples.git;lfs=1;branch=main;protocol=https
 
 PUBSPEC_APPNAME = "simple_sdf"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-samples-simple-sdf"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "simple_sdf"
 
 inherit flutter-app

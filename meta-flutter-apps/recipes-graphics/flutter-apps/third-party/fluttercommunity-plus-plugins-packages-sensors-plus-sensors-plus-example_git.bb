@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/fluttercommunity/plus_plugins.git;lfs=1;branch=main;
 
 PUBSPEC_APPNAME = "sensors_plus_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "fluttercommunity-plus-plugins-packages-sensors-plus-sensors-plus-example"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/sensors_plus/sensors_plus/example"
 
 inherit flutter-app

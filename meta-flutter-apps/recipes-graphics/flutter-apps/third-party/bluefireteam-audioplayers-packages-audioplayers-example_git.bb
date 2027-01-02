@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/bluefireteam/audioplayers.git;lfs=0;branch=main;prot
 
 PUBSPEC_APPNAME = "audioplayers_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "bluefireteam-audioplayers-packages-audioplayers-example"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/audioplayers/example"
 
 inherit flutter-app

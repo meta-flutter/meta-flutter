@@ -19,9 +19,6 @@ FLUTTER_APPLICATION_PATH ??= ""
 FLUTTER_PUB_ROOT ??= "${FLUTTER_APPLICATION_PATH}"
 FLUTTER_PREBUILD_CMD ??= ""
 
-PUB_CACHE_EXTRA_ARCHIVE_CMD ??= ""
-PUB_CACHE_EXTRA_ARCHIVE_PATH ??= ""
-
 APP_AOT_EXTRA ??= ""
 APP_AOT_ENTRY_FILE ??= "main.dart"
 APP_GEN_SNAPSHOT_FLAGS ??= ""
@@ -37,9 +34,6 @@ FLUTTER_INSTALL_DIR = "${FLUTTER_APPLICATION_INSTALL_PREFIX}/${FLUTTER_APPLICATI
 FLUTTER_APP_MODES_DIR = "${WORKDIR}/flutter-app-modes"
 
 PUB_CACHE = "${WORKDIR}/pub_cache"
-PUB_CACHE_ARCHIVE = ""
-
-PUBSPEC_IGNORE_LOCKFILE ??= "0"
 
 FLUTTER_SDK = "${STAGING_DIR_NATIVE}/usr/share/flutter/sdk"
 
@@ -114,6 +108,16 @@ python () {
     d.setVar('FLUTTER_SDK_VERSION', get_flutter_sdk_version(d))
 }
 
+# An app's dependencies come through SRC_URI, from the fragment
+# pub-cache.bbclass consumes.  Nothing else fills PUB_CACHE: the networked
+# pub cache archive is gone (#1330).
+python () {
+    if not bb.data.inherits_class('pub-cache', d):
+        bb.fatal('%s needs "inherit pub-cache" and a fragment from '
+                 'tools/pubvendor; see tools/pubvendor/README.md'
+                 % d.getVar('PN'))
+}
+
 def getstatusoutput(cmd, cwd, env):
     from subprocess import check_output, CalledProcessError, STDOUT
 
@@ -158,53 +162,6 @@ def run_command(d, cmd, cwd, env):
                 f' (last {len(tail)}; see log.do_* for the rest)'
             bb.error(f'Output of failed command{elided}:\n  ' + '\n  '.join(tail))
         bb.fatal(f'{cmd} failed: {retval}')
-
-def md5_update_from_dir(directory, hash):
-    from pathlib import Path
-    assert Path(directory).is_dir()
-    for path in sorted(Path(directory).iterdir(), key=lambda p: str(p).lower()):
-        hash.update(path.name.encode())
-        if path.is_file():
-            with open(path, "rb") as f:
-                for chunk in iter(lambda: f.read(4096), b""):
-                    hash.update(chunk)
-        elif path.is_dir():
-            hash = md5_update_from_dir(path, hash)
-    return hash
-
-def md5_dir(directory):
-    import hashlib
-    return md5_update_from_dir(directory, hashlib.md5()).hexdigest()
-
-def get_pub_cache_archive_name(d, app_root):
-    """
-    Returns unique pub cache archive name
-    """
-    app_root_md5 = md5_dir(app_root)
-    # Vendored crates follow the Cargo.lock files in the source, which a
-    # path dependency can keep outside app_root.
-    if d.getVar('FLUTTER_NATIVE_CARGO') == '1':
-        import hashlib
-        h = hashlib.md5(app_root_md5.encode())
-        locks = []
-        for root, dirs, files in os.walk(d.getVar('S')):
-            dirs[:] = [x for x in dirs if not x.startswith('.')]
-            if 'Cargo.lock' in files:
-                locks.append(os.path.join(root, 'Cargo.lock'))
-        for lock in sorted(locks):
-            with open(lock, 'rb') as f:
-                h.update(f.read())
-        app_root_md5 = h.hexdigest()
-    pn = d.getVar('PN')
-    flutter_sdk_tag = d.getVar('FLUTTER_SDK_TAG')
-    pub_cache_archive = f'flutter-pub-cache-{pn}-{app_root_md5}-{flutter_sdk_tag}.tar.bz2'
-
-    workspace = d.getVar('WORKDIR')
-    file = os.path.join(workspace, 'PUB_CACHE_ARCHIVE')
-    with open(file, 'w+') as f:
-        f.write(pub_cache_archive)
-
-    return pub_cache_archive
 
 def flutter_registered_plugins(plugins_json, platform='linux'):
     """
@@ -266,280 +223,6 @@ def flutter_rooted_package_config(src, dst, root, scheme):
     with open(dst, 'w') as f:
         json.dump(config, f, indent=2)
 
-def get_archive_pub_cache_environment(d, pub_cache, flutter_sdk):
-    """
-    Returns environment to use with archive pub caching
-    """
-    PUB_CACHE_EXPORT_VARS = [
-        'HOME', 'PATH',
-        'HTTP_PROXY', 'http_proxy',
-        'HTTPS_PROXY', 'https_proxy',
-        'FTP_PROXY', 'ftp_proxy',
-        'FTPS_PROXY', 'ftps_proxy',
-        'NO_PROXY', 'no_proxy',
-        'ALL_PROXY', 'all_proxy',
-        'GIT_PROXY_COMMAND',
-        'GIT_SSH',
-        'GIT_SSH_COMMAND',
-        'GIT_SSL_CAINFO',
-        'GIT_SMART_HTTP',
-        'SSH_AUTH_SOCK', 'SSH_AGENT_PID',
-        'SOCKS5_USER', 'SOCKS5_PASSWD',
-        'DBUS_SESSION_BUS_ADDRESS',
-        'P4CONFIG',
-        'SSL_CERT_FILE',
-        'NODE_EXTRA_CA_CERTS',
-        'AWS_PROFILE',
-        'AWS_ACCESS_KEY_ID',
-        'AWS_SECRET_ACCESS_KEY',
-        'AWS_ROLE_ARN',
-        'AWS_WEB_IDENTITY_TOKEN_FILE',
-        'AWS_DEFAULT_REGION',
-        'AWS_SESSION_TOKEN',
-        'GIT_CACHE_PATH',
-        'REMOTE_CONTAINERS_IPC',
-        'SSL_CERT_DIR'
-        ]
-    newenv = {}
-    origenv = os.environ
-    for name in PUB_CACHE_EXPORT_VARS:
-        value = d.getVar(name)
-        if not value and origenv:
-            value = origenv.get(name)
-        if value:
-            newenv[name] = value
-
-    # clean existing pub-cache, populate from the flutter-sdk-native pub-cache
-    newenv['PUB_CACHE'] = pub_cache
-
-    # required for dart: https://github.com/dart-lang/sdk/issues/41560
-    newenv['HOME'] = d.getVar("WORKDIR")
-
-    # required for flutter: https://github.com/flutter/flutter/issues/59430
-    newenv['XDG_CONFIG_HOME'] = d.getVar("WORKDIR")
-
-    path = origenv.get('PATH')
-    newenv['PATH'] = f'{path}:{flutter_sdk}/bin:{pub_cache}/bin'
-
-    return newenv
-
-#
-# Archive Pub Cache
-#
-
-addtask archive_pub_cache before restore_pub_cache after do_patch
-do_archive_pub_cache[network] = True
-do_archive_pub_cache[dirs] = "${WORKDIR} ${DL_DIR}"
-do_archive_pub_cache[depends] += " \
-    flutter-sdk-native:do_populate_sysroot \
-    pbzip2-native:do_populate_sysroot \
-    tar-native:do_populate_sysroot \
-    "
-python do_archive_pub_cache() {
-
-    import errno
-    import multiprocessing
-    import shutil
-    from bb.fetch2 import FetchError
-
-    app_root = os.path.join(d.getVar("S"), d.getVar("FLUTTER_APPLICATION_PATH"))
-    # pub runs here; for a workspace member this is the workspace root rather
-    # than the application. The cache is still keyed on the application, since
-    # that identifies what is being built -- one pub root can host several.
-    pub_root = os.path.join(d.getVar("S"), d.getVar("FLUTTER_PUB_ROOT"))
-
-    # Skipping needs two things to be true, and the original code checked only
-    # the first: the marker has to name what this WORKDIR already built, and
-    # that archive has to still be there.
-    #
-    # Trusting the marker alone was the bug in #653. It records a name from an
-    # earlier build, so a bumped SRCREV returned here before the md5 of the new
-    # source was ever computed, and the app then built against the previous
-    # run's pub cache. Recomputing the name first is what detects that.
-    #
-    # Trusting the archive alone is wrong the other way. DL_DIR outlives
-    # WORKDIR -- it is a shared, persistent mount in CI, while rm_work and
-    # cleansstate wipe WORKDIR every build -- so the archive is routinely
-    # present when this recipe has done no work at all. Returning there skips
-    # the pub cache population below, and do_compile then fails on
-    # "flutter config --no-analytics". The name carries PN, the source md5 and
-    # the SDK tag but no architecture, so one machine populating DL_DIR was
-    # enough to break the rest.
-    marker = os.path.join(d.getVar('WORKDIR'), 'PUB_CACHE_ARCHIVE')
-    previous = None
-    if os.path.exists(marker):
-        with open(marker, 'r') as f:
-            previous = f.read().strip()
-
-    # Writes the marker as a side effect, so it has to come after the read.
-    localfile = get_pub_cache_archive_name(d, app_root)
-    localpath = os.path.join(d.getVar("DL_DIR"), localfile)
-
-    # localpath, not the bare name: the original resolved against the cwd and
-    # only worked because do_archive_pub_cache[dirs] leaves bitbake in DL_DIR.
-    if previous == localfile and os.path.exists(localpath):
-        bb.note(f'pub cache already archived for this source: {localfile}')
-        return
-
-    pub_cache = d.getVar("PUB_CACHE")
-    flutter_sdk = os.path.join(d.getVar("STAGING_DATADIR_NATIVE"), 'flutter/sdk')
-    flutter_sdk_pub_cache = os.path.join(flutter_sdk, '.pub-cache')
-
-    shutil.rmtree(pub_cache, ignore_errors=True)
-    shutil.copytree(flutter_sdk_pub_cache, pub_cache)
-
-    env = get_archive_pub_cache_environment(d, pub_cache, flutter_sdk)
-    bb.note(f'archive_pub_cache_environment: {env}')
-
-    #
-    # Remove pubspec.lock file if present
-    #
-    if d.getVar("PUBSPEC_IGNORE_LOCKFILE") == "1":
-        pubspec_lock = os.path.join(pub_root, 'pubspec.lock')
-        if os.path.exists(pubspec_lock):
-            bb.note('Deleting the pubspec.lock due to PUBSPEC_IGNORE_LOCKFILE = "1"')
-            run_command(d, 'rm -rf pubspec.lock', pub_root, env)
-        else:
-            bb.note('The pubspec.lock file is not present')
-
-    #
-    # App hook to include something in archive
-    #
-    pub_cache_extra_archive_cmd = d.getVar("PUB_CACHE_EXTRA_ARCHIVE_CMD")
-    pub_cache_extra_archive_path = d.getVar("PUB_CACHE_EXTRA_ARCHIVE_PATH")
-    if len(pub_cache_extra_archive_cmd):
-        newenv = env
-        if len(pub_cache_extra_archive_path):
-            path = newenv['PATH']
-            newenv['PATH'] = f'{path}:{pub_cache_extra_archive_path}'
-        bb.note(f'Running [{pub_cache_extra_archive_cmd}] in {app_root} with env: {newenv}')
-        run_command(d, pub_cache_extra_archive_cmd, app_root, newenv)
-
-    #
-    # go online to fetch, then mark offline
-    #
-    run_command(d, 'flutter config --no-analytics', pub_root, env)
-    run_command(d, 'flutter config --no-cli-animations', pub_root, env)
-    run_command(d, 'flutter clean', pub_root, env)
-
-    # if no pubspec.lock, create it
-    pubspec_lock = os.path.join(pub_root, 'pubspec.lock')
-    if not os.path.exists(pubspec_lock):
-        run_command(d, 'dart pub --suppress-analytics --directory . get', pub_root, env)
-
-    run_command(d, 'flutter pub get --enforce-lockfile', pub_root, env)
-    run_command(d, 'flutter pub get --enforce-lockfile --no-example --offline', pub_root, env)
-
-    # flutter-app-native with FLUTTER_NATIVE_CARGO: the crates of cargo hooks,
-    # while there is network.
-    if d.getVar('FLUTTER_NATIVE_CARGO') == '1':
-        flutter_cargo_vendor(d, pub_root, env)
-
-    # The resolution artifacts (.dart_tool and friends) are written where pub
-    # ran, which for a workspace member is the root rather than the member.
-    cp_cmd = f'mkdir -p {pub_cache}/.project | true; cp -rT . {pub_cache}/.project/ | true;'
-    run_command(d, cp_cmd, pub_root, env)
-
-    bb_number_threads = d.getVar("BB_NUMBER_THREADS", multiprocessing.cpu_count()).strip()
-    pack_cmd = f'tar -I \"pbzip2 -p{bb_number_threads}\" -cf {localpath} ./'
-    run_command(d, pack_cmd, pub_cache, env)
-
-    if not os.path.exists(localpath):
-        raise FetchError(f'The fetch command returned success for pub cache, but {localpath} does not exist?!', localpath)
-
-    if os.path.getsize(localpath) == 0:
-        os.remove(localpath)
-        raise FetchError(f'The fetch of {localpath} resulted in a zero size file?! Deleting and failing since this is not right.', localpath)
-}
-
-#
-# Restore Pub Cache
-#
-
-addtask restore_pub_cache before do_configure after do_archive_pub_cache
-do_restore_pub_cache[dirs] = "${WORKDIR} ${DL_DIR}"
-do_restore_pub_cache[depends] += " \
-    pbzip2-native:do_populate_sysroot \
-    tar-native:do_populate_sysroot \
-    "
-python do_restore_pub_cache() {
-
-    import multiprocessing
-    import shutil
-    import subprocess
-    from   bb.fetch2 import UnpackError
-
-    app_root = os.path.join(d.getVar("S"), d.getVar("FLUTTER_APPLICATION_PATH"))
-    # Mirrors the archive side: the resolution tree goes back where pub ran.
-    pub_root = os.path.join(d.getVar("S"), d.getVar("FLUTTER_PUB_ROOT"))
-
-    workspace = d.getVar('WORKDIR')
-    file = os.path.join(workspace, 'PUB_CACHE_ARCHIVE')
-    localfile = ''
-    with open(file, 'r') as f:
-        localfile = f.read()
-        if not localfile:
-            assert False
-    localpath = os.path.join(d.getVar("DL_DIR"), localfile)
-
-    bb_number_threads = d.getVar("BB_NUMBER_THREADS", multiprocessing.cpu_count()).strip()
-    cmd = f'pbzip2 -dc -p{bb_number_threads} {localpath} | tar x --no-same-owner -f -'
-    unpackdir = d.getVar("PUB_CACHE")
-    shutil.rmtree(unpackdir, ignore_errors=True)
-    bb.utils.mkdirhier(unpackdir)
-    path = d.getVar('PATH')
-    if path: cmd = f'PATH=\"{path}\" {cmd}'
-    bb.note(f'Running [{cmd}] in {unpackdir}')
-    ret = subprocess.call(cmd, shell=True, cwd=unpackdir)
-
-    if ret != 0:
-        raise UnpackError(f'Unpack command {cmd} failed with return value {ret}', localpath)
-
-    # restore flutter pub get artifacts
-    cmd = \
-        f'mv .project/.dart_tool {pub_root}/ | true; ' \
-        f'mv .project/.packages {pub_root}/ | true; ' \
-        f'mv .project/.dart_tool {pub_root}/ | true; ' \
-        f'mv .project/.flutter-plugins {pub_root}/ | true; ' \
-        f'mv .project/.flutter-plugins-dependencies {pub_root}/ | true; ' \
-        f'mv .project/.metadata {pub_root}/ | true; ' \
-        f'mv .project/.packages {pub_root}/ | true; ' \
-        f'mv .project/pubspec.lock {pub_root}/ | true; ' \
-        'rm -rf .project'
-    bb.note(f'Running [{cmd}] in {unpackdir}')
-    ret = subprocess.call(cmd, shell=True, cwd=unpackdir)
-
-    if ret != 0:
-        raise UnpackError(f'Restore .dart_tool command {cmd} failed with return value {ret}', localpath)
-}
-
-
-#
-# clean pub cache archive
-#
-python do_cleanall:append() {
-
-    workspace = d.getVar('WORKDIR')
-    file = os.path.join(workspace, 'PUB_CACHE_ARCHIVE')
-    if not os.path.exists(file):
-        return
-    
-    localfile = ''
-    with open(file, 'r') as f:
-        localfile = f.read()
-        if not localfile:
-            assert False
-
-    localpath = os.path.join(d.getVar("DL_DIR"), localfile)
-
-    bb.note(f'Removing [{localpath}]')
-
-    try:
-        os.remove(localpath)
-    except OSError:
-        pass
-}
-
 #
 # Compile
 #
@@ -575,12 +258,9 @@ python do_compile() {
     run_command(d, 'flutter config --no-analytics', source_root, env)
     run_command(d, 'flutter config --no-cli-animations', source_root, env)
     # --enforce-lockfile needs a lockfile, and pub's complaint about not having
-    # one arrives here rather than at the task that was supposed to supply it.
-    # do_archive_pub_cache writes pubspec.lock as a side effect of resolving,
-    # but only when it actually resolves: with the archive already in DL_DIR it
-    # returns early, and do_restore_pub_cache has to put the lockfile back out
-    # of the archive's .project/. Name that here so the next occurrence is one
-    # line to read instead of a three-task trail.
+    # one arrives here rather than at the task that was supposed to supply it:
+    # pub-cache.bbclass's do_install_pubspec_lock.  Name that here so the next
+    # occurrence is one line to read instead of a trail.
     # Either location counts. A third-party app keeps its lockfile beside its
     # pubspec, but an SDK app is a pub workspace member and resolves against the
     # workspace root's -- conf/include/flutter-sdk-app.inc copies that one in
@@ -588,11 +268,10 @@ python do_compile() {
     if not any(os.path.exists(os.path.join(root, 'pubspec.lock'))
                for root in (source_root, source_dir)):
         bb.fatal('neither %s nor the workspace root %s has a pubspec.lock, so '
-                 'flutter pub get --enforce-lockfile cannot run. It comes either '
-                 'from do_archive_pub_cache resolving, or from '
-                 'do_restore_pub_cache restoring .project/pubspec.lock out of %s.'
-                 % (source_root, source_dir,
-                    d.getVar('PUB_CACHE_ARCHIVE') or 'the pub cache archive'))
+                 'flutter pub get --enforce-lockfile cannot run.  It comes from '
+                 'PUBSPEC_LOCK_FILE, which pub-cache.bbclass installs; is the '
+                 'recipe missing "inherit pub-cache"?'
+                 % (source_root, source_dir))
 
     run_command(d, 'flutter pub get --enforce-lockfile --no-example --offline -v', source_root, env)
 

@@ -22,7 +22,6 @@ SRC_URI = " \
 
 PUBSPEC_APPNAME = "firebase_ui_storage_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "firebase-firebaseui-flutter-packages-firebase-ui-storage-example"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/firebase_ui_storage/example"
 # firebase_ffi reads its user_defines at the workspace root.
 FLUTTER_PUB_ROOT = ""

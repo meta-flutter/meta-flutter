@@ -22,7 +22,6 @@ SRC_URI = " \
 
 PUBSPEC_APPNAME = "cloud_firestore_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "firebase-flutterfire-packages-cloud-firestore-cloud-firestore-example"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/cloud_firestore/cloud_firestore/example"
 # firebase_ffi reads its user_defines at the workspace root.
 FLUTTER_PUB_ROOT = ""

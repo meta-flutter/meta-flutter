@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/flutter/codelabs.git;lfs=1;branch=main;protocol=http
 
 PUBSPEC_APPNAME = "generate_crossword"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-codelabs-generate-crossword-step-09"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "generate_crossword/step_09"
 
 inherit flutter-app

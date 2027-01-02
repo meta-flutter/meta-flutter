@@ -26,7 +26,6 @@ SRC_URI = " \
 
 PUBSPEC_APPNAME = "super_dash"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-team-archive-super-dash-super-dash"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = ""
 FLUTTER_BUILD_ARGS = "bundle --target lib/main_prod.dart"
 APP_AOT_ENTRY_FILE = "main_prod.dart"

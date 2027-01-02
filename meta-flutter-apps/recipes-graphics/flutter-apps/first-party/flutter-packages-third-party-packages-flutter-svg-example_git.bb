@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/flutter/packages.git;lfs=1;branch=main;protocol=http
 
 PUBSPEC_APPNAME = "flutter_svg_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-packages-third-party-packages-flutter-svg-example"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "third_party/packages/flutter_svg/example"
 
 inherit flutter-app

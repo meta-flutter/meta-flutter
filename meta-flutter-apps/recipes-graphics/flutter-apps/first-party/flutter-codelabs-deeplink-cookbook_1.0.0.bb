@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/flutter/codelabs.git;lfs=1;branch=main;protocol=http
 
 PUBSPEC_APPNAME = "deeplink_cookbook"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-codelabs-deeplink-cookbook"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "deeplink_cookbook"
 
 inherit flutter-app

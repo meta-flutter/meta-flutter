@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/flutter/samples.git;lfs=1;branch=main;protocol=https
 
 PUBSPEC_APPNAME = "material_3_demo"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-samples-material-3-demo"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "material_3_demo"
 
 inherit flutter-app
