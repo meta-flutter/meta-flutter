@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/flutter/packages.git;lfs=1;branch=main;protocol=http
 
 PUBSPEC_APPNAME = "interactive_media_ads_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-packages-interactive-media-ads-interactive-media-ads-example"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/interactive_media_ads/example"
 
 inherit flutter-app

@@ -23,7 +23,6 @@ SRC_URI = " \
 
 PUBSPEC_APPNAME = "example_app"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "bdero-flutter-scene-examples-flutter-app-example-app"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "examples/flutter_app"
 # A pub workspace: hooks read user_defines from the root.
 FLUTTER_PUB_ROOT = ""

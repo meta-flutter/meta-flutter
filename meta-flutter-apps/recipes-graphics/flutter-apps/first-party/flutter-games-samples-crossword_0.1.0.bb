@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/flutter/games.git;lfs=1;branch=main;protocol=https"
 
 PUBSPEC_APPNAME = "crossword"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-games-samples-crossword"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "samples/crossword"
 
 inherit flutter-app

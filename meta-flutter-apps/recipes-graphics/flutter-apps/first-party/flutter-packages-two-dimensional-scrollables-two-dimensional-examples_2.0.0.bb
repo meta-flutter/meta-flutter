@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/flutter/packages.git;lfs=1;branch=main;protocol=http
 
 PUBSPEC_APPNAME = "two_dimensional_examples"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-packages-two-dimensional-scrollables-two-dimensional-examples"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/two_dimensional_scrollables/example"
 
 inherit flutter-app

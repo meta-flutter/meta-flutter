@@ -128,7 +128,7 @@ def test_vendor_only_leaves_the_recipe_alone(app, monkeypatch, tmp_path):
         license_file=None, license_type='CLOSED', license_md5='',
         author='x', recipe_folder='third-party', output_path=str(out),
         rdepends_list=None, output_path_override_list=None,
-        compiler_requires_network_list=None, src_folder=None, src_files=None,
+        src_folder=None, src_files=None,
         variables=None, patch_dir=None, pubvendor=True,
         generate_recipes=False)
 
@@ -165,7 +165,7 @@ def test_vendor_only_writes_no_packagegroup(app, tmp_path):
         author='x', recipe_folder='third-party', output_path=str(out),
         package_output_path=str(groups),
         ignore_list=None, rdepends_list=None, output_path_override_list=None,
-        compiler_requires_network_list=None, src_folder=None, src_files=None,
+        src_folder=None, src_files=None,
         entry_files=None, variables=None, patch_dir=None,
         pubvendor=True, generate_recipes=False)
 
@@ -183,6 +183,8 @@ def test_the_recipe_carries_the_branch_s(app, monkeypatch):
     import create_recipes
     app_dir, out = app
     (app_dir / 'pubspec.yaml').write_text('name: probe\nversion: 1.0.0\n')
+    monkeypatch.setattr(create_recipes, 'generate_pubcache_inc',
+                        lambda *a, **k: True)
 
     def make():
         for p in out.rglob('*.bb'):
@@ -197,8 +199,8 @@ def test_the_recipe_carries_the_branch_s(app, monkeypatch):
             license_file=None, license_type='CLOSED', license_md5='',
             author='x', recipe_folder='third-party', output_path=str(out),
             rdepends_list=None, output_path_override_list=None,
-            compiler_requires_network_list=None, src_folder=None, src_files=None,
-            variables=None, patch_dir=None, pubvendor=False)
+            src_folder=None, src_files=None,
+            variables=None, patch_dir=None)
         recipes = list(out.rglob('*.bb'))
         assert len(recipes) == 1
         return recipes[0].read_text()

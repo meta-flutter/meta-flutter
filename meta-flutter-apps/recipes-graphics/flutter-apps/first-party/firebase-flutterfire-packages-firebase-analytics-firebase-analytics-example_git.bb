@@ -22,7 +22,6 @@ SRC_URI = " \
 
 PUBSPEC_APPNAME = "firebase_analytics_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "firebase-flutterfire-packages-firebase-analytics-firebase-analytics-example"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/firebase_analytics/firebase_analytics/example"
 
 inherit flutter-app

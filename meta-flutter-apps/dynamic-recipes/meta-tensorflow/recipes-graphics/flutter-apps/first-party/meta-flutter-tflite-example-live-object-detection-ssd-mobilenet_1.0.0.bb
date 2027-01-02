@@ -22,7 +22,6 @@ SRC_URI = " \
 
 PUBSPEC_APPNAME = "live_object_detection_ssd_mobilenet"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "meta-flutter-tflite-example-live-object-detection-ssd-mobilenet"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "example/live_object_detection_ssd_mobilenet"
 
 SRC_URI[model_file.sha256sum] = "cbdecd08b44c5dea3821f77c5468e2936ecfbf43cde0795a2729fdb43401e58b"

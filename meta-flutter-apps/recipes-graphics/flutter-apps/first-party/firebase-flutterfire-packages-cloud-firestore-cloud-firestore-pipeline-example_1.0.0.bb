@@ -22,7 +22,6 @@ SRC_URI = " \
 
 PUBSPEC_APPNAME = "pipeline_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "firebase-flutterfire-packages-cloud-firestore-cloud-firestore-pipeline-example"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/cloud_firestore/cloud_firestore/pipeline_example"
 
 inherit flutter-app

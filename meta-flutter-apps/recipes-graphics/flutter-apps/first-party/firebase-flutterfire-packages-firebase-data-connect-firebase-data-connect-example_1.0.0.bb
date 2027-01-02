@@ -22,7 +22,6 @@ SRC_URI = " \
 
 PUBSPEC_APPNAME = "firebase_data_connect_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "firebase-flutterfire-packages-firebase-data-connect-firebase-data-connect-example"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/firebase_data_connect/firebase_data_connect/example"
 # sqlite3's build hook downloads a prebuilt; take the system one.
 # Hooks read user_defines only from the workspace root.

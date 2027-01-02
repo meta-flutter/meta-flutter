@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/flutter/demos.git;lfs=0;branch=main;protocol=https"
 
 PUBSPEC_APPNAME = "devtools_companion"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-demos-devexp-demos-devtools-companion"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "devexp_demos/devtools_companion"
 
 inherit flutter-app

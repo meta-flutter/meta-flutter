@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/DavBfr/dart_pdf.git;lfs=0;branch=master;protocol=htt
 
 PUBSPEC_APPNAME = "printing_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "davbfr-dart-pdf-printing-example"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "printing/example"
 
 inherit flutter-app

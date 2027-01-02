@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/fluttercommunity/plus_plugins.git;lfs=1;branch=main;
 
 PUBSPEC_APPNAME = "package_info_plus_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "fluttercommunity-plus-plugins-packages-package-info-plus-package-info-plus-example"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/package_info_plus/package_info_plus/example"
 
 inherit flutter-app

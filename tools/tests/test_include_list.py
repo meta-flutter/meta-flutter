@@ -10,6 +10,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import create_recipes  # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def _vendored(monkeypatch):
+    # The recipe text is what is tested; every app is vendored, and the
+    # fragment needs pub, so stand it in.
+    monkeypatch.setattr(create_recipes, 'generate_pubcache_inc',
+                        lambda *a, **k: True)
+
+
 def _app(repo, rel):
     d = repo / rel
     (d / 'lib').mkdir(parents=True)
@@ -35,7 +43,7 @@ def _roll(tmp_path, include):
         license_md5='0', author='a', recipe_folder='first-party',
         output_path=str(out), package_output_path=str(out),
         ignore_list=None, rdepends_list=None, output_path_override_list=None,
-        compiler_requires_network_list=None, src_folder=None, src_files=None,
+        src_folder=None, src_files=None,
         entry_files=None, variables=None, patch_dir=None,
         include_list=include)
     return sorted(p.name for p in out.rglob('*.bb')

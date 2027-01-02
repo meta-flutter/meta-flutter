@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/flutter/packages.git;lfs=1;branch=main;protocol=http
 
 PUBSPEC_APPNAME = "pigeon_native_interop_app"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-packages-pigeon-example-native-interop-pigeon-native-interop-app"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/pigeon/example/native_interop_app"
 
 inherit flutter-app

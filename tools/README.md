@@ -189,8 +189,7 @@ skip past.
 | `ignore` | paths not to generate recipes for |
 | `rdepends` | runtime dependencies, per app path |
 | `output_folder`, `variables`, `src_folder`, `src_files`, `entry_files` | per-app recipe overrides |
-| `compiler_requires_network` | apps whose build hooks fetch |
-| `pubvendor` | `true` to vendor the pub cache, `"resolve"` to always replace a committed lockfile |
+| `pubvendor` | default `true`: vendor the pub cache; `"resolve"` always replaces a committed lockfile; `false` gets no recipe |
 | `generate_recipes` | `false` for a repository whose recipes are hand-written; the roll still vendors its pub cache |
 
 ## Requirements

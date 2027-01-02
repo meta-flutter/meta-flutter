@@ -54,10 +54,10 @@ CXXFLAGS += "-rtlib=compiler-rt -fuse-ld=lld"
 #
 # do_configure_native_hooks appends it to pubspec.yaml as a flow mapping (JSON
 # is valid YAML), leaving the rest of the file as it is. It runs before
-# do_archive_pub_cache, the layer's "before pub runs" point: an edit after
-# resolution makes pub re-resolve, which needs the network. The block is marked
-# and rewritten on every run, so changing or clearing the value never leaves
-# old settings behind.
+# do_install_pubspec_lock, pub-cache.bbclass's "before pub runs" point: an
+# edit after resolution makes pub re-resolve, which needs the network. The
+# block is marked and rewritten on every run, so changing or clearing the
+# value never leaves old settings behind.
 #
 # Supported values make a hook use a library the layer built, or build from
 # source in the work directory. Keys that make a hook download a prebuilt are
@@ -79,11 +79,11 @@ python () {
         bb.fatal('FLUTTER_NATIVE_USER_DEFINES is not valid JSON: %s' % e)
     if not isinstance(value, dict) or not all(isinstance(v, dict) for v in value.values()):
         bb.fatal('FLUTTER_NATIVE_USER_DEFINES must map package names to objects')
-    # The value becomes part of the app's source: it reaches the hooks and
-    # names the pub cache archive in DL_DIR. A build directory path would
-    # differ between build directories. Rejecting them also blocks the way
-    # around the offline do_compile: prefetching a prebuilt into DL_DIR and
-    # pointing a hook's download URL, such as sqlite3's url_pattern, at it.
+    # The value becomes part of the app's source and of the task signatures
+    # that carry it. A build directory path would differ between build
+    # directories. Rejecting them also blocks the way around the offline
+    # do_compile: prefetching a prebuilt into DL_DIR and pointing a hook's
+    # download URL, such as sqlite3's url_pattern, at it.
     for var in ('TOPDIR', 'TMPDIR', 'DL_DIR'):
         path = d.getVar(var)
         for p in {path, os.path.realpath(path)} if path else ():
@@ -147,7 +147,7 @@ python do_configure_native_hooks() {
         bb.note('Wrote native hook user defines to %s' % pubspec)
 }
 # In the graph even when the value is empty, so clearing it removes the block.
-addtask configure_native_hooks after do_patch before do_archive_pub_cache
+addtask configure_native_hooks after do_patch before do_install_pubspec_lock
 
 # Native-assets hook output.
 #
@@ -412,10 +412,9 @@ done
 # A hook that builds with cargo runs `cargo` from PATH, as a CMake hook runs
 # cmake, and the hook's filtered environment keeps OE's out of it. With
 # FLUTTER_NATIVE_CARGO = "1":
-#   - do_archive_pub_cache vendors the crates of every hook package that has a
-#     Cargo.lock (at its root, up to two directories above it, or in a
-#     directory directly below it) into the pub cache archive, while it has
-#     the network; git dependencies included
+#   - the crates of every hook package that has a Cargo.lock come through
+#     SRC_URI, from <recipe>-crates.inc, which the roll writes; git
+#     dependencies included
 #   - a cargo wrapper beside the cmake one points cargo at those crates and
 #     sets the OE target, linkers, pkg-config and bindgen settings
 # The library goes into the bundle like any other native asset, so its version
@@ -436,85 +435,18 @@ python () {
     prepends = d.getVarFlag('do_compile', ':prepend', False) or []
     d.setVarFlag('do_compile', ':prepend',
                  [p for p in prepends if 'CRATE_CC_NO_DEFAULTS' not in p[0]])
-    # cargo vendor runs from the recipe's native sysroot.
-    bb.build.addtask('do_archive_pub_cache', None, 'do_prepare_recipe_sysroot', d)
-    d.appendVarFlag('do_archive_pub_cache', 'depends',
-                    ' cargo-native:do_populate_sysroot')
-    # With a vendored pub cache, a hosted hook package's Cargo.lock is in
-    # PUB_CACHE once do_seed_pub_cache has run, and the setup may edit it.
-    after = 'do_restore_pub_cache do_rust_gen_targets do_rust_create_wrappers'
-    if bb.data.inherits_class('pub-cache', d):
-        after += ' do_patch do_seed_pub_cache'
-    bb.build.addtask('do_flutter_cargo_setup', 'do_compile', after, d)
+    # A hosted hook package's Cargo.lock is in PUB_CACHE once
+    # do_seed_pub_cache has run, and the setup may edit it.
+    bb.build.addtask('do_flutter_cargo_setup', 'do_compile',
+                     'do_patch do_seed_pub_cache do_rust_gen_targets do_rust_create_wrappers', d)
 }
 
 FLUTTER_CARGO_HOME = "${WORKDIR}/flutter-cargo-home"
-FLUTTER_CARGO_VENDOR = "${PUB_CACHE}/.cargo-vendor"
 
-def flutter_cargo_manifests(d, pub_root):
-    """Cargo.toml of each hook package with a Cargo.lock beside it."""
-    import json
-    import urllib.parse
-
-    dart_tool = os.path.join(pub_root, '.dart_tool')
-    with open(os.path.join(dart_tool, 'package_config.json')) as f:
-        packages = json.load(f)['packages']
-
-    manifests = set()
-    for p in packages:
-        uri = p['rootUri']
-        if uri.startswith('file://'):
-            root = urllib.parse.unquote(uri[len('file://'):])
-        else:
-            root = os.path.normpath(os.path.join(dart_tool, urllib.parse.unquote(uri)))
-        if not os.path.isfile(os.path.join(root, 'hook', 'build.dart')):
-            continue
-        # The package root and up to two directories above it, then the
-        # directories directly below it, such as flutter_scene_rapier's
-        # native/.
-        crates = [root, os.path.dirname(root), os.path.dirname(os.path.dirname(root))]
-        crates += sorted(os.path.join(root, n) for n in os.listdir(root)
-                         if not n.startswith('.') and os.path.isdir(os.path.join(root, n)))
-        for crate in crates:
-            if all(os.path.isfile(os.path.join(crate, n))
-                   for n in ('Cargo.toml', 'Cargo.lock')):
-                manifests.add(os.path.join(crate, 'Cargo.toml'))
-                break
-    return sorted(manifests)
-
-# Called by do_archive_pub_cache once pub has resolved.
-def flutter_cargo_vendor(d, pub_root, env):
-    import subprocess
-
-    manifests = flutter_cargo_manifests(d, pub_root)
-    if not manifests:
-        bb.note('no hook package with a Cargo.lock; nothing to vendor')
-        return
-    bb.note(f'vendoring crates for: {" ".join(manifests)}')
-
-    vendor = d.getVar('FLUTTER_CARGO_VENDOR')
-    cenv = dict(env)
-    cenv['CARGO_HOME'] = os.path.join(d.getVar('WORKDIR'), 'cargo-vendor-home')
-    cenv['CARGO_HTTP_CAINFO'] = os.path.join(
-        d.getVar('STAGING_ETCDIR_NATIVE'), 'ssl/certs/ca-certificates.crt')
-    cmd = [os.path.join(d.getVar('STAGING_BINDIR_NATIVE'), 'cargo'), 'vendor',
-           '--locked', '--versioned-dirs', '--manifest-path', manifests[0]]
-    for m in manifests[1:]:
-        cmd += ['--sync', m]
-    cmd.append(vendor)
-    # The source replacement goes to stdout, progress to stderr.
-    r = subprocess.run(cmd, env=cenv, cwd=pub_root, capture_output=True, text=True)
-    bb.note(r.stderr)
-    if r.returncode:
-        bb.fatal(f'cargo vendor failed: {r.returncode}\n{r.stderr[-4000:]}')
-    with open(vendor + '.toml', 'w') as f:
-        f.write(r.stdout)
-
-# A vendored pub cache (pub-cache.bbclass) has no task with the network, so
-# the crates come through SRC_URI instead: <recipe>-crates.inc, which the roll
-# writes from the same Cargo.lock files. crate:// URLs unpack to
-# ${UNPACKDIR}/cargo_home/bitbake; a git dependency unpacks to
-# ${UNPACKDIR}/cargo-git/<name>.
+# pub-cache.bbclass has no task with the network, so the crates come through
+# SRC_URI: <recipe>-crates.inc, which the roll writes from the hook packages'
+# Cargo.lock files. crate:// URLs unpack to ${UNPACKDIR}/cargo_home/bitbake;
+# a git dependency unpacks to ${UNPACKDIR}/cargo-git/<name>.
 FLUTTER_CARGO_GIT_VENDOR = "${WORKDIR}/flutter-cargo-git"
 
 def flutter_cargo_git_checkouts(d):
@@ -610,10 +542,8 @@ def flutter_cargo_bitbake_config(d, crates):
     return config
 
 python do_flutter_cargo_setup() {
-    import re
     import stat
 
-    vendor = d.getVar('FLUTTER_CARGO_VENDOR')
     home = d.getVar('FLUTTER_CARGO_HOME')
     bb.utils.remove(home, recurse=True)
     bb.utils.mkdirhier(home)
@@ -622,13 +552,7 @@ python do_flutter_cargo_setup() {
     build = d.getVar('RUST_BUILD_SYS')
     config = ''
     crates = os.path.join(d.getVar('UNPACKDIR'), 'cargo_home', 'bitbake')
-    if os.path.exists(vendor + '.toml'):
-        # The archive is shared between machines, and the path in it is the
-        # WORKDIR of whichever built it.
-        with open(vendor + '.toml') as f:
-            config = re.sub(r'^directory = .*$', f'directory = "{vendor}"',
-                            f.read(), flags=re.M)
-    elif os.path.isdir(crates):
+    if os.path.isdir(crates):
         config = flutter_cargo_bitbake_config(d, crates)
     config += f'\n[target.{host}]\nlinker = "{d.getVar("RUST_TARGET_CCLD")}"\n'
     if build != host:

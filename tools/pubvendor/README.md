@@ -89,17 +89,15 @@ resolves at the workspace root like any other member.
     inherit pub-cache
     PUBSPEC_APP_DIR = "${S}/${FLUTTER_APPLICATION_PATH}"
     PUBSPEC_LOCK_FILE = "app-pubspec.lock"
-    PUBSPEC_IGNORE_LOCKFILE = "0"
 
-`PUBSPEC_IGNORE_LOCKFILE` must be `"0"`: the fragment is generated from that
-lockfile, and the class refuses to build when the two disagree.
+The fragment is generated from that lockfile, and the class refuses to build
+when the two disagree.
 
 `pub-cache.bbclass` then installs the vendored lockfile over the app's own,
 checks it against `PUBSPEC_LOCK_SHA256`, synthesizes the
 `hosted-hashes/*.sha256` files newer Dart SDKs verify against, and runs
-`flutter pub get --offline --enforce-lockfile` before do_compile. It also
-marks `do_archive_pub_cache` and `do_restore_pub_cache` noexec, so the
-layer's own networked pub cache path stands down rather than fighting it.
+`flutter pub get --offline --enforce-lockfile` before do_compile.  It is
+the only pub cache path: an app recipe without it fails to parse.
 
 `flutter pub get` rather than `dart pub get`: both resolve offline from the
 staged cache, but only the flutter one writes

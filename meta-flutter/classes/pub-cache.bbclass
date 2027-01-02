@@ -17,8 +17,6 @@
 #     fragment declared is staged where pub will look for it
 #   * runs `flutter pub get --offline --enforce-lockfile` -- flutter rather
 #     than dart, see the note above the task
-#   * marks do_archive_pub_cache and do_restore_pub_cache noexec, so the
-#     layer's own networked pub cache path stands down
 #
 # The recipe must set PUBSPEC_APP_DIR to the app source dir containing
 # pubspec.yaml/pubspec.lock (default ${S}), and PUBSPEC_LOCK_FILE to the
@@ -80,12 +78,12 @@ python do_install_pubspec_lock() {
 # pubspec.yaml or pubspec.lock. Resolving before that lands means
 # resolving against source that is not what gets built, and an edit arriving
 # afterwards makes pub re-resolve, which reaches for the network.
-# Also after do_archive_pub_cache, for the same reason do_pub_get_offline is:
-# a recipe that edits pubspec.yaml orders itself before that task, and this
-# class makes it noexec without removing it from the graph. Installing the
-# lock first leaves pubspec.yaml newer, which is one of the conditions pub
-# uses to decide the lockfile is stale and re-resolve.
-addtask install_pubspec_lock after do_unpack do_patch do_archive_pub_cache before do_check_pubspec_lock
+# It is also the layer's "before pub runs" point: a recipe that edits
+# pubspec.yaml orders itself before this task, as flutter-app-native's
+# do_configure_native_hooks does.  Installing the lock first would leave
+# pubspec.yaml newer, which is one of the conditions pub uses to decide the
+# lockfile is stale and re-resolve.
+addtask install_pubspec_lock after do_unpack do_patch before do_check_pubspec_lock
 
 # do_unpack stages the app's dependencies into PUB_CACHE, and nothing else.
 # flutter's own tool packages are not among them: flutter_tools has its own
@@ -93,10 +91,9 @@ addtask install_pubspec_lock after do_unpack do_patch do_archive_pub_cache befor
 # first thing `flutter pub get` does. Without them the tool goes to pub.dev
 # and fails, reporting a package the app never mentions.
 #
-# common.inc gets these by copying the SDK's .pub-cache wholesale, but it
-# rmtree's the destination first, which would discard everything do_unpack
-# staged. Merge instead, and let the staged copies win: those came through
-# SRC_URI with checksums bitbake verified.
+# Merged rather than copied wholesale, so nothing do_unpack staged is
+# discarded, and the staged copies win: those came through SRC_URI with
+# checksums bitbake verified.
 python do_seed_pub_cache() {
     import os
     import shutil
@@ -278,25 +275,5 @@ do_pub_get_offline() {
         bbfatal "offline pub get failed with exit code $rc"
     fi
 }
-# Ordered after do_archive_pub_cache as well, even though this class makes
-# that task noexec. It is the layer's convention for "before pub runs": a
-# recipe that must touch the source first orders itself before it, as
-# flutter-app-native's do_configure_native_hooks does. Ordering only against
-# do_patch left both siblings of it with no relative order, so the edit could
-# land after resolution -- and pub then re-resolves, fetching security
-# advisories from pub.dev and failing with no network.
-addtask pub_get_offline after do_check_pubspec_lock do_write_hosted_hashes do_seed_pub_cache do_patch do_archive_pub_cache before do_compile
+addtask pub_get_offline after do_check_pubspec_lock do_write_hosted_hashes do_seed_pub_cache do_patch before do_compile
 do_pub_get_offline[network] = False
-
-# The layer's own pub cache path fetches with the network and carries the
-# resolution artifacts through an archive (common.inc, the .project copy in
-# do_archive_pub_cache and the moves back in do_restore_pub_cache). A recipe
-# staging its cache through SRC_URI needs neither: do_unpack puts the packages
-# in place and do_pub_get_offline regenerates the artifacts locally. Leaving
-# both enabled would mean two populators of ${WORKDIR}/pub_cache, one of them
-# reaching for the network, which is the thing this class exists to avoid.
-#
-# Doing it here rather than in common.inc keeps opting in to exactly
-# "inherit pub-cache", with no effect on any recipe that does not.
-do_archive_pub_cache[noexec] = True
-do_restore_pub_cache[noexec] = True

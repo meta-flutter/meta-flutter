@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/flutter/demos.git;lfs=0;branch=main;protocol=https"
 
 PUBSPEC_APPNAME = "varfont_shader_puzzle"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-demos-varfont-shader-puzzle"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "varfont_shader_puzzle"
 
 inherit flutter-app

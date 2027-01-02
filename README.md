@@ -35,15 +35,12 @@ x86-64 only, so aarch64 is supported but not continuously tested.
 |--------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------|
 | `FLUTTER_APPLICATION_PATH`           | This is the path relative to the root of the repository. Override in your application recipe.|
 | `FLUTTER_PREBUILD_CMD`               | If set will run before Flutter build step.|
-| `PUB_CACHE_EXTRA_ARCHIVE_CMD`        | Command that is run prior to archive step of pub cache fetch. e.g. melos bootstrap.|
-| `PUB_CACHE_EXTRA_ARCHIVE_PATH`       | Appends a path to `$PATH` which affects `PUB_CACHE_EXTRA_ARCHIVE_CMD`|
 | `APP_AOT_EXTRA`                      | Allows passing dart defines to AOT step. e.g. `-DFLUTTER_APP_FLAVOR=prod`.|
 | `APP_AOT_ENTRY_FILE`                 | Allows overriding the entry file. Default is `main.dart`.|
 | `APP_GEN_SNAPSHOT_FLAGS`             | Additional flags to pass to gen_snapshot. Default is `--obfuscate`.|
 | `FLUTTER_APP_RUNTIME_MODES`          | Allows overriding modes that install app. Default is `release`.|
 | `FLUTTER_APPLICATION_INSTALL_PREFIX` | Install prefix for flutter application install. Overriding enables installing into user directory. Default is `${datadir}/flutter`.|
 | `FLUTTER_APPLICATION_INSTALL_SUFFIX` | Install suffix for flutter application install. Default is "${PUBSPEC_APPNAME}".|
-| `PUBSPEC_IGNORE_LOCKFILE`            | Deletes pubspec.lock file if present.  Used in case where lock file does not build.|
 | `APP_CONFIG`                         | toml file to install into bundle folder.  File will be installed as config.toml in the bundle root.|
 
 The environment the recipes hand to `flutter`, `dart` and `pub` -- what we
@@ -219,17 +216,10 @@ roll_meta_flutter.py autogenerates all of the flutter application recipes.
 
 The Flutter SDK pins some packages exactly -- flutter_test pins test_api -- and
 adds dependencies between releases. A pubspec.lock resolved under one SDK can
-fail `flutter pub get --enforce-lockfile` under the next, and that is what
-do_archive_pub_cache runs, so an SDK roll can break an app whose source did not
-change. An app that ships no pubspec.lock is unaffected: the build resolves one.
-
-`--resolve-all`, which the roll workflow passes, lists each such app at the end
-of the roll with what the lockfile would have to change. Either the app's
-upstream regenerates its lockfiles under the new SDK and the recipe's SRCREV
-moves to that revision, in the same roll, or the app's entry sets
-`"pubvendor": true` so the roll ships a lockfile it resolved itself. A
-regenerated lockfile does not resolve under the previous SDK either, so the
-SRCREV bump cannot land on a branch ahead of that branch's roll.
+fail `flutter pub get --enforce-lockfile` under the next.  The roll vendors
+every app: it keeps the shipped lockfile when it still holds under the pinned
+SDK, and otherwise resolves one itself and ships that.  `"pubvendor":
+"resolve"` replaces the shipped lockfile every time.
 
 ### Apps that need a webview get no recipe
 
@@ -342,7 +332,7 @@ not own the source has to append it:
           source: system
 
 `flutter-app-native` writes that block. Set `FLUTTER_NATIVE_USER_DEFINES` and
-the class appends it between `do_patch` and `do_archive_pub_cache`, which is
+the class appends it between `do_patch` and `do_install_pubspec_lock`, which is
 where it has to land: editing `pubspec.yaml` after the first dependency
 resolution makes the offline `pub get` in `do_compile` re-resolve, which
 reaches for security advisories and fails with no network. A `hooks:` section

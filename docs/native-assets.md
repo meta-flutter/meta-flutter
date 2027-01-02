@@ -54,7 +54,7 @@ as `sqlite3`'s `test-sqlite3`. Review is the only check for those.
 ## How it is applied
 
 `do_configure_native_hooks` runs after `do_patch` and before
-`do_archive_pub_cache`, so the settings are in place before pub resolves.
+`do_install_pubspec_lock`, so the settings are in place before pub resolves.
 It appends them to `${FLUTTER_PUB_ROOT}/pubspec.yaml` as a single
 `hooks:` line, a JSON flow mapping, after a marker comment. The rest of the
 file is left as it is.
@@ -80,8 +80,8 @@ into the source tree being worked on.
 - Nothing may follow the marked block. Content after it fails the task
   instead of being dropped on the next rewrite.
 - Values must not contain build directory paths (`TOPDIR`, `TMPDIR`,
-  `DL_DIR`): the value reaches the hooks and names the pub cache archive in
-  `DL_DIR`, so it would differ between build directories. Rejecting them
+  `DL_DIR`): the value reaches the hooks and the task signatures, so it
+  would differ between build directories. Rejecting them
   also closes the `DL_DIR` route around the offline `do_compile`. Use target
   paths such as `${libdir}`, or paths relative to `pubspec.yaml`.
 - Invalid JSON, or a value that does not map package names to objects, fails

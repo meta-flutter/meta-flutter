@@ -38,7 +38,7 @@ def _recipes(tmp_path, monkeypatch):
         license_md5='0', author='a', recipe_folder='first-party',
         output_path=str(out), package_output_path=str(out),
         ignore_list=None, rdepends_list=None, output_path_override_list=None,
-        compiler_requires_network_list=None, src_folder=None, src_files=None,
+        src_folder=None, src_files=None,
         entry_files=None, variables=None, patch_dir=None, pubvendor=True)
     return {p.name: p.read_text() for p in out.rglob('*.bb')}
 

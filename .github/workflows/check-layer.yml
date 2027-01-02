@@ -148,11 +148,9 @@ jobs:
           #   allowed += ["build-appliance-image:do_image"]
           #
           # so there is no way for a layer to declare an intentional one. In
-          # this layer do_archive_pub_cache resolves the pub dependencies of
-          # apps not yet vendored, and firebase-cpp-sdk's configure fetches
-          # Firestore's own; both need the network where they are. Fixing it
-          # means vendoring the rest of the lockfiles into SRC_URI, which is
-          # not a CI change.
+          # this layer firebase-cpp-sdk's configure fetches Firestore's
+          # dependencies when the firestore PACKAGECONFIG is on.  Fixing it
+          # means vendoring those into SRC_URI, which is not a CI change.
           #
           # Everything else the suite checks is worth watching, so it runs.
           #

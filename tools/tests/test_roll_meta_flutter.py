@@ -84,7 +84,7 @@ def test_manifest_entry_missing_a_key_is_an_error(entry, missing):
                       validate_license=False, author=None, recipe_folder=None,
                       package_output_path='/pkg', ignore_list=None,
                       rdepends_list=None, output_path_override_list=None,
-                      compiler_requires_network_list=None, src_folder=None,
+                      src_folder=None,
                       src_files=None, entry_files=None, variables=None,
                       patch_dir=None)
     assert missing in str(e.value)

@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/fluttercommunity/plus_plugins.git;lfs=1;branch=main;
 
 PUBSPEC_APPNAME = "share_plus_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "fluttercommunity-plus-plugins-packages-share-plus-share-plus-example"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/share_plus/share_plus/example"
 
 inherit flutter-app

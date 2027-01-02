@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/fluttercommunity/plus_plugins.git;lfs=1;branch=main;
 
 PUBSPEC_APPNAME = "battery_plus_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "fluttercommunity-plus-plugins-packages-battery-plus-battery-plus-example"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/battery_plus/battery_plus/example"
 
 inherit flutter-app

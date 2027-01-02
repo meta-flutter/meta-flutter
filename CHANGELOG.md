@@ -1,5 +1,21 @@
 # Changelog
 
+January 2, 2027
+1. pub: the networked pub cache archive is gone.  common.inc loses
+   do_archive_pub_cache, do_restore_pub_cache and their do_cleanall
+   hook; with them go the only task with [network] besides do_fetch,
+   PUB_CACHE_EXTRA_ARCHIVE_CMD and _PATH, PUBSPEC_IGNORE_LOCKFILE and
+   the pbzip2-native dependency.  An app recipe without
+   "inherit pub-cache" now fails to parse (#1330)
+2. flutter-app-native: do_configure_native_hooks runs before
+   do_install_pubspec_lock.  FLUTTER_NATIVE_CARGO takes crates only
+   from <recipe>-crates.inc; the cargo vendor step went with the
+   archive
+3. app recipes: drop PUBSPEC_IGNORE_LOCKFILE
+4. tools: every app is vendored by default, and one that is not gets
+   no recipe.  compiler_requires_network, the melos bootstrap command
+   and lockfile_check go
+
 January 1, 2027
 1. ci: every master build step fetches its targets, then builds with
    the network off.  local.conf sets BB_NO_NETWORK ?= True and the

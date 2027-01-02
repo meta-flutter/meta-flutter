@@ -22,7 +22,6 @@ SRC_URI = " \
 
 PUBSPEC_APPNAME = "multiplayer"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-games-samples-multiplayer"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "samples/multiplayer"
 FIREBASE_FFI_PRODUCTS = "auth database firestore"
 FIREBASE_FFI_NEEDS_FIRESTORE = "1"

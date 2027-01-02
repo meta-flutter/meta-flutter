@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/flutter/samples.git;lfs=1;branch=main;protocol=https
 
 PUBSPEC_APPNAME = "date_planner"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-samples-date-planner"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "date_planner"
 
 inherit flutter-app

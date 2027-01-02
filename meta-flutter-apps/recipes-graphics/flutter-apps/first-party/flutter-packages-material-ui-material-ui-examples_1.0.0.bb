@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/flutter/packages.git;lfs=1;branch=main;protocol=http
 
 PUBSPEC_APPNAME = "material_ui_examples"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "flutter-packages-material-ui-material-ui-examples"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "packages/material_ui/example"
 
 inherit flutter-app

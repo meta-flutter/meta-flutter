@@ -19,7 +19,6 @@ SRC_URI = "git://github.com/Baseflow/flutter-geolocator.git;lfs=1;branch=main;pr
 
 PUBSPEC_APPNAME = "geolocator_linux_example"
 FLUTTER_APPLICATION_INSTALL_SUFFIX = "baseflow-flutter-geolocator-linux-geolocator-linux-example"
-PUBSPEC_IGNORE_LOCKFILE = "0"
 FLUTTER_APPLICATION_PATH = "geolocator_linux/example"
 
 inherit flutter-app
