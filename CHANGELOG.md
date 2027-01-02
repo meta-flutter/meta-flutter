@@ -1,5 +1,13 @@
 # Changelog
 
+January 1, 2027
+1. ci: every master build step fetches its targets, then builds with
+   the network off.  local.conf sets BB_NO_NETWORK ?= True and the
+   fetch runs with BB_NO_NETWORK=0, so a download missing from SRC_URI
+   fails CI, and so does a step added without the fetch.  Until now
+   only the vendored app steps did this; dart-sdk, pdfium, libwebrtc,
+   flutter-engine and the embedders built online (#1330)
+
 December 30, 2026
 1. ivi-homescreen and flutter-auto: roll to 3.3.0 (e9c30411), with
    ivi-homescreen-plugins v3.1.0 (84044fcd).  ivi-homescreen-shared

@@ -195,6 +195,12 @@ jobs:
           echo '***************************************'
           # Include CI build configuration to disable SPDX
           echo 'require ../../meta-flutter/meta-flutter/conf/distro/include/ci-build.inc' >> ./conf/local.conf
+          # No network but do_fetch (#1330). Every build step fetches its
+          # targets first with BB_NO_NETWORK=0, which the ?= leaves alone, then
+          # builds offline: a download missing from SRC_URI fails here rather
+          # than working on a host that happens to be online.  A step added
+          # without the fetch fails the same way.
+          echo 'BB_NO_NETWORK ?= True' >> ./conf/local.conf
           echo '********** ./conf/local.conf **********'
           cat ./conf/local.conf
           echo '***************************************'
@@ -268,6 +274,7 @@ jobs:
         working-directory: ../master-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
+          BB_NO_NETWORK=0 bitbake --runall=fetch ca-certificates
           bitbake ca-certificates
 
       - name: Build ca-certificates-native
@@ -275,6 +282,7 @@ jobs:
         working-directory: ../master-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
+          BB_NO_NETWORK=0 bitbake --runall=fetch ca-certificates-native
           bitbake ca-certificates-native
 
       - name: Build flutter-sdk-native
@@ -282,6 +290,7 @@ jobs:
         working-directory: ../master-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
+          BB_NO_NETWORK=0 bitbake --runall=fetch flutter-sdk-native
           bitbake flutter-sdk-native
 
       - name: Build dart-sdk
@@ -289,6 +298,7 @@ jobs:
         working-directory: ../master-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
+          BB_NO_NETWORK=0 bitbake --runall=fetch dart-sdk
           bitbake dart-sdk
 
       - name: Build pdfium
@@ -300,6 +310,7 @@ jobs:
         working-directory: ../master-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
+          BB_NO_NETWORK=0 bitbake --runall=fetch pdfium
           bitbake pdfium
 
       - name: Build libwebrtc
@@ -307,6 +318,7 @@ jobs:
         working-directory: ../master-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
+          BB_NO_NETWORK=0 bitbake --runall=fetch libwebrtc
           bitbake libwebrtc
 
       - name: Build sentry
@@ -317,6 +329,7 @@ jobs:
         working-directory: ../master-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
+          BB_NO_NETWORK=0 bitbake --runall=fetch sentry
           bitbake sentry
 
       - name: Build rive-text
@@ -326,6 +339,7 @@ jobs:
         working-directory: ../master-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
+          BB_NO_NETWORK=0 bitbake --runall=fetch rive-text
           bitbake rive-text
 
       - name: Build flutter-engine
@@ -333,6 +347,7 @@ jobs:
         working-directory: ../master-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
+          BB_NO_NETWORK=0 bitbake --runall=fetch flutter-engine
           bitbake flutter-engine
 
       - name: Build ivi-homescreen
@@ -340,6 +355,7 @@ jobs:
         working-directory: ../master-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
+          BB_NO_NETWORK=0 bitbake --runall=fetch ivi-homescreen
           bitbake ivi-homescreen
 
       - name: Build flutter-auto
@@ -347,6 +363,7 @@ jobs:
         working-directory: ../master-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
+          BB_NO_NETWORK=0 bitbake --runall=fetch flutter-auto
           bitbake flutter-auto
 
       - name: Build flutter-pi
@@ -355,6 +372,7 @@ jobs:
         working-directory: ../master-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
+          BB_NO_NETWORK=0 bitbake --runall=fetch flutter-pi
           bitbake flutter-pi
 
       # The flutter-elinux embedders. These link libflutter_engine.so directly,
@@ -369,10 +387,10 @@ jobs:
         working-directory: ../master-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
-          bitbake flutter-wayland-client \
-                  flutter-x11-client \
-                  flutter-drm-gbm-backend \
-                  flutter-drm-eglstream-backend
+          apps="flutter-wayland-client flutter-x11-client \
+                flutter-drm-gbm-backend flutter-drm-eglstream-backend"
+          BB_NO_NETWORK=0 bitbake --runall=fetch $apps
+          bitbake $apps
 
       # The ivi-homescreen v3 integration tests. All ten come from one upstream
       # tree at HOMESCREEN_COMMIT through ivi-homescreen-test.inc, so they share
@@ -406,6 +424,7 @@ jobs:
           # Report every failing test, not just the first. A round costs
           # over an hour, so learning about one broken recipe at a time
           # turns a single bad commit into a week of rebuilds.
+          BB_NO_NETWORK=0 bitbake --runall=fetch $apps
           failed=""
           for a in $apps; do
             if bitbake $a; then
@@ -426,6 +445,7 @@ jobs:
         working-directory: ../master-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
+          BB_NO_NETWORK=0 bitbake --runall=fetch ihs-wl-server-example
           bitbake ihs-wl-server-example
 
       # The FFI applications. All three inherit flutter-app-native, so their
@@ -446,6 +466,7 @@ jobs:
         working-directory: ../master-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
+          BB_NO_NETWORK=0 bitbake --runall=fetch flatpak-minimal-flatpak-dart-flutter-remote-manager
           bitbake flatpak-minimal-flatpak-dart-flutter-remote-manager
 
       #
@@ -464,8 +485,8 @@ jobs:
           # with the network off: anything the fragment failed to declare
           # cannot be fetched and fails here rather than silently working
           # on a machine that happens to be online.
-          bitbake --runall=fetch "$APP"
-          BB_NO_NETWORK=1 bitbake "$APP"
+          BB_NO_NETWORK=0 bitbake --runall=fetch "$APP"
+          bitbake "$APP"
 
           # Offline is only half of it. `dart pub get` also resolves
           # offline but writes no .flutter-plugins-dependencies, so an app can
@@ -501,8 +522,8 @@ jobs:
           # Fetch first, then build with the network off: anything the fragment
           # failed to declare cannot be fetched and fails here rather than
           # working quietly on a machine that happens to be online.
-          bitbake --runall=fetch $APPS
-          BB_NO_NETWORK=1 bitbake $APPS
+          BB_NO_NETWORK=0 bitbake --runall=fetch $APPS
+          bitbake $APPS
 
       #
       # bluez_native: compiles a vendored sdbus-c++ from its own hook.
@@ -518,6 +539,7 @@ jobs:
         working-directory: ../master-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
+          BB_NO_NETWORK=0 bitbake --runall=fetch dart-example-hello
           bitbake dart-example-hello
 
       - name: Build jwinarske-bluez-native-flutter-ble-scanner
@@ -530,8 +552,8 @@ jobs:
           # Vendored pub cache, and the first app with a build hook to have
           # one: fetch, then build with the network off, so a package the
           # fragment does not declare fails here.
-          bitbake --runall=fetch "$APP"
-          BB_NO_NETWORK=1 bitbake "$APP"
+          BB_NO_NETWORK=0 bitbake --runall=fetch "$APP"
+          bitbake "$APP"
 
       - name: Build rive-native-plugin and the rive example
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
@@ -543,8 +565,8 @@ jobs:
           # build with the network off, so a dependency missing from
           # SRC_URI fails here.
           APPS="rive-native-plugin rive-app-rive-flutter-example-rive-example"
-          bitbake --runall=fetch $APPS
-          BB_NO_NETWORK=1 bitbake $APPS
+          BB_NO_NETWORK=0 bitbake --runall=fetch $APPS
+          bitbake $APPS
 
       - name: Build the flutter_scene example
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
@@ -556,8 +578,8 @@ jobs:
           # flutter_scene_input with the C compiler.  Fetch, then build with
           # the network off, so a hook that downloads fails here.
           APP=bdero-flutter-scene-examples-flutter-app-example-app
-          bitbake --runall=fetch "$APP"
-          BB_NO_NETWORK=1 bitbake "$APP"
+          BB_NO_NETWORK=0 bitbake --runall=fetch "$APP"
+          bitbake "$APP"
 
       - name: Build the firebase_ffi apps
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
@@ -574,8 +596,8 @@ jobs:
                    firebase-storage; do
             APPS="$APPS jwinarske-firebase-ffi-$p-ffi-example"
           done
-          bitbake --runall=fetch $APPS
-          BB_NO_NETWORK=1 bitbake $APPS
+          BB_NO_NETWORK=0 bitbake --runall=fetch $APPS
+          bitbake $APPS
           # The hook's library has to reach each package, not just build.
           for app in $APPS; do
             if ! oe-pkgdata-util list-pkg-files $app \
@@ -594,6 +616,7 @@ jobs:
         working-directory: ../master-linux-dummy
         run: |
           . ./openembedded-core/oe-init-build-env
+          BB_NO_NETWORK=0 bitbake --runall=fetch ffi-plugin-test
           bitbake ffi-plugin-test
 
       # jit_release: an engine mode no other step builds, and an app kernel the
@@ -625,6 +648,7 @@ jobs:
             echo "RM_WORK_EXCLUDE += \"$apps\""
           } >> build-jit/conf/local.conf
           . ./openembedded-core/oe-init-build-env build-jit > /dev/null
+          BB_NO_NETWORK=0 bitbake --runall=fetch $apps
           bitbake $apps
 
           # Checked in the packages, not image/: a recipe restored from sstate
